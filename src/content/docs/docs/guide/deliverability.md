@@ -101,8 +101,8 @@ and [ADR 0036](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0036
 There is no "subscribed" status on a contact. Whether a message may reach an address is decided
 in layers, for each channel and destination:
 
-1. **Suppressed** addresses are never mailed. Hard bounces, spam complaints and manual bans end
-   up here and are not cleared automatically.
+1. **Suppressed** addresses are never mailed. A hard bounce, a spam complaint, a qualifying run of soft bounces
+   or a manual ban keeps the address here until a Member lifts the Suppression.
 2. An address that **unsubscribed from everything** is never mailed.
 3. An address that **unsubscribed from this sending source** is never mailed.
 4. If your workspace requires **confirmed opt-in**, an address that has not confirmed is not
@@ -211,8 +211,8 @@ Postmark does not sign webhooks; the Preset checks HTTP basic auth.
    `https://user:secret@host/hooks/key` (the hook URL with the user and password in front of the
    host), enabling the **Delivery**, **Bounce** and **Spam complaint** triggers.
 
-Hard bounces and bad addresses are permanent; soft, blocked and unclassified bounces are not and
-never suppress. A `Transient` bounce is a delay. Postmark has no webhook for a rejected send, so this
+Hard bounces and bad addresses are permanent. Postmark's `SoftBounce` counts toward a run.
+Blocked and unclassified bounces do not. A `Transient` bounce is a delay. Postmark has no webhook for a rejected send, so this
 Preset reports no drop. Postmark reports its own message id, which links a notice to the message only
 when that is the id recorded for the send; for mail sent over SMTP a notice usually stays at the
 address. Other record types are ignored.
