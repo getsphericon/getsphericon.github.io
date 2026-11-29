@@ -163,8 +163,16 @@ an SES-compatible service has no such call), the check is skipped.
 Bounces and complaints reach the suppression list only through an Integration's **hook**: the
 provider posts a callback to the Integration's hook URL, and a **Preset** verifies the request and
 turns it into a **Delivery notice** for one address: a bounce, a spam complaint, a delivery, a delay
-or a drop. Only permanent bounces and complaints suppress an address; a soft bounce counts in no
-deliverability rate, and a delivery, delay or drop never suppresses. The Complaint rate is
+or a drop. A permanent bounce or spam complaint suppresses the address immediately.
+
+Repeated soft bounces can also suppress an address, including for Transactional email. At least
+five must concern the address or mailbox (for example, a full inbox), with at least seven days
+between the first and latest. Only notices from a Preset that reports deliveries count. A delivery
+breaks the run. Test sends, unclassified bounces and sender-side failures do not count.
+The Suppressions list shows the reason `soft_bounce_run`. When a Member lifts the Suppression,
+the count starts again. Soft bounces still count in no deliverability rate.
+
+The Complaint rate is
 complaints over delivered mail, so it needs a provider that reports deliveries. The design is
 recorded in
 [ADR 0037](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0037-inbound-provider-callbacks-are-presets-on-an-integration.md).
