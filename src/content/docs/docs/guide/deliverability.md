@@ -170,8 +170,8 @@ five must concern the address or mailbox (for example, a full inbox), with at le
 between the first and latest. Only notices from a Preset that reports deliveries count. A delivery
 breaks the run. Sphericon looks back through the delivery events the Instance still retains.
 Unclassified bounces and sender-side failures do not count. Sphericon excludes test sends it can
-identify from the provider's metadata or message ID. A callback with neither can only be attributed
-to the address.
+identify from the provider's metadata or message ID. If a callback cannot be matched to a message and a recent test send to the same address
+through the same Integration could explain it, that callback does not change the run.
 The Suppressions list shows the reason `soft_bounce_run`. When a Member lifts the Suppression,
 the count starts again. Soft bounces still count in no deliverability rate.
 
