@@ -21,13 +21,19 @@ A sending domain has no SPF record of its own. Receivers check SPF on the envelo
 the domain's records show, for each email integration, where that envelope is set:
 
 - **SMTP**: set at the provider that relays your mail; configure SPF there.
-- **Amazon SES**: Sphericon reads the domain's identity in SES with the integration's credentials
-  (`ses:GetEmailIdentity`) and shows whether SES sends with its own MAIL FROM domain or with a
-  custom one you set, with SES's status of it and what SES does when its MX record fails. For SPF to
-  align with your domain, set a custom MAIL FROM on the domain's identity in SES. Sphericon reads it
-  with every check of the domain and never changes it.
+- **Amazon SES**: Sphericon reads the domain's identity using the integration's
+  `ses:GetEmailIdentity` permission. If SES uses its default MAIL FROM, the page suggests a
+  subdomain such as `mailfrom.example.com`. To align SPF with your sending domain, set that
+  custom MAIL FROM on the identity in SES and publish the MX and SPF TXT records shown on the
+  page. Both records belong on the MAIL FROM subdomain. Use the MX value for the integration's
+  AWS region.
 
-DKIM is the one requirement: SPF never holds a send.
+For a custom MAIL FROM, the page shows the status reported by SES and checks each record against
+DNS during verification, on a manual check and at the daily recheck. If SES reports a failure or a
+record is missing, **Needs attention** shows what the integration's MX failure setting means for
+delivery. **Blocked** means SES is configured to reject mail on MX failure. **Degraded** means it
+falls back to its own envelope domain and loses SPF alignment. After you fix the setup, run the
+check again to clear the item. Sphericon continues to gate sending on DKIM alone.
 
 ## Tracking domain
 
