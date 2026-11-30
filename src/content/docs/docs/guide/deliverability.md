@@ -168,7 +168,10 @@ or a drop. A permanent bounce or spam complaint suppresses the address immediate
 Repeated soft bounces can also suppress an address, including for Transactional email. At least
 five must concern the address or mailbox (for example, a full inbox), with at least seven days
 between the first and latest. Only notices from a Preset that reports deliveries count. A delivery
-breaks the run. Test sends, unclassified bounces and sender-side failures do not count.
+breaks the run. Sphericon looks back through the delivery events the Instance still retains.
+Unclassified bounces and sender-side failures do not count. Sphericon excludes test sends it can
+identify from the provider's metadata or message ID. A callback with neither can only be attributed
+to the address.
 The Suppressions list shows the reason `soft_bounce_run`. When a Member lifts the Suppression,
 the count starts again. Soft bounces still count in no deliverability rate.
 
