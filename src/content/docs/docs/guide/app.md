@@ -56,8 +56,14 @@ Sphericon's own delivery events. Filter by action and open an event to see its p
 
 ## Settings
 
-**General.** The workspace name and the postal address shown in the footer of every marketing
-email (CAN-SPAM requires one).
+**General.** Set the workspace name and the postal address that recipients see in every marketing
+email footer. Choose the country first. The form shows the fields that country uses and marks the
+required ones. Enter your street address, registered PO box or registered private mailbox on the
+first line. If a postal code looks unusual, the form saves the address and shows a warning so you
+can double-check it.
+
+You can update the address at any time. You can clear it once no email broadcast is scheduled
+or sending and no active automation has an email send step.
 
 **Team and security.** Members and their [roles](#roles), pending invitations, the requirement that every
 member uses two-factor authentication (a sign-in with a Passkey meets it, a password sign-in needs an
