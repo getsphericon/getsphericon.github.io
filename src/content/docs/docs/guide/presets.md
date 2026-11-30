@@ -26,6 +26,9 @@ directory loads at start, beside the built-in ones. A file that does not parse, 
 against the schema, has a transform that does not compile, or reuses a built-in name stops the start
 with its file and line. Then choose the Preset by name on an Integration.
 
+Before upgrading an Instance with custom Presets, add `reports` to each file and include a passing
+test case for each kind it reports. The Instance validates those declarations when it loads the files.
+
 ## Test a Preset before using it
 
 ```sh
@@ -59,6 +62,7 @@ sphericon preset schema > preset-1.schema.json
 # yaml-language-server: $schema=./preset-1.schema.json
 version: 1
 name: acme-relay
+reports: [bounce, delivery]
 params: …
 verify: …
 transform: …
@@ -70,6 +74,7 @@ tests: …
 | `version`     | The format version, `1`.                                                                                              |
 | `name`        | Unique across the Instance; `[a-z][a-z0-9_-]*`. A custom Preset cannot reuse a built-in name.                         |
 | `description` | Optional one line.                                                                                                    |
+| `reports`     | The notice kinds the provider reports. The test cases must produce every declared kind and may only produce those kinds. |
 | `params`      | A JSON Schema (draft 2020-12) of what the Owner enters on the Integration. A secret is a string marked `writeOnly`.   |
 | `verify`      | How the request is proven authentic: one kind from the closed set below.                                              |
 | `transform`   | A [gojq](https://github.com/itchyny/gojq) program. Input `{body, headers}`; output an array of Delivery notices.      |
@@ -94,15 +99,17 @@ Each kind names the `params` property that holds its secret.
 ### `transform`
 
 A pure function with a fixed output: no environment, no `input`, no modules, and no `debug`, `stderr`, `now` or `input_filename` (a Preset that calls one is refused at load). Each element it returns is
-`{id, destination, kind, permanent?, sending_domain?, message_id?, reason?}`:
+`{id, destination, kind, permanent?, sending_domain?, message_id?, reason?, status_code?}`:
 
 - `id`: the provider's event id; with the destination it dedupes a redelivery.
 - `destination`: the address (trimmed and lower-cased by Sphericon).
 - `kind`: one of `bounce`, `complaint`, `delivery`, `delay` or `drop`. A `delivery` means the
   receiving server accepted the message, a `delay` that the provider is still retrying, a `drop`
   that the provider never attempted or gave up on the send.
-- `permanent`: for a bounce, whether it is hard. Only permanent bounces and complaints enter
-  Suppression; a soft bounce, a delivery, a delay and a drop never suppress.
+- `permanent`: for a bounce, whether it is hard. A permanent bounce or complaint suppresses the address immediately.
+  A [run of soft bounces](/docs/guide/deliverability#bounces-and-complaints) can also suppress it.
+- `status_code`: optional enhanced status code for a bounce, such as `4.2.2` for a full mailbox.
+  When omitted, Sphericon reads the first enhanced status code in `reason`, if present.
 - `sending_domain`: optional, the domain the message was sent from.
 - `message_id`: optional, the provider's id of the message. Sphericon matches it to the
   message it sent (the SES message id, or for SMTP the `Message-ID` header it set), so the notice
