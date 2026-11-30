@@ -26,6 +26,9 @@ directory loads at start, beside the built-in ones. A file that does not parse, 
 against the schema, has a transform that does not compile, or reuses a built-in name stops the start
 with its file and line. Then choose the Preset by name on an Integration.
 
+Before upgrading an Instance with custom Presets, add `reports` to each file and include a passing
+test case for each kind it reports. The Instance validates those declarations when it loads the files.
+
 ## Test a Preset before using it
 
 ```sh
