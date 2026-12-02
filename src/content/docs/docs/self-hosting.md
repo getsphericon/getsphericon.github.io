@@ -399,6 +399,20 @@ recreate for the image. None of them stops a running Instance; see
 rather than `latest` in production. Migrations only move forward, so to roll back restore the
 backup taken before the upgrade.
 
+### Upgrading to 0.8.0: plain ids
+
+Every id is now the row's number: a Workspace is at `/workspaces/7/...` and a Broadcast at
+`/workspaces/7/broadcasts/57`, and the API writes each id as a decimal string (`"57"`). The
+8-character Workspace ids and the 22-character ids of other resources are refused. After the
+upgrade:
+
+- Bookmarks and links that carry an old id stop working; replace any stored id with the one the
+  API now returns (list the resources again).
+- `sphericon workspace suspend <id> <reason...>`, `sphericon workspace unsuspend <id>` and
+  `sphericon events --workspace <id>` take the number.
+- A link in a message sent before the upgrade (unsubscribe, confirmation, click tracking) carries
+  the old ids and no longer resolves.
+
 ### Upgrading to the Workspace id release
 
 Workspace slugs are gone (ADR 0043): every Workspace has an 8-character id, such as `k3Fz9aQ1`, and

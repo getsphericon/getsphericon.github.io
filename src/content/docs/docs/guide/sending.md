@@ -106,7 +106,7 @@ curl https://sphericon.example.com/api/emails \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "templateId": 12,
+    "templateId": "12",
     "destination": "ada@example.com",
     "variables": { "reset_url": "https://app.example.com/reset?token=..." }
   }'

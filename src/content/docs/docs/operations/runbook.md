@@ -174,10 +174,10 @@ to the missed recipients).
 
 ### Inspect the event journal
 
-Inspect publication metadata for one Workspace, using its public id:
+Inspect publication metadata for one Workspace, using its id:
 
 ```sh
-sphericon events list --workspace aB3dE6gH --name email.opened \
+sphericon events list --workspace 7 --name email.opened \
   --from 2026-11-08T00:00:00Z --before 2026-11-08T01:00:00Z --limit 100
 ```
 
@@ -206,7 +206,7 @@ stamps) and `event_broadcast_unsubscribe` (received-message opt-out attribution)
 interval first, using its **recording** time:
 
 ```sh
-sphericon events replay --workspace aB3dE6gH --consumer event_message_observation \
+sphericon events replay --workspace 7 --consumer event_message_observation \
   --from 2026-11-08T00:00:00Z --before 2026-11-08T01:00:00Z --dry-run
 ```
 

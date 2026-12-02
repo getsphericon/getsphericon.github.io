@@ -75,6 +75,12 @@ curl https://sphericon.example.com/api/contacts/batch \
   -d '{"contacts":[{"subjectId":"user_42","email":"ada@example.com","firstName":"Ada"}]}'
 ```
 
+## Ids
+
+Every resource is named by its id, the number of its row, written as a decimal string so that
+JavaScript never rounds it: `"57"`, in a body and in a path (`/contacts/57`). A Workspace is named
+the same way. Webhook bodies carry the same ids as JSON numbers.
+
 ## Pagination
 
 List endpoints take `page` (1-based, default 1) and `pageSize` (default 25) and return:
@@ -92,7 +98,7 @@ in request order, with its zero-based `index`:
 ```json
 {
   "results": [
-    { "index": 0, "status": "created", "contactId": 101 },
+    { "index": 0, "status": "created", "contactId": "101" },
     { "index": 1, "status": "failed", "error": "email is invalid" }
   ]
 }
