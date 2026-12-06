@@ -8,14 +8,16 @@ the header moves you between workspaces, and **Docs** in the header opens this d
 
 ## Sections
 
-**Overview.** The landing page of a workspace. It leads with **Needs attention**: what is stopping
-or slowing your mail right now, such as a sending domain that lost its DKIM record or has no DMARC
-record, a provider that refused your credentials or stopped the account, a broadcast that is on hold
-or failed, an automation that cannot send, a webhook that disabled itself, or a daily sending limit
-that is spent. Each item links to where you fix it, and the block is absent while nothing is wrong.
-Below it come the setup checklist while the workspace is new (add a contact, connect an
-integration, verify a sending domain, send a first email), recent sends, the period's sending and
-audience, and revenue once the first order arrives.
+**Overview.** The landing page of a workspace. When something needs attention, the overview shows
+how many items are open and links to **Needs attention**. Below it come the setup checklist while
+the workspace is new (add a contact, connect an integration, verify a sending domain, send a first
+email), recent sends, the period's sending and audience, and revenue once the first order arrives.
+
+**Needs attention.** Open this page from the sidebar to see what needs action, such as a sending
+domain that lost its DKIM record, a broadcast on hold or a disabled webhook. The most urgent item
+comes first and opens when you enter the page. Select another title to open its details and close
+the previous item. The details explain what happened, list the affected objects and link to where
+you can fix the problem when an action is available.
 
 **Contacts.** Every person the workspace knows, identified or anonymous. Filter by status, open a
 contact to see its fields, tags and event history, edit custom fields, export its data or erase it
