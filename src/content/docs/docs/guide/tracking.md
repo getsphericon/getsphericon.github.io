@@ -206,8 +206,8 @@ curl https://sphericon.example.com/api/events/batch \
 - Without `backfill`, an event whose `occurredAt` is more than 72 hours old is refused with a
   message that names `backfill` (the window is `SPHERICON_EVENT_LIVE_WINDOW`). `/collect` is
   not limited.
-- An event with a `clientEventId` that is already stored changes nothing, so a load that broke off
-  halfway is resent from the start. The id is unique within the Workspace.
+- Reuse each event's `clientEventId` when resending an interrupted load. The id is unique within
+  the Workspace. For order events, the financial details of a retry must agree with the original.
 - Actions starting with `email.`, `marketing.` or `contact.` belong to sphericon and are refused
   from every event you send.
 - Retention counts from the day an event is stored, not from `occurredAt`, so history older than
@@ -240,8 +240,18 @@ other event, from the tracker, `/collect` or the API. Sphericon reads `order_id`
   (two for USD, none for JPY) is refused with the reason in the response. `Order Updated`,
   `Order Refunded` and `Order Cancelled` may leave `currency` out: they are in the currency of their
   order.
-- `total` is a plain number with discounts applied. On `Order Refunded` it is the amount refunded:
-  send one event per refund, and give it a `refund_id` so a resent refund counts once.
+- On `Order Completed` and `Order Updated`, send the purchase amount after discounts and before
+  refunds in `total`. On `Order Refunded`, send the amount of that refund. For example, a purchase
+  of 100, a refund of 20 and a revised purchase of 130 leave 110 in revenue. Revenue stops at
+  zero, but the full refund still counts toward later revisions. Cancelling the order sets its
+  revenue to zero permanently.
+- Give each event a stable `clientEventId`. Completion also uses `order_id` to recognize a retry,
+  and a refund can use `refund_id` within its order. Send a separate event for each distinct
+  refund. A retry may omit `occurredAt` to reuse its accepted time. Changing the order, action,
+  amount, currency or explicit time under an existing identity is refused. Send a new
+  `Order Updated` event to correct the purchase amount.
+- Movements are dated by `occurredAt`. An adjustment received before completion waits for the
+  order. A late event can revise earlier report days while keeping the order's original attribution.
 - The first `Order Completed` a workspace sends sets its **reporting currency**; an owner or admin
   can choose another in the workspace **Settings**. Revenue is summed in that currency only: an
   order in another currency is kept but counted in no sum, and no exchange rate is applied.
