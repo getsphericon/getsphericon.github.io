@@ -133,10 +133,11 @@ reused on every retry.
 }
 ```
 
-- A repeat of an id in the same workspace is accepted (`204`) and changes nothing: the event is
-  counted once, whether the first attempt reached Sphericon or not. Resend a whole batch rather
-  than working out which events arrived. Ids are per workspace, so two workspaces may use the
-  same id. An event without a `clientEventId` is not deduplicated.
+- Resend the same batch after a lost response. An identical retry is accepted (`204`) and
+  each event with a `clientEventId` counts once. Two workspaces may use the same ID.
+  Without a `clientEventId`, each submission normally counts as a separate event. Order
+  completions and named refunds have additional identifiers and reject conflicting retries.
+  See [Orders and revenue](#orders-and-revenue).
 - When the database cannot be reached, `/collect` answers `503` with a `Retry-After` header (in
   seconds) and the request changes nothing. Wait that long, then send the same batch with the same
   ids; back off exponentially if it keeps answering `503`. A restart of a single-host instance
@@ -235,11 +236,10 @@ other event, from the tracker, `/collect` or the API. Sphericon reads `order_id`
 }
 ```
 
-- `Order Completed` must name its `currency`, an ISO 4217 code in capitals. An order event without
-  it, with an unknown code, or with a `total` that has more decimal places than the currency has
-  (two for USD, none for JPY) is refused with the reason in the response. `Order Updated`,
-  `Order Refunded` and `Order Cancelled` may leave `currency` out: they are in the currency of their
-  order.
+- `Order Completed` must name its `currency`, an ISO 4217 code in capitals. Updates, refunds
+  and cancellations may omit it and use the order's currency. If they name a currency for a
+  known order, it must match. An unknown code or an amount with too many decimal places for
+  its currency (two for USD, none for JPY) is refused with a reason in the response.
 - On `Order Completed` and `Order Updated`, send the purchase amount after discounts and before
   refunds in `total`. On `Order Refunded`, send the amount of that refund. For example, a purchase
   of 100, a refund of 20 and a revised purchase of 130 leave 110 in revenue. Revenue stops at
