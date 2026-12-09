@@ -1,0 +1,8 @@
+overrides:
+  # TypeDoc uses the legacy compiler API internally. Project type checks run on TypeScript 7.
+  'typedoc>typescript:peer': '-'
+
+packageExtensions:
+  typedoc@0.28.20:
+    dependencies:
+      typescript: 6.0.3
