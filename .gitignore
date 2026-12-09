@@ -29,3 +29,6 @@ src/generated/
 # Git worktrees of this repository (the WorktreeCreate hook); .claude/worktrees holds older ones.
 /.worktrees/
 .claude/worktrees/
+
+# The browser SDK reference starlight-typedoc writes at build time
+src/content/docs/docs/sdk/analytics/

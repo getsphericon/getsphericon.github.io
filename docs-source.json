@@ -6,6 +6,7 @@
     "telemetry"
   ],
   "files": [
-    "charts/sphericon/files/alerts.yaml"
+    "charts/sphericon/files/alerts.yaml",
+    "packages/analytics/api.typedoc.json"
   ]
 }
