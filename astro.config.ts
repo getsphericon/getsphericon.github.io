@@ -51,7 +51,7 @@ export default defineConfig({
           entryPoints: ['./src/generated/api.typedoc.json'],
           output: 'docs/sdk/analytics',
           sidebar: { label: 'Browser SDK reference', collapsed: true },
-          typeDoc: { entryPointStrategy: 'merge', name: '@sphericon/analytics' },
+          typeDoc: { entryPointStrategy: 'merge', entryFileName: 'index', name: '@sphericon/analytics' },
         }),
       ],
       sidebar: [
