@@ -198,7 +198,7 @@ URL**, choose the **Preset**, fill its params as JSON and **Save**. A secret is 
 never shown again. **Regenerate URL** replaces the hook URL at once; paste the new one into the
 provider. Changing a secret keeps the old one valid until you choose **Retire old secrets**, so you
 can rotate without dropping callbacks. The Workspace also tracks bounce and complaint rates per
-sending domain; read them from `GET /api/sending-domains/rates`.
+sending domain; read them from `GET /api/v1/sending-domains/rates`.
 
 ### Amazon SES (`ses`)
 

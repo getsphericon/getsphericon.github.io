@@ -158,15 +158,15 @@ export const products: Product[] = [
     headline: 'Receipts and resets, from your own domain',
     lede: 'Your app makes one API call. Sphericon renders the template, signs the message and sends it, with the same consent rules as the rest of your mail.',
     example: {
-      title: 'POST /api/emails',
+      title: 'POST /api/v1/emails',
       lines: [
         ['{', 'dim'],
-        ['  "templateId": 12,'],
+        ['  "templateId": "12",'],
         ['  "destination": "ada@example.com",', 'accent'],
         ['  "variables": { "reset_url": "https://app.example.com/reset" }'],
         ['}', 'dim'],
         [''],
-        ['Suppressed addresses come back as status "suppressed".', 'ok'],
+        ['Suppressed addresses come back skipped, with the reason "suppressed".', 'ok'],
       ],
     },
     benefits: [

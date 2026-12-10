@@ -33,27 +33,37 @@ contact; a segment decides who to target; and the opt-out rules described in
 
 ## Segments through the API
 
-The definition is a rule group: a `combinator` (`and` or `or`), an optional `not`, and `rules`,
-each a rule or a nested group, told apart by `kind`. A rule has a `field`, an `operator` and a
-`value`. An empty group matches every contact.
+A segment's `condition` is a group: `kind` `group`, a `combinator` (`and` or `or`), an optional
+`not` and `entries`, each a test or a nested group, told apart by `kind`. An empty group matches
+every contact, and a condition that names a property the API does not declare is refused with `400`.
 
-| `kind`       | Tests                                           | Fields                                                           |
-| ------------ | ----------------------------------------------- | ---------------------------------------------------------------- |
-| `rule`       | An attribute, a tag or a text custom field      | `field` (`email`, `country`, `tag`, `custom:<key>`, ...), `operator` (`eq`, `neq`, `contains`, `beginsWith`, `null`, `notNull`, and `has` or `doesNotHave` for a tag), `value` |
-| `event`      | How many times the contact did something       | `action`, `operator` (`atLeast`, `atMost`), `times`, optional `withinDays` |
-| `number`     | A number custom field                           | `field` (`custom:<key>`), `operator` (`gt`, `gte`, `lt`, `lte`), `value` |
-| `date`       | A date-time custom field or `birthday`          | `field`, `operator` (`before`, `after`), `at`                    |
-| `dateWithin` | A date that falls in the last N days            | `field`, `withinDays`                                            |
-| `group`      | Nested rules                                    | `combinator`, optional `not`, `rules`                            |
+| `kind`               | Tests                                    | Fields                                                                                  |
+| -------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| `attribute`          | A text attribute of the contact          | `attribute` (`email`, `phone`, `subject_id`, `first_name`, `last_name`, `time_zone`, `country`, `locale`, `city`) and a `test` |
+| `birthday`           | The birthday                             | a `test` of the kind `moment` or `withinLast`                                           |
+| `tag`                | Whether the contact has a tag            | `name`, `operator` (`has`, `doesNotHave`)                                               |
+| `customField`        | A custom field of the workspace          | `key` and a `test`, of the kinds its type takes                                         |
+| `channelState`       | The contact's state on a channel         | `channel`, `operator` (`is`, `isNot`), `states`                                         |
+| `engagementTracking` | The engagement tracking consent          | `channel` and a `test`                                                                  |
+| `event`              | How many times the contact did something | `action`, `operator` (`atLeast`, `atMost`), `times`, optional `withinDays` and `filter` |
+| `group`              | Nested entries                           | `combinator`, optional `not`, `entries`                                                 |
 
-"Did it" is `atLeast` 1 and "did not do it" is `atMost` 0. A date counts only with a UTC offset,
-and a missing value makes a test false.
+A `test` is told apart by its own `kind`: `text` (`operator` `eq`, `neq`, `contains` or
+`beginsWith`, and a `value`), `presence` (`operator` `set` or `notSet`), `number` (`gt`, `gte`,
+`lt` or `lte` and a `value`), `moment` (`before` or `after` a timestamp `at`) and `withinLast`
+(`days`). Which tests a custom field takes depends on its type, and `GET /custom-fields` lists
+them as `conditionTests`. "Did it" is `atLeast` 1 and "did not do it" is `atMost` 0. A date counts
+only with a UTC offset, and a missing value makes a test false.
 
 ```sh
-curl https://sphericon.example.com/api/segments/preview \
+curl https://sphericon.example.com/api/v1/segments/preview \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"definition":{"kind":"group","combinator":"and","rules":[
-        {"kind":"rule","field":"custom:plan","operator":"eq","value":"pro"},
+  -d '{"condition":{"kind":"group","combinator":"and","entries":[
+        {"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},
         {"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":30}]}}'
 ```
+
+The answer counts the contacts that match (`count`). Saving the segment is the same condition in
+`POST /segments` with a `name`; changing it is a merge-patch `PATCH /segments/{id}` with
+`If-Match`.
