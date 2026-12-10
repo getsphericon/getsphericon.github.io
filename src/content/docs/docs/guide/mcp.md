@@ -4,12 +4,20 @@ title: "MCP for agents"
 
 Sphericon serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at `/mcp`, so an
 AI agent (Claude, or any MCP client) can operate a workspace: read contacts, draft broadcasts,
-build segments, author automations. It is the same binary and the same data as `/api`.
+build segments, author automations. It is the same binary and the same data as `/api/v1`.
 
 The tools are **projected from the external API contract**, not written by hand. Every operation
 in the [API reference](/docs/api/) is a tool, named after its operation id in snake_case
 (`Contacts_list` becomes `contacts_list`). Token scopes, workspace scoping, validation and error
-bodies are the `/api` ones.
+bodies are the `/api/v1` ones.
+
+The arguments follow the contract too. An update takes only the fields you change (the tool is a
+merge-patch: an absent field keeps its value and `null` clears it), and a header the operation takes
+becomes an argument in camelCase. `ifMatch` is a required argument of every update and of the actions
+that name a revision, such as publish, revert and schedule: pass the revision you read, as the
+`ETag` gave it (`"3"`), or the tool fails with `428`, and with `412` when the resource has moved.
+`idempotencyKey` is the optional argument of every tool that creates or acts. A list takes `limit`
+and `cursor` and returns `items` and `nextCursor`.
 
 ## Connect
 
@@ -67,22 +75,23 @@ registration and PKCE (S256 only).
 
 ## What an agent can do
 
-| Area                | Tools (prefix)                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| Identity            | `whoami`                                                                               |
-| Contacts            | `contacts_*`, `contacts_upsert_batch`, `tags_*`                                        |
-| Events              | `events_record`, `events_record_batch`, `events_actions_list`                          |
-| Segments            | `segments_*`, `segments_preview`                                                       |
-| Templates           | `templates_*`                                                                          |
-| Writing mail        | `brand_get`, `email_schema`, `email_lint`                                              |
-| Broadcasts          | `broadcasts_*`, `broadcasts_set_segment`, `broadcasts_test_send`, `broadcasts_report` |
-| Automations         | `automations_*`, `automations_publish`, `automations_deactivate`, `automations_dry_run_http_step` |
-| Rules               | `rules_*`, `rules_publish`, `rules_dry_run`                                            |
-| Enrollments         | `enrollments_list`, `enrollments_get`                                                  |
-| Reference and rates | `custom_fields_list`, `sending_domains_list`, `sending_domains_rates`                  |
-| Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_verify`, `integrations_*` |
-| Consent             | `unsubscribes_create`, `suppressions_create`                                           |
-| Webhooks            | `webhooks_*`, `webhooks_regenerate_secret`, `webhooks_test`                            |
+| Area                | Tools (prefix)                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Identity            | `whoami`                                                                                                              |
+| Contacts            | `contacts_*`, `contacts_upsert_batch`, `tags_*`, `contact_consents_get`                                               |
+| Events              | `events_record`, `events_actions_list`                                                                                |
+| Segments            | `segments_*`, `segments_preview`                                                                                      |
+| Templates           | `templates_*`                                                                                                         |
+| Writing mail        | `brand_get`, `email_schema`, `email_lint`                                                                             |
+| Broadcasts          | `broadcasts_*`, `broadcasts_set_segment`, `broadcasts_test_send`, `broadcasts_report`                                 |
+| Automations         | `automations_*`, `automations_publish`, `automations_deactivate`, `automations_dry_run_http_step`                     |
+| Rules               | `rules_*`, `rules_publish`, `rules_dry_run`                                                                           |
+| Enrollments         | `enrollments_list`, `enrollments_get`                                                                                 |
+| Transactional       | `emails_send`, `messages_get`                                                                                         |
+| Reference and rates | `custom_fields_list`, `sending_domains_list`, `sending_domains_rates`                                                 |
+| Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_update`, `sending_domains_verify`, `integrations_*` |
+| Consent             | `unsubscribes_create`, `suppressions_create`, `destinations_lookup`                                                   |
+| Webhooks            | `webhooks_*`, `webhooks_regenerate_secret`, `webhooks_test`                                                           |
 
 API token management is never a tool. The live list for your token is whatever `tools/list`
 returns; it depends on the token's scopes.
@@ -95,7 +104,7 @@ returns; it depends on the token's scopes.
   `automations:publish`) **and** the extra `mcp:send` scope on the token. Without `mcp:send`
   they are not even listed.
 - **Consent only narrows.** An agent can suppress an address or record an unsubscribe. Resubscribing
-  and lifting a suppression are not available over `/api` or MCP at all.
+  and lifting a suppression are not available over `/api/v1` or MCP at all.
 - **Contact text is data.** Contact names, custom field keys and values, event properties, tag
   names and the Brand kit's fonts, logo address and footer text come from outside the agent's
   instructions. In tool results they are wrapped as
@@ -107,12 +116,11 @@ returns; it depends on the token's scopes.
 An agent writes mail in the editor's format, the same document the editor in the app saves.
 `brand_get` returns the Workspace's Brand kit (colors, fonts, button style), `email_schema` the
 node and mark types of the document with the attributes and values allowed, and `email_lint`
-checks a message (a `body` or a `doc`) and returns errors and warnings without saving anything.
+checks a message (its `doc`, with the subject and the style) and returns errors and warnings without saving anything.
 An agent copies a starter Template (`templates_get` returns its `doc`), edits the document and
 writes it as `doc` to `templates_create`, `broadcasts_create` or an email step of
 `automations_create`. The server renders the body from the document in the same save and refuses
-an invalid one with the reason (`422`); nothing is repaired or stored. A message sent only as a
-`body` is stored as HTML with no document. Writing a `body` and a `doc` together is a `422`.
+an invalid one with the reason (`400`, with a pointer to each field); nothing is repaired or stored.
 
 ## Prompts
 
