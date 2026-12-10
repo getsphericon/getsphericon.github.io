@@ -381,7 +381,7 @@ workspace replaced or removed after it served is retired: it keeps serving, and 
 removed to the edge.
 
 The external API can also live on its own host, such as `api.example.com`, if the proxy rewrites
-`/*` to `/api/*` (`rewrite ^/(.*)$ /api/$1 break;` in nginx, `rewrite * /api{uri}` in Caddy). The
+`/*` to `/api/v1/*` (`rewrite ^/(.*)$ /api/v1/$1 break;` in nginx, `rewrite * /api/v1{uri}` in Caddy). The
 binary itself stays path-based.
 
 ## Backups and upgrades

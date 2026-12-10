@@ -8,27 +8,37 @@ TypeSpec, which is the single source of truth; you will find them in the reposit
 
 | Surface      | Base path  | Used by                             | Auth                            |
 | ------------ | ---------- | ----------------------------------- | ------------------------------- |
-| **External** | `/api`     | Your backend and automation         | `Authorization: Bearer <token>` |
+| **External** | `/api/v1`  | Your backend and automation         | `Authorization: Bearer <token>` |
 | **Collect**  | `/collect` | The browser tracker and your server | `x-collect-key` header          |
 | **Site**     | `/site`    | The Sphericon web app itself        | Session, per workspace          |
 
 The site API is the web app's own backend and may change with the UI. Build on the external and
 collect APIs.
 
+## Versions
+
+The external API is versioned in its path: everything here is `/api/v1`. Within `v1` the API only
+adds: a new operation, a new optional field, a new value in an enum a response carries. A client
+therefore ignores a response property it does not know and treats an enum value it does not know as
+"other", while an enum in a request is closed and refuses a value the contract does not list. A
+removal is marked `deprecated` in the OpenAPI document and answered with `Deprecation` and `Sunset`
+headers before a later version drops it. Ids are opaque strings, and property names are camelCase
+everywhere: in a body, in an Export stream row and in a webhook payload.
+
 ## Tokens and scopes
 
 Create an API token under **Settings → Developers**. Each token carries scopes, so you can hand an
 integration only what it needs, for example:
 
-- `contacts:read`, `contacts:write`, and the separate `contacts:erase` to delete (erase) a contact
-- `contacts:export` to export one contact's data (`POST /contacts/export`)
+- `contacts:read`, `contacts:write`, and the separate `contacts:erase` to erase a contact (`DELETE /contacts/{id}` and `POST /contacts/erasures`)
+- `contacts:export` to export one contact's data (`POST /contacts/exports`)
 - `suppressions:write` to add a suppression (`POST /suppressions`)
 - `events:write`
 - `segments:read`, `segments:write`
 - `broadcasts:write`, and the separate `broadcasts:send` to actually send
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
 - `enrollments:read` to read where each Contact is in an automation, and why a failed one failed
-- `emails:send` for transactional mail
+- `emails:send` for transactional mail, and `messages:read` to read a sent message back (`GET /messages/{id}`)
 - `webhooks:read`, `webhooks:write`, and the separate `webhooks:regenerate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event)
 - `integrations:read`, `integrations:write` for sending providers (credentials are write-only: no response ever contains a password or secret key)
 - `sending_domains:read`, `sending_domains:write` for sending domains: create one, publish the returned DKIM record, then `POST /sending-domains/{id}/verify` and read the domain to see whether it verified (the DKIM private key is never returned)
@@ -49,51 +59,97 @@ whoever made them, are managed by owners and admins only.
 
 ## What the external API covers
 
-| Area                | Endpoints                                                            |
-| ------------------- | -------------------------------------------------------------------- |
-| Contacts            | `/contacts`, `/contacts/batch`, `/contacts/{id}/tags`                |
-| Custom fields, tags | `/custom-fields`, `/tags`                                            |
-| Events              | `/events`, `/events/batch`, `/events/actions`                        |
-| Segments            | `/segments`, `/segments/preview`                                     |
-| Templates           | `/templates`                                                         |
-| Broadcasts          | `/broadcasts`, `…/segment`, `…/schedule`, `…/test-send`, `…/report` |
-| Automations         | `/automations`, `…/publish`, `…/revert`, `…/deactivate`, `…/report` |
-| Rules               | `/rules`, `…/publish`, `…/dry-run`, `/rules/{id}/firings`            |
-| Enrollments         | `/automations/{id}/enrollments`                                      |
-| Transactional       | `/emails`                                                            |
-| Consent             | `/unsubscribes`, `/suppressions`                                     |
-| Sending domains     | `/sending-domains`, `/sending-domains/rates`                         |
-| Test inbox          | `/captured-messages`                                                 |
-| Webhooks            | `/webhooks`                                                          |
+| Area                | Endpoints                                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Contacts            | `/contacts`, `/contacts/batch`, `/contacts/{id}/tags`, `/contacts/{id}/consent`                      |
+| Privacy             | `/contacts/erasures`, `/contacts/exports`, `/destinations/lookup`                                    |
+| Custom fields, tags | `/custom-fields`, `/tags`                                                                            |
+| Events              | `/events`, `/events/actions`                                                                         |
+| Segments            | `/segments`, `/segments/preview`                                                                     |
+| Templates           | `/templates`                                                                                         |
+| Broadcasts          | `/broadcasts` (one resource for every channel), `…/segment`, `…/schedule`, `…/test-send`, `…/report` |
+| Automations         | `/automations`, `…/publish`, `…/revert`, `…/deactivate`, `…/report`                                  |
+| Rules               | `/rules`, `…/publish`, `…/dry-run`, `/rules/{id}/firings`                                            |
+| Enrollments         | `/automations/{id}/enrollments`                                                                      |
+| Transactional       | `/emails`, `/messages/{id}`                                                                          |
+| Consent             | `/unsubscribes`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents`                  |
+| Sending domains     | `/sending-domains`, `/sending-domains/rates`                                                         |
+| Tracking domains    | `/tracking-domains`                                                                                  |
+| Test inbox          | `/captured-messages`                                                                                 |
+| Webhooks            | `/webhooks`                                                                                          |
 
 ### Example: upsert contacts
 
 ```sh
-curl https://sphericon.example.com/api/contacts/batch \
+curl https://sphericon.example.com/api/v1/contacts/batch \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
   -d '{"contacts":[{"subjectId":"user_42","email":"ada@example.com","firstName":"Ada"}]}'
 ```
 
 ## Ids
 
-Every resource is named by its id, the number of its row, written as a decimal string so that
-JavaScript never rounds it: `"57"`, in a body and in a path (`/contacts/57`). A Workspace is named
-the same way. Webhook bodies carry the same ids as JSON numbers.
+Every resource is named by its id, an opaque string: `"57"`, in a body and in a path
+(`/contacts/57`). Store it and send it back as you got it; do not parse it, compare it by size or
+build one. A Workspace is named the same way, and so is every id in a webhook body.
+
+## Creating and updating
+
+A create answers `201` with the new resource and its address in the `Location` header.
+
+A read of a resource, and every write that answers one, carries its revision as the `ETag` header
+(`"3"`). An update is a `PATCH` with `Content-Type: application/merge-patch+json`
+([RFC 7396](https://www.rfc-editor.org/rfc/rfc7396)): a field the body leaves out keeps its value,
+and `null` clears it. It names the revision it was made on in `If-Match`, so an edit never undoes
+one made since the read: `428` without the header, `412` when the resource has moved. Read it again
+and retry. The same holds for the actions that publish, revert, schedule or set a Broadcast's
+segment, and for MCP tools. A `DELETE` names no revision.
+
+```sh
+# Read the contact and keep its ETag
+curl -i https://sphericon.example.com/api/v1/contacts/57 \
+  -H "Authorization: Bearer $SPHERICON_TOKEN"
+# HTTP/2 200
+# etag: "3"
+
+# Change one field; every other field is kept
+curl -X PATCH https://sphericon.example.com/api/v1/contacts/57 \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/merge-patch+json" \
+  -H 'If-Match: "3"' \
+  -d '{"firstName":"Ada","city":null}'
+```
+
+An action that is not an update is `POST /{id}/<verb>`, for example `POST /broadcasts/{id}/cancel`.
+A resource's `status` is read-only: you move it by an action.
 
 ## Pagination
 
-List endpoints take `page` (1-based, default 1) and `pageSize` (default 25) and return:
+A list takes `limit` (25 by default, at most 100) and `cursor`, and returns the newest first:
 
 ```json
-{ "items": [], "page": 1, "pageSize": 25, "totalItems": 0, "totalPages": 0 }
+{ "items": [], "nextCursor": null }
 ```
+
+`nextCursor` is an opaque string, `null` on the last page: pass it as `cursor` to read the next
+page. A list has no total, no `sort` and no field selection; it filters by named parameters of its
+own, such as `status` or `channel`. A set that does not grow with a Workspace's data, such as a
+Sending domain's rates, answers `{ "items": [] }` in one response with no cursor.
+
+```sh
+curl "https://sphericon.example.com/api/v1/contacts?limit=100&cursor=$NEXT_CURSOR" \
+  -H "Authorization: Bearer $SPHERICON_TOKEN"
+```
+
+The Export streams page by the `X-Next-Cursor` header instead, as described in
+[Export streams](/docs/export-streams).
 
 ## Batches
 
-`POST /contacts/batch` and `POST /events/batch` take up to 1000 items. Items are processed
-independently: one failure does not roll back the others. The response has one result per item,
-in request order, with its zero-based `index`:
+`POST /contacts/batch` takes up to 1000 contacts and `POST /events` up to 1000 events. Items are
+processed independently: one failure does not roll back the others. The response is `200` with one
+result per item, in request order, with its zero-based `index`:
 
 ```json
 {
@@ -105,67 +161,95 @@ in request order, with its zero-based `index`:
 ```
 
 Contact items have the status `created`, `updated` or `failed`; event items `accepted` or
-`failed`. Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
-safe to repeat.
+`failed`, and a failed event carries its `error` shaped like a [problem](#errors) (`code`,
+`status`, `detail` and `errors`, whose pointers are into the request, such as `/events/1/action`).
+A request refused as a whole, such as a body that is not valid or more than 1000 items, is a `400`
+problem. Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
+safe to repeat. `POST /events` takes one event as a list of one.
 
 ## Errors
 
-Errors are [RFC 7807](https://www.rfc-editor.org/rfc/rfc7807) `application/problem+json`:
-
-```json
-{
-  "status": 422,
-  "title": "Unprocessable Entity",
-  "detail": "…what went wrong…"
-}
-```
-
-`status` and `title` are always present, and `detail` for client errors. Server errors (`5xx`)
-carry no detail; quote the `X-Request-Id` response header when you report one.
-
-| Status | Meaning                                                               |
-| ------ | --------------------------------------------------------------------- |
-| `400`  | The request could not be parsed, or its body has an unknown property. |
-| `401`  | The token is missing, invalid, revoked or expired.                    |
-| `403`  | The token lacks the required scope.                                   |
-| `404`  | The resource does not exist in this workspace.                        |
-| `413`  | The body is larger than the configured limit.                         |
-| `409`  | A request with the same `Idempotency-Key` is still in flight.         |
-| `422`  | Validation failed, or a reference points at another workspace's row.  |
-
-A request body is a closed object: a property the API does not declare, at any depth, is refused
-with `400` instead of being ignored. A misspelt optional field (`segment_id` for `segmentId`) never
-goes through as if it had been left out. `errors` names the property by its path:
+Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) `application/problem+json`, and every
+one carries a `code`, the machine-readable reason to branch on:
 
 ```json
 {
   "status": 400,
   "title": "Bad Request",
-  "detail": "…",
-  "errors": { "content.subjct": ["unknown property: the contract does not declare it"] }
+  "code": "invalid_request",
+  "detail": "…what went wrong…",
+  "errors": [
+    { "pointer": "/email", "code": "invalid_value", "detail": "…why this field was refused…" }
+  ]
 }
 ```
 
-An item of an array is named by its index, counted from 0: `condition.rules.1.field` is the field
-of a Segment condition's second rule.
+`status`, `title` and `code` are always present, and `detail` for client errors. `errors` lists
+each field of the request body the problem is about: `pointer` is a
+[JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) into the body (`/content/subject`; an item
+of an array is named by its index, counted from 0, as in `/entries/1/name`), and each has its own
+`code` and `detail`. Server errors (`5xx`) carry no detail; quote the `X-Request-Id` response
+header when you report one. The catalog of codes only grows within `v1`: treat a code you do not
+know as the generic one of the status.
+
+| Status | Meaning                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------- |
+| `400`  | The input was refused: it could not be parsed, a field is invalid, or it names a property the API does not declare. |
+| `401`  | The token is missing, invalid, revoked or expired.                                           |
+| `403`  | The token lacks the required scope.                                                          |
+| `404`  | The resource does not exist in this workspace, or belongs to another.                        |
+| `409`  | The state of the resource refuses the action, or a request with the same `Idempotency-Key` is still in flight. |
+| `412`  | `If-Match` names a revision the resource has moved past (`revision_changed`).                |
+| `413`  | The body is larger than the configured limit.                                               |
+| `422`  | An `Idempotency-Key` was reused with another request body (`idempotency_key_reused`).        |
+| `428`  | A write that needs `If-Match` came without it (`precondition_required`).                     |
+| `429`  | A rate limit was reached; wait for `Retry-After` seconds.                                    |
+
+A request body is a closed object: a property the API does not declare, at any depth, is refused
+with `400` and the code `unknown_property` instead of being ignored. A misspelt optional field
+(`segment_id` for `segmentId`) never goes through as if it had been left out.
 
 The maps whose keys are yours stay open: a Contact's `customFields`, an Event's `properties` and an
 email's `variables` take any key. Responses stay open too: a later release may add a property to a
-response, so ignore the ones you do not know.
+response, so ignore the ones you do not know. Every property a response declares is present, `null`
+when it has no value.
 
-## Idempotent sends
+## Idempotency
 
-`POST /emails` accepts an `Idempotency-Key` header. Repeating a request with the same key replays
-the original result without sending a second email, so it is safe to retry after a timeout. A
-repeat that arrives while the first is still running gets `409`.
+Every `POST` that creates or acts accepts an optional `Idempotency-Key` header: a value you choose,
+such as a UUID, at most 255 characters. Repeating a request with the same key replays the stored
+response without doing the work again, so a retry after a timeout is safe, for example for
+`POST /emails`, which would otherwise send a second email. A key belongs to the API token that used
+it and is kept for 24 hours. Reusing a key with another body is a `422`, and a repeat that arrives
+while the first request is still running gets `409`. A replayed response carries the
+`Idempotent-Replayed` header. An Event's `clientEventId` is its own, longer-lived deduplication and
+works without the header.
+
+## Rate limits
+
+A response carries the token's remaining allowance in the `RateLimit` header and its quotas in
+`RateLimit-Policy`, as the [IETF draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)
+defines them: `"default";q=100;w=60` is 100 requests in a window of 60 seconds, and
+`"default";a=94;w=41` is 94 left for 41 more seconds. A request over a limit is answered `429` with
+`Retry-After`, the seconds to wait; the problem body repeats it as `retryAfter`. There are no
+`X-RateLimit-*` headers.
+
+## Personal data stays out of URLs
+
+An address or a visitor id never travels in a path or a query string, where proxies and traces log
+it. To erase or export a contact by email, name it in the body:
+`POST /contacts/erasures` and `POST /contacts/exports` (see
+[Answering a GDPR request](/docs/guide/gdpr)), and to read the state of an address with no Contact,
+`POST /destinations/lookup`. A Contact's own consent is `GET /contacts/{id}/consent`, and the
+records themselves are read by id (`GET /suppressions/{id}`, `GET /unsubscribes/{id}`).
 
 ## Operating Sphericon with an agent
 
 The same binary serves an MCP endpoint at `/mcp`. Its tools are projected from the external API
-contract, so token scopes, workspace scoping and errors behave exactly as they do over `/api`.
+contract, so token scopes, workspace scoping and errors behave exactly as they do over `/api/v1`.
 See [MCP for agents](/docs/guide/mcp).
 
 ## Webhooks
 
-Register an endpoint with `POST /api/webhooks` to be notified when things happen. See
+Register an endpoint with `POST /api/v1/webhooks` to be notified when things happen. See
 [Webhooks](/docs/guide/webhooks) for the events, payload, signature check and retries.
