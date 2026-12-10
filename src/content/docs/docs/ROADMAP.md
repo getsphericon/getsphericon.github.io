@@ -178,7 +178,7 @@ report are two channels (ADR 0032): refusing telemetry does not hide a security 
     single replica), roll servers. Migrations are embedded and forward-only.
   - _Postgres major upgrade_ — a DBA operation (`pg_upgrade` or dump/restore across majors),
     independent of the app release.
-- **Usage telemetry (opt-out)** (built) — a daily anonymous Telemetry report. `SPHERICON_MODE`
-  decides whether the report and the Release check run at all; `DO_NOT_TRACK=1` switches the
-  report off; otherwise a Staff member switches it in the Staff console. See
+- **Usage telemetry (opt-out)** (built) — a daily anonymous Telemetry report. On a self-hosted
+  Instance, a Staff member controls the report in the console. `SPHERICON_DO_NOT_TRACK=1` turns
+  off both the report and automatic Release checks. See
   [Telemetry and the Release check](/docs/operations/telemetry).

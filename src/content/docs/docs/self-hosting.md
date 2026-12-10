@@ -518,5 +518,6 @@ Pushing telemetry elsewhere (OTLP, stdout, several destinations at once) is conf
 
 Sizing, [backup and restore](/docs/operations/backup) and [upgrading](/docs/operations/upgrading)
 (including PostgreSQL major upgrades) are covered in the [Operations](/docs/operations) section.
-What the Instance sends, how to preview it and how to turn it off (`DO_NOT_TRACK`, the Staff console)
-is on [Telemetry and the Release check](/docs/operations/telemetry).
+[Telemetry and the Release check](/docs/operations/telemetry) explains what the Instance sends,
+how to preview the report, and how to turn off the report and automatic release checks with
+`SPHERICON_DO_NOT_TRACK`.

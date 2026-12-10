@@ -61,15 +61,15 @@ build that is not a release never asks.
 
 | Setting                         | Effect                                                                                                                                                                 |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SPHERICON_MODE`                | `selfhosted` (the default) leaves the report to the Staff console and makes the Release check. `saas` never sends the report and makes no Release check.              |
-| `DO_NOT_TRACK`                  | `1` switches the report off and locks the console's switch; it can never switch the report on. It does not touch the Release check.                                     |
-| The Staff console's switch      | On a self-hosted Instance without `DO_NOT_TRACK=1`, a Staff member turns the report off and on in the Staff console. It is on until someone turns it off.             |
+| `SPHERICON_MODE`                | `selfhosted` (the default) enables automatic Release checks and leaves the report to the Staff console. `saas` disables both. |
+| `SPHERICON_DO_NOT_TRACK`        | `1` turns off the report and automatic Release checks and locks the console's report switch. |
+| The Staff console's switch      | Staff can turn the report on or off on a self-hosted Instance unless the environment locks the setting. The report is on by default. |
 
-`SPHERICON_MODE` and `DO_NOT_TRACK` are in the [configuration reference](/docs/configuration).
-When one of them decides, the console shows the switch locked and says which.
+`SPHERICON_MODE` and `SPHERICON_DO_NOT_TRACK` are in the [configuration reference](/docs/configuration).
+When the environment locks the report setting, the console shows which setting controls it.
+You can still check for a release manually with `sphericon upgrade --check`.
 
-To send no report at all, set `DO_NOT_TRACK=1`. The Release check has no switch of its own on a
-self-hosted Instance: it sends nothing about your Instance (see above).
+When upgrading a deployment that sets `DO_NOT_TRACK`, rename the variable to `SPHERICON_DO_NOT_TRACK`.
 
 ## What is never sent
 
