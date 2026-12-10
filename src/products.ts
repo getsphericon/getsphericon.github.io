@@ -158,7 +158,7 @@ export const products: Product[] = [
     headline: 'Receipts and resets, from your own domain',
     lede: 'Your app makes one API call. Sphericon renders the template, signs the message and sends it, with the same consent rules as the rest of your mail.',
     example: {
-      title: 'POST /api/v1/emails',
+      title: 'POST /api/emails',
       lines: [
         ['{', 'dim'],
         ['  "templateId": "12",'],

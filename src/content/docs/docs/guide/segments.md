@@ -56,7 +56,7 @@ them as `conditionTests`. "Did it" is `atLeast` 1 and "did not do it" is `atMost
 only with a UTC offset, and a missing value makes a test false.
 
 ```sh
-curl https://sphericon.example.com/api/v1/segments/preview \
+curl https://sphericon.example.com/api/segments/preview \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"condition":{"kind":"group","combinator":"and","entries":[

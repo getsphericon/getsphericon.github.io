@@ -8,7 +8,7 @@ TypeSpec, which is the single source of truth; you will find them in the reposit
 
 | Surface      | Base path  | Used by                             | Auth                            |
 | ------------ | ---------- | ----------------------------------- | ------------------------------- |
-| **External** | `/api/v1`  | Your backend and automation         | `Authorization: Bearer <token>` |
+| **External** | `/api`  | Your backend and automation         | `Authorization: Bearer <token>` |
 | **Collect**  | `/collect` | The browser tracker and your server | `x-collect-key` header          |
 | **Site**     | `/site`    | The Sphericon web app itself        | Session, per workspace          |
 
@@ -17,8 +17,19 @@ collect APIs.
 
 ## Versions
 
-The external API is versioned in its path: everything here is `/api/v1`. Within `v1` the API only
-adds: a new operation, a new optional field, a new value in an enum a response carries. A client
+The path names no version: everything here is under `/api`. The version is a date, sent in the
+`Sphericon-Version` request header, as in `Sphericon-Version: 2026-12-10`, and every response names
+the version it was answered at in the same header. The header is optional: an API token, an Agent
+connection and a Webhook endpoint each pin the version that was current when they were created, and
+a request without the header is answered at its token's pin. A client that never sends the header
+therefore keeps its behaviour when the instance upgrades; it moves to a newer version by sending
+the header, or by using a new token. An unknown or retired version, sent or pinned, is refused with
+`400` and the code `unknown_api_version`. The official SDKs send the version they were generated
+for. `/mcp` takes no header: each tool call is answered at its Agent connection's pin, and each
+webhook delivery names its endpoint's version in the same header.
+
+Within a version the API only adds: a new operation, a new optional field, a new value in an enum a
+response carries. A client
 therefore ignores a response property it does not know and treats an enum value it does not know as
 "other", while an enum in a request is closed and refuses a value the contract does not list. A
 removal is marked `deprecated` in the OpenAPI document and answered with `Deprecation` and `Sunset`
@@ -81,7 +92,7 @@ whoever made them, are managed by owners and admins only.
 ### Example: upsert contacts
 
 ```sh
-curl https://sphericon.example.com/api/v1/contacts/batch \
+curl https://sphericon.example.com/api/contacts/batch \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
@@ -108,13 +119,13 @@ segment, and for MCP tools. A `DELETE` names no revision.
 
 ```sh
 # Read the contact and keep its ETag
-curl -i https://sphericon.example.com/api/v1/contacts/57 \
+curl -i https://sphericon.example.com/api/contacts/57 \
   -H "Authorization: Bearer $SPHERICON_TOKEN"
 # HTTP/2 200
 # etag: "3"
 
 # Change one field; every other field is kept
-curl -X PATCH https://sphericon.example.com/api/v1/contacts/57 \
+curl -X PATCH https://sphericon.example.com/api/contacts/57 \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/merge-patch+json" \
   -H 'If-Match: "3"' \
@@ -138,7 +149,7 @@ own, such as `status` or `channel`. A set that does not grow with a Workspace's 
 Sending domain's rates, answers `{ "items": [] }` in one response with no cursor.
 
 ```sh
-curl "https://sphericon.example.com/api/v1/contacts?limit=100&cursor=$NEXT_CURSOR" \
+curl "https://sphericon.example.com/api/contacts?limit=100&cursor=$NEXT_CURSOR" \
   -H "Authorization: Bearer $SPHERICON_TOKEN"
 ```
 
@@ -246,10 +257,10 @@ records themselves are read by id (`GET /suppressions/{id}`, `GET /unsubscribes/
 ## Operating Sphericon with an agent
 
 The same binary serves an MCP endpoint at `/mcp`. Its tools are projected from the external API
-contract, so token scopes, workspace scoping and errors behave exactly as they do over `/api/v1`.
+contract, so token scopes, workspace scoping and errors behave exactly as they do over `/api`.
 See [MCP for agents](/docs/guide/mcp).
 
 ## Webhooks
 
-Register an endpoint with `POST /api/v1/webhooks` to be notified when things happen. See
+Register an endpoint with `POST /api/webhooks` to be notified when things happen. See
 [Webhooks](/docs/guide/webhooks) for the events, payload, signature check and retries.

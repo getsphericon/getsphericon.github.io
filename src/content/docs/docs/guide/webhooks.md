@@ -7,10 +7,10 @@ without polling.
 
 ## Register an endpoint
 
-Create one with `POST /api/v1/webhooks` (token scope `webhooks:write`) or in the app:
+Create one with `POST /api/webhooks` (token scope `webhooks:write`) or in the app:
 
 ```sh
-curl https://sphericon.example.com/api/v1/webhooks \
+curl https://sphericon.example.com/api/webhooks \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
@@ -24,12 +24,12 @@ The signing secret is never returned by the API. Read it in the app, where the e
 
 ## Replace the secret and send a test event
 
-If a secret leaks, replace it: `POST /api/v1/webhooks/{id}/regenerate-secret` (token scope
+If a secret leaks, replace it: `POST /api/webhooks/{id}/regenerate-secret` (token scope
 `webhooks:regenerate`) or **Regenerate secret** in the app. The old secret stops verifying at
 once, so update your receiver with the new one (shown in the app) first or right after.
 
 To check a URL and your signature verification before a real event, send a sample:
-`POST /api/v1/webhooks/{id}/test` with `{"eventType":"contact.created"}` (token scope
+`POST /api/webhooks/{id}/test` with `{"eventType":"contact.created"}` (token scope
 `webhooks:test`), or **Send test event** in the app. The sample is signed like a real delivery and
 sent at once, even to a disabled endpoint. The response says whether the receiver answered 2xx
 (`delivered`), its `status`, and otherwise the error `kind` (`timeout`, `blocked_address`,
@@ -56,7 +56,7 @@ recorded in the Audit log.
 | `contact.erased`        | A contact was erased.                               |
 | _your own actions_      | Every event you record, under the action name used. |
 
-Events you send through `/api/v1/events` or the tracker are delivered under their own action name,
+Events you send through `/api/events` or the tracker are delivered under their own action name,
 for example `page_view` or `signed_up`, so an endpoint can subscribe to exactly the ones it needs.
 
 ## Payload
@@ -86,11 +86,12 @@ everywhere in the API.
 
 Headers:
 
-| Header              | Meaning                                    |
-| ------------------- | ------------------------------------------ |
-| `webhook-id`        | Unique delivery id. Use it to deduplicate. |
-| `webhook-timestamp` | Unix seconds when the delivery was signed. |
-| `webhook-signature` | HMAC signature of the body.                |
+| Header              | Meaning                                                                 |
+| ------------------- | ----------------------------------------------------------------------- |
+| `webhook-id`        | Unique delivery id. Use it to deduplicate.                              |
+| `webhook-timestamp` | Unix seconds when the delivery was signed.                              |
+| `webhook-signature` | HMAC signature of the body.                                             |
+| `Sphericon-Version` | The API version the endpoint pinned when it was created; see [API](/docs/guide/api/#versions). |
 
 ## Verify the signature
 
@@ -128,5 +129,5 @@ slow receiver never delays event deliveries or other automation steps.
 - When the retries are spent, or the address is blocked, the enrollment becomes `failed`. It keeps
   the closed error kind (`invalid_body`, `timeout`, `blocked_address`, `http_status`, `network`),
   the receiver's status and the first 1 KiB of its answer. Read them in the automation's editor,
-  or with `GET /api/v1/automations/{id}/enrollments` (scope `enrollments:read`, MCP tools `enrollments_list` and
+  or with `GET /api/automations/{id}/enrollments` (scope `enrollments:read`, MCP tools `enrollments_list` and
   `enrollments_get`). Nothing after the failed step runs.

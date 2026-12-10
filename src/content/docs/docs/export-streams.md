@@ -8,11 +8,11 @@ token that has the `export:read` scope:
 
 | Stream            | Endpoint                   | What a row is                                               |
 | ----------------- | -------------------------- | ----------------------------------------------------------- |
-| Events            | `GET /api/v1/export/events`   | One tracked Event                                           |
-| Outbound messages | `GET /api/v1/export/messages` | The delivery record of one send, without subject or body    |
-| Contacts          | `GET /api/v1/export/contacts` | One Contact, with its Custom fields and Tag names           |
-| Erasures          | `GET /api/v1/export/erasures` | The keys one Erasure matched on: your signal to delete rows |
-| Audit             | `GET /api/v1/export/audit`    | One Audit entry (needs the `audit` feature as well)         |
+| Events            | `GET /api/export/events`   | One tracked Event                                           |
+| Outbound messages | `GET /api/export/messages` | The delivery record of one send, without subject or body    |
+| Contacts          | `GET /api/export/contacts` | One Contact, with its Custom fields and Tag names           |
+| Erasures          | `GET /api/export/erasures` | The keys one Erasure matched on: your signal to delete rows |
+| Audit             | `GET /api/export/audit`    | One Audit entry (needs the `audit` feature as well)         |
 
 The design and the reasons behind it are in
 [ADR 0045](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0045-export-streams-are-a-pull-api-with-a-time-cursor.md).
@@ -402,7 +402,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 
-API = os.environ["SPHERICON_API"]  # for example https://sphericon.example.com/api/v1
+API = os.environ["SPHERICON_API"]  # for example https://sphericon.example.com/api
 TOKEN = os.environ["SPHERICON_TOKEN"]  # an API token with the export:read scope
 CLICKHOUSE = os.environ.get("CLICKHOUSE_URL", "http://localhost:8123")
 OVERLAP = timedelta(minutes=10)  # at least 10 minutes; longer is safer

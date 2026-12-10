@@ -98,11 +98,11 @@ time a rule fires it leaves a **firing**, which records how each action ended.
 
 ## Transactional email
 
-Your application sends a single email to one address with `POST /api/v1/emails`, naming a template
+Your application sends a single email to one address with `POST /api/emails`, naming a template
 and the variables to fill it with:
 
 ```sh
-curl https://sphericon.example.com/api/v1/emails \
+curl https://sphericon.example.com/api/emails \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
@@ -114,7 +114,7 @@ curl https://sphericon.example.com/api/v1/emails \
 ```
 
 The answer is `202` with the Message that was queued: its `id`, `status`, `destination`
-and `templateId`. Read it again with `GET /api/v1/messages/{id}` (scope `messages:read`) to follow
+and `templateId`. Read it again with `GET /api/messages/{id}` (scope `messages:read`) to follow
 the delivery as its status moves to `sent`, `delivered`, `bounced` or `failed`. Send an
 `Idempotency-Key` so that a retry after a timeout does not send a second email: a repeat with the
 same key returns the original answer.

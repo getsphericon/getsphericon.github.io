@@ -187,7 +187,7 @@ scope. `POST /events` takes a list of up to 1000 events, one for a single event,
 result per event, in order, so one that fails does not affect the others:
 
 ```sh
-curl https://sphericon.example.com/api/v1/events \
+curl https://sphericon.example.com/api/events \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"events":[{"action":"subscription_started","subjectId":"user_42"}]}'
@@ -204,7 +204,7 @@ in chunks of up to 1000 with `"backfill": true`, each with its original `occurre
 `clientEventId` of your own (a UUID, or your system's event id):
 
 ```sh
-curl https://sphericon.example.com/api/v1/events \
+curl https://sphericon.example.com/api/events \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"backfill":true,"events":[{"action":"order_paid","subjectId":"user_42","occurredAt":"2024-03-01T10:00:00Z","clientEventId":"order-1001"}]}'

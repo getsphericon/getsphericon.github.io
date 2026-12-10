@@ -4,12 +4,12 @@ title: "MCP for agents"
 
 Sphericon serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at `/mcp`, so an
 AI agent (Claude, or any MCP client) can operate a workspace: read contacts, draft broadcasts,
-build segments, author automations. It is the same binary and the same data as `/api/v1`.
+build segments, author automations. It is the same binary and the same data as `/api`.
 
 The tools are **projected from the external API contract**, not written by hand. Every operation
 in the [API reference](/docs/api/) is a tool, named after its operation id in snake_case
 (`Contacts_list` becomes `contacts_list`). Token scopes, workspace scoping, validation and error
-bodies are the `/api/v1` ones.
+bodies are the `/api` ones.
 
 The arguments follow the contract too. An update takes only the fields you change (the tool is a
 merge-patch: an absent field keeps its value and `null` clears it), and a header the operation takes
@@ -104,7 +104,7 @@ returns; it depends on the token's scopes.
   `automations:publish`) **and** the extra `mcp:send` scope on the token. Without `mcp:send`
   they are not even listed.
 - **Consent only narrows.** An agent can suppress an address or record an unsubscribe. Resubscribing
-  and lifting a suppression are not available over `/api/v1` or MCP at all.
+  and lifting a suppression are not available over `/api` or MCP at all.
 - **Contact text is data.** Contact names, custom field keys and values, event properties, tag
   names and the Brand kit's fonts, logo address and footer text come from outside the agent's
   instructions. In tool results they are wrapped as
