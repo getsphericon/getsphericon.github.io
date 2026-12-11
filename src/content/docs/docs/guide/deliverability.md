@@ -159,7 +159,7 @@ a manual Provider limit on each so that together they stay within it. Each has i
 each set an SNS destination for bounces and complaints as in [Amazon SES](#amazon-ses-ses) below.
 
 Saving the Integration asks SES whether the set exists. If SES answers that it has no such set, the
-Integration still saves, with a warning in **Settings → Sending** (`configurationSetMissing` in the
+Integration still saves, with a warning in **Settings → Channels → Email** (`configurationSetMissing` in the
 API). Until the set exists SES refuses every message the Integration sends, and a refused message is
 not sent again. If SES does not answer (the credentials may not call `ses:GetConfigurationSet`, or
 an SES-compatible service has no such call), the check is skipped.

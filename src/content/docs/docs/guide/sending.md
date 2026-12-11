@@ -136,7 +136,7 @@ messages are also available over the [API](/docs/guide/api).
 
 ## Transports
 
-Add one or more integrations in **Settings → Sending**:
+Add one or more integrations in **Settings → Channels → Email**:
 
 - **SMTP**: any server that accepts SMTP.
 - **SES-compatible API**: Amazon SES, or any service that implements the same API, such as Yandex
