@@ -4,7 +4,8 @@ title: "Presets"
 
 A **Preset** describes one provider's inbound callbacks: how a request is proven to come from that
 provider, and how its payload becomes **Delivery notices** (a bounce, a spam complaint, a delivery, a delay or a
-drop for one address). Sphericon ships Presets for `generic`, `ses`, `postmark` and `mailgun`. On
+drop for one address). Sphericon ships Presets for `generic`, `ses`, `postmark` and `mailgun`. A source with none of its own
+posts through `generic`: see [Send delivery events from any source](/docs/guide/send-delivery-events). On
 a self-hosted Instance you can add your own for a provider the project has no Preset for.
 
 Only the Instance operator supplies Presets: a Workspace never does, and the API accepts none. A
@@ -99,14 +100,14 @@ Each kind names the `params` property that holds its secret.
 ### `transform`
 
 A pure function with a fixed output: no environment, no `input`, no modules, and no `debug`, `stderr`, `now` or `input_filename` (a Preset that calls one is refused at load). Each element it returns is
-`{id, destination, kind, permanent?, sending_domain?, message_id?, reason?, status_code?}`:
+`{id, destination, kind, hard?, sending_domain?, message_id?, reason?, status_code?}`:
 
 - `id`: the provider's event id; with the destination it dedupes a redelivery.
 - `destination`: the address (trimmed and lower-cased by Sphericon).
 - `kind`: one of `bounce`, `complaint`, `delivery`, `delay` or `drop`. A `delivery` means the
   receiving server accepted the message, a `delay` that the provider is still retrying, a `drop`
   that the provider never attempted or gave up on the send.
-- `permanent`: for a bounce, whether it is hard. A permanent bounce or complaint suppresses the address immediately.
+- `hard`: for a bounce, whether it is hard. A permanent bounce or complaint suppresses the address immediately.
   A [run of soft bounces](/docs/guide/deliverability#bounces-and-complaints) can also suppress it.
 - `status_code`: optional enhanced status code for a bounce, such as `4.2.2` for a full mailbox.
   When omitted, Sphericon reads the first enhanced status code in `reason`, if present.

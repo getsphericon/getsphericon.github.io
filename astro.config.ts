@@ -69,6 +69,7 @@ export default defineConfig({
             { label: 'Webhooks', link: '/docs/guide/webhooks' },
             { label: 'Export streams', link: '/docs/export-streams' },
             { label: 'Presets for provider callbacks', link: '/docs/guide/presets' },
+            { label: 'Send delivery events from any source', link: '/docs/guide/send-delivery-events' },
             { label: 'MCP for agents', link: '/docs/guide/mcp' },
             { label: 'Answering a GDPR request', link: '/docs/guide/gdpr' },
             { label: 'Self-hosting', link: '/docs/self-hosting' },

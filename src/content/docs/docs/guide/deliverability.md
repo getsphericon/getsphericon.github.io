@@ -240,11 +240,14 @@ is a permanent bounce, unless the reason names a suppression list, which is a dr
 
 ### Any other sender (`generic`)
 
-For a source that can post JSON and sign it with
-[Standard Webhooks](https://www.standardwebhooks.com/). Set `secret` to the `whsec_` signing secret.
+For a source with no Preset of its own, such as a provider that only publishes events to a stream,
+or a mail server of your own: a forwarder converts the events to Delivery notices and posts them,
+signed with [Standard Webhooks](https://www.standardwebhooks.com/). Set `secret` to the `whsec_`
+signing secret and `reports` to the kinds the source sends besides bounces (`complaint`, `delivery`).
 The body is one Delivery notice or an array of them, each
-`{id, destination, kind, permanent?, sending_domain?, message_id?, reason?}` with `kind` one of
-`bounce`, `complaint`, `delivery`, `delay` or `drop`.
+`{id, destination, kind, hard?, message_id?, sending_domain?, reason?, status_code?, test_send?}` with
+`kind` one of `bounce`, `complaint`, `delivery`, `delay` or `drop`. The request, the declaration and an
+example forwarder are in [Send delivery events from any source](/docs/guide/send-delivery-events).
 
 ### A provider with no Preset
 
