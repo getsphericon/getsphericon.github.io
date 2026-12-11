@@ -139,8 +139,8 @@ messages are also available over the [API](/docs/guide/api).
 Add one or more integrations in **Settings → Channels → Email**:
 
 - **SMTP**: any server that accepts SMTP.
-- **SES-compatible API**: Amazon SES, or any service that implements the same API, such as Yandex
-  Cloud Postbox. Set the integration's **endpoint** to the service's URL; leave it empty for
+- **SES-compatible API**: Amazon SES, or any service that implements the same API, as long as it
+  does. Set the integration's **endpoint** to the service's URL; leave it empty for
   Amazon SES itself.
 
 Bounces and complaints become suppressions only through the integration's hook, set up under

@@ -4,9 +4,10 @@ title: "Send delivery events from any source"
 
 Some providers post no events over HTTP, and a mail server of your own posts none either. For such a
 source, a small forwarder of yours converts its events to **Delivery notices** and posts them to an
-Integration's hook URL, and the `generic` Preset takes them. Yandex Cloud Postbox is one example: it
-publishes its events only to a Yandex Data Streams stream, so a function triggered by that stream has
-to do the posting. The [example below](#example-yandex-cloud-postbox) is that function.
+Integration's hook URL, and the `generic` Preset takes them. Azure Communication Services (ACS) Email
+is one example: it reports delivery only through Azure Event Grid, so a function subscribed to those
+events has to do the posting. The [example below](#example-azure-communication-services-email) is that
+function.
 
 For a provider that does post its own events, use its [Preset](/docs/guide/presets) instead; the
 setup steps are in [Deliverability](/docs/guide/deliverability#bounces-and-complaints).
@@ -34,17 +35,17 @@ Python, Go, Java, Ruby, PHP, Rust, C# and more).
 
 A Delivery notice has these fields; no other field is accepted:
 
-| Field            | Meaning                                                                                                                      |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | The source's event id, a non-empty string of at most 255 bytes. With `destination` it dedupes a redelivery.                  |
-| `destination`    | The recipient's email address (trimmed and lower-cased by Sphericon).                                                        |
-| `kind`           | `bounce`, `complaint`, `delivery`, `delay` or `drop`.                                                                        |
-| `hard`           | For a bounce: `true` for a permanent one, which suppresses the address at once. Otherwise it is a soft bounce.               |
-| `message_id`     | Optional. The id of the message as the source knows it; Sphericon matches it to the message it sent.                         |
-| `sending_domain` | Optional. The domain the message was sent from.                                                                              |
-| `reason`         | Optional. A short explanation of a bounce, delay or drop; at most 500 characters.                                            |
-| `status_code`    | Optional. An enhanced status code such as `4.2.2`. Without it, Sphericon reads one from `reason` if there is one.            |
-| `test_send`      | Optional. `true` when the source echoed that the message was a test send.                                                    |
+| Field            | Meaning                                                                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `id`             | The source's event id, a non-empty string of at most 255 bytes. With `destination` it dedupes a redelivery.       |
+| `destination`    | The recipient's email address (trimmed and lower-cased by Sphericon).                                             |
+| `kind`           | `bounce`, `complaint`, `delivery`, `delay` or `drop`.                                                             |
+| `hard`           | For a bounce: `true` for a permanent one, which suppresses the address at once. Otherwise it is a soft bounce.    |
+| `message_id`     | Optional. The id of the message as the source knows it; Sphericon matches it to the message it sent.              |
+| `sending_domain` | Optional. The domain the message was sent from.                                                                   |
+| `reason`         | Optional. A short explanation of a bounce, delay or drop; at most 500 characters.                                 |
+| `status_code`    | Optional. An enhanced status code such as `4.2.2`. Without it, Sphericon reads one from `reason` if there is one. |
+| `test_send`      | Optional. `true` when the source echoed that the message was a test send.                                         |
 
 An array carries at most 100 notices, and the body at most 1 MiB. The meaning of each field is the one given for
 [`transform`](/docs/guide/presets#transform) in Presets. Send a notice once per recipient address.
@@ -71,110 +72,107 @@ declare. Declare a kind only when the forwarder really sends every event of it.
 The declaration is read when a notice arrives and kept on its Event. Changing `reports` later changes
 no past figure, so declare before the first notice arrives.
 
-## Example: Yandex Cloud Postbox
+## Example: Azure Communication Services Email
 
-Postbox publishes its events in the SES event publishing format to a Data Streams stream (see
-Yandex's [event notification format](https://yandex.cloud/en/docs/postbox/concepts/notification) and
-its [tutorial on forwarding them with a function](https://yandex.cloud/en/docs/postbox/tutorials/postbox-webhook)).
-A Cloud Functions [Data Streams trigger](https://yandex.cloud/en/docs/functions/concepts/trigger/data-streams-trigger)
-calls the function with `{"messages": [...]}`; Yandex documents that the trigger passes JSON messages
-only, so each element is one Postbox event as a parsed object.
+ACS Email publishes its delivery reports as the Event Grid event
+`Microsoft.Communication.EmailDeliveryReportReceived` (see Microsoft's
+[ACS Email events](https://learn.microsoft.com/en-us/azure/event-grid/communication-services-email-events)).
+The `data` of one event describes one recipient: `sender`, `recipient`, `messageId`, `status`,
+`deliveryStatusDetails.statusMessage` and `deliveryAttemptTimeStamp`. An Azure Function with an
+[Event Grid trigger](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-grid-trigger?pivots=programming-language-javascript)
+runs once for each event, and the example posts that event to Sphericon.
 
 :::caution
-Postbox documents a `Complaint` event in its notification format, but the list of event types its API
-accepts for publishing (`MatchingEventTypes` of
-[CreateConfigurationSetEventDestination](https://yandex.cloud/en/docs/postbox/aws-compatible-api/api-ref/create-configuration-set-event-destinations))
-is `SEND`, `BOUNCE`, `SUBSCRIPTION`, `DELIVERY`, `DELIVERY_DELAY`, `OPEN` and `CLICK`, with no
-`COMPLAINT`. Look at what your stream actually receives, and declare `complaint` only once you see a
-`Complaint` event arrive. Declaring it without complaints reaching the stream gives a Complaint rate
-that is too low.
+ACS reports no complaints. Its other event, `EmailEngagementTrackingReportReceived`, is only about a
+message being opened or a link clicked. So never declare `complaint` for this source: a Complaint
+rate computed from deliveries with no complaints would be too low. Event Grid also delivers at least
+once, so the same event can arrive twice; the notice `id` below makes that harmless.
 :::
 
-The function converts these events: `Bounce` to a `bounce`, `Complaint` to a `complaint`, `Delivery` to
-a `delivery` and `DeliveryDelay` to a `delay`; every other type is skipped. Postbox documents only
-`Permanent` as a bounce type, so the example reads that as a hard bounce. One event can name several
-recipients, so one notice is made per recipient. The notice `id` is the event's `eventId`, which
-Yandex says is the same for a resent notification, joined to the event type and the recipient, so a
-redelivery dedupes and two events never share an `id`. With the Postbox events above, set `reports` to
-`["delivery"]`, and to `["complaint", "delivery"]` once complaints are confirmed.
+The `status` values map to notice kinds where the meaning in Microsoft's description is clear:
 
-Create a Node.js function on the `nodejs22` runtime (the supported one in Yandex's [runtime list](https://yandex.cloud/en/docs/functions/lang/nodejs/), with the entry point `index.handler`), with the
-`standardwebhooks` package from npm in its `package.json`, and set two environment variables:
-`HOOK_URL` (the Integration's hook URL) and `HOOK_SECRET` (its `whsec_` secret).
+| `status`       | Notice                                                                            |
+| -------------- | --------------------------------------------------------------------------------- |
+| `Delivered`    | `delivery`: the message was handed to the recipient's mail server.                |
+| `Bounced`      | `bounce` with `hard: true`: Microsoft describes it as a hard bounce.              |
+| `Suppressed`   | `drop`: the address hard bounced before, so ACS did not send the message.         |
+| `Failed`       | `drop`: the message was not delivered.                                            |
+| `FilteredSpam` | `drop`: the message was rejected or blocked as spam.                              |
+| `Quarantined`  | Skipped: the message is held, and Microsoft does not say it was refused.          |
+| `Expanded`     | Skipped: a distribution group was expanded, and the members get their own events. |
+
+The notice `reason` is `statusMessage` and `message_id` is `messageId`. `sending_domain` is the part of
+`sender` after the `@`. The notice `id` is the Event Grid event's `id` joined to the recipient, so a
+redelivery of the same event dedupes; each event names one recipient, so two notices never share an
+`id`. Microsoft does not say in these pages that a retry keeps the event `id`, but its dead-letter
+examples show the same `id` as the original event. With these events set `reports` to `["delivery"]`.
+
+Create an Azure Function app on Node.js 24 (Node.js 22 is also supported) with the v4 programming
+model, which needs the `@azure/functions` and `standardwebhooks` packages from npm, and set two app
+settings: `HOOK_URL` (the Integration's hook URL) and `HOOK_SECRET` (its `whsec_` secret).
 
 ```js
-// index.js
-const { randomUUID } = require('node:crypto')
-const { Webhook } = require('standardwebhooks')
+// src/functions/forwardEmailEvent.js
+const { app } = require("@azure/functions");
+const { randomUUID } = require("node:crypto");
+const { Webhook } = require("standardwebhooks");
 
-const wh = new Webhook(process.env.HOOK_SECRET)
+const wh = new Webhook(process.env.HOOK_SECRET);
 
-function toNotices(e) {
-  const base = { message_id: e.mail?.messageId }
-  const each = (addresses, extra) =>
-    addresses.map(([destination, more]) => ({
-      ...base,
-      ...extra,
-      ...more,
-      id: `${e.eventId}:${e.eventType}:${destination}`,
-      destination,
-    }))
-  switch (e.eventType) {
-    case 'Bounce':
-      return each(
-        e.bounce.bouncedRecipients.map((r) => [
-          r.emailAddress,
-          {
-            reason: r.diagnosticCode,
-            ...(/^\d\.\d{1,3}\.\d{1,3}$/.test(r.status) && { status_code: r.status }),
-          },
-        ]),
-        { kind: 'bounce', hard: e.bounce.bounceType === 'Permanent' },
-      )
-    case 'Complaint':
-      return each(e.complaint.complainedRecipients.map((r) => [r.emailAddress]), { kind: 'complaint' })
-    case 'Delivery':
-      return each(e.delivery.recipients.map((a) => [a]), { kind: 'delivery' })
-    case 'DeliveryDelay':
-      return each(
-        e.deliveryDelay.delayedRecipients.map((r) => [r.emailAddress, { reason: r.diagnosticCode }]),
-        { kind: 'delay' },
-      )
-    default:
-      return []
-  }
+const KINDS = {
+  Delivered: { kind: "delivery" },
+  Bounced: { kind: "bounce", hard: true },
+  Suppressed: { kind: "drop" },
+  Failed: { kind: "drop" },
+  FilteredSpam: { kind: "drop" },
+};
+
+function toNotice(event) {
+  const d = event.data;
+  const extra = KINDS[d.status];
+  if (!extra) return null; // Quarantined, Expanded and any status not listed
+  return {
+    ...extra,
+    id: `${event.id}:${d.recipient}`,
+    destination: d.recipient,
+    message_id: d.messageId,
+    sending_domain: d.sender.split("@").pop(),
+    reason: d.deliveryStatusDetails?.statusMessage?.slice(0, 500),
+  };
 }
 
-module.exports.handler = async function (event) {
-  const notices = event.messages.flatMap(toNotices)
-  if (notices.length === 0) return { statusCode: 200 }
+app.eventGrid("forwardEmailEvent", {
+  handler: async (event, context) => {
+    if (
+      event.eventType !== "Microsoft.Communication.EmailDeliveryReportReceived"
+    )
+      return;
+    const notice = toNotice(event);
+    if (!notice) return;
 
-  const body = JSON.stringify(notices)
-  const id = `msg_${randomUUID()}`
-  const now = new Date()
-  const res = await fetch(process.env.HOOK_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'webhook-id': id,
-      'webhook-timestamp': String(Math.floor(now.getTime() / 1000)),
-      'webhook-signature': wh.sign(id, now, body),
-    },
-    body,
-  })
-  if (!res.ok) throw new Error(`Sphericon answered ${res.status}`)
-  return { statusCode: 200 }
-}
+    const body = JSON.stringify([notice]);
+    const id = `msg_${randomUUID()}`;
+    const now = new Date();
+    const res = await fetch(process.env.HOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "webhook-id": id,
+        "webhook-timestamp": String(Math.floor(now.getTime() / 1000)),
+        "webhook-signature": wh.sign(id, now, body),
+      },
+      body,
+    });
+    if (!res.ok) throw new Error(`Sphericon answered ${res.status}`);
+  },
+});
 ```
 
-Create a trigger of type Data Streams for the stream that receives the Postbox events and point it at
-the function; Yandex's tutorial above shows the steps. A failed function run (the `throw` above) makes
-the trigger deliver the batch again, and a redelivered event changes nothing, because `id` with
-`destination` dedupes it. A request carries at most 100 notices, so a batch of more is refused.
+Create an Event Grid event subscription on the Communication Services resource, with the
+`Microsoft.Communication.EmailDeliveryReportReceived` event type and the function as its endpoint. A failed function run (the `throw` above) makes Event Grid retry the event, and a
+redelivered one changes nothing, because `id` with `destination` dedupes it. The function posts one
+notice per request, well under the limit of 100.
 
 To check a notice before real mail flows, run a sample through the Preset with
 `sphericon preset test generic --payload ./notice.json` (add `--header` and `--param secret=…` for
 the signature, see [Presets](/docs/guide/presets#test-a-preset-before-using-it)).
-
-If the source is another service that publishes in the SES event publishing format, the same function
-applies with its own event types.
