@@ -13,9 +13,9 @@ setup steps are in [Deliverability](/docs/guide/deliverability#bounces-and-compl
 
 ## Connect the Integration
 
-1. In **Settings → Sending**, open the email Integration, choose **Inbound** and copy the **Hook
-   URL**.
-2. Choose the `generic` Preset.
+1. In **Settings → Channels → Email**, open the actions menu of the Integration's row, choose
+   **Inbound** and copy the **Hook URL**.
+2. In the same dialog, choose the `generic` **Preset**.
 3. Set `secret` to a `whsec_` signing secret and keep it for the forwarder. Standard Webhooks
    secrets are `whsec_` followed by a base64 string, for example the output of
    `echo "whsec_$(openssl rand -base64 32)"`.
@@ -46,7 +46,7 @@ A Delivery notice has these fields; no other field is accepted:
 | `status_code`    | Optional. An enhanced status code such as `4.2.2`. Without it, Sphericon reads one from `reason` if there is one.            |
 | `test_send`      | Optional. `true` when the source echoed that the message was a test send.                                                    |
 
-An array carries at most 100 notices. The meaning of each field is the one given for
+An array carries at most 100 notices, and the body at most 1 MiB. The meaning of each field is the one given for
 [`transform`](/docs/guide/presets#transform) in Presets. Send a notice once per recipient address.
 
 ## What you declare
@@ -55,11 +55,14 @@ A source with no Preset cannot say what it reports, so you do, in the `reports` 
 Integration. A bounce, a delay and a drop are always carried. For the other two kinds:
 
 - **`complaint` and `delivery` together** let an Event count in the Complaint rate, which is
-  complaints over delivered mail. An Event counts only when the source reports both: deliveries
-  without complaints would show a rate of zero.
-- **`delivery`** lets a soft bounce order a Soft bounce run (five soft bounces for an address across
-  at least seven days, with no delivery between) and lets a delivery break one. Without it, a
-  destination the mail reaches could be suppressed by soft bounces alone.
+  complaints over delivered mail to recipient domains at mailbox providers that report complaints.
+  An Event counts only when the source reports both: deliveries without complaints would show a rate
+  of zero.
+- **`delivery`** lets a soft bounce count in a Soft bounce run (at least five soft bounces for an
+  address, the first and the latest at least seven days apart, with no delivery between) and lets a
+  delivery break one. Only a soft bounce whose enhanced status code is about the address or the
+  mailbox (`4.1.x` or `4.2.x`) counts; one with no code does not. Without `delivery`, a destination
+  the mail reaches could be suppressed by soft bounces alone.
 
 With neither declared, which is the default, a notice of any kind is still stored as its Event; it
 just counts in no rate and no run. A hard bounce and a complaint suppress the address whatever you
@@ -74,8 +77,8 @@ Postbox publishes its events in the SES event publishing format to a Data Stream
 Yandex's [event notification format](https://yandex.cloud/en/docs/postbox/concepts/notification) and
 its [tutorial on forwarding them with a function](https://yandex.cloud/en/docs/postbox/tutorials/postbox-webhook)).
 A Cloud Functions [Data Streams trigger](https://yandex.cloud/en/docs/functions/concepts/trigger/data-streams-trigger)
-calls the function with the records of the stream wrapped in `{"messages": [...]}`, each record
-unchanged, so each element is one Postbox event.
+calls the function with `{"messages": [...]}`; Yandex documents that the trigger passes JSON messages
+only, so each element is one Postbox event as a parsed object.
 
 :::caution
 Postbox documents a `Complaint` event in its notification format, but the list of event types its API
@@ -90,15 +93,18 @@ that is too low.
 The function converts these events: `Bounce` to a `bounce`, `Complaint` to a `complaint`, `Delivery` to
 a `delivery` and `DeliveryDelay` to a `delay`; every other type is skipped. Postbox documents only
 `Permanent` as a bounce type, so the example reads that as a hard bounce. One event can name several
-recipients, so one notice is made per recipient. With the Postbox events above, set `reports` to
+recipients, so one notice is made per recipient. The notice `id` is the event's `eventId`, which
+Yandex says is the same for a resent notification, joined to the event type and the recipient, so a
+redelivery dedupes and two events never share an `id`. With the Postbox events above, set `reports` to
 `["delivery"]`, and to `["complaint", "delivery"]` once complaints are confirmed.
 
-Create a Node.js function (Yandex documents Node.js 18 with the entry point `index.handler`), with the
+Create a Node.js function on the `nodejs22` runtime (the supported one in Yandex's [runtime list](https://yandex.cloud/en/docs/functions/lang/nodejs/), with the entry point `index.handler`), with the
 `standardwebhooks` package from npm in its `package.json`, and set two environment variables:
 `HOOK_URL` (the Integration's hook URL) and `HOOK_SECRET` (its `whsec_` secret).
 
 ```js
 // index.js
+const { randomUUID } = require('node:crypto')
 const { Webhook } = require('standardwebhooks')
 
 const wh = new Webhook(process.env.HOOK_SECRET)
@@ -110,7 +116,7 @@ function toNotices(e) {
       ...base,
       ...extra,
       ...more,
-      id: `${e.eventId}:${destination}`,
+      id: `${e.eventId}:${e.eventType}:${destination}`,
       destination,
     }))
   switch (e.eventType) {
@@ -144,7 +150,7 @@ module.exports.handler = async function (event) {
   if (notices.length === 0) return { statusCode: 200 }
 
   const body = JSON.stringify(notices)
-  const id = `msg_${crypto.randomUUID()}`
+  const id = `msg_${randomUUID()}`
   const now = new Date()
   const res = await fetch(process.env.HOOK_URL, {
     method: 'POST',
@@ -164,7 +170,7 @@ module.exports.handler = async function (event) {
 Create a trigger of type Data Streams for the stream that receives the Postbox events and point it at
 the function; Yandex's tutorial above shows the steps. A failed function run (the `throw` above) makes
 the trigger deliver the batch again, and a redelivered event changes nothing, because `id` with
-`destination` dedupes it. Keep a batch under 100 notices, the most one request carries.
+`destination` dedupes it. A request carries at most 100 notices, so a batch of more is refused.
 
 To check a notice before real mail flows, run a sample through the Preset with
 `sphericon preset test generic --payload ./notice.json` (add `--header` and `--param secret=…` for
