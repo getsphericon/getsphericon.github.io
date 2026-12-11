@@ -5,4 +5,5 @@ export const competitors = [
   { slug: 'mailchimp', name: 'Mailchimp' },
   { slug: 'customer-io', name: 'Customer.io' },
   { slug: 'brevo', name: 'Brevo' },
+  { slug: 'mailcheap', name: 'MailCheap' },
 ]
