@@ -333,6 +333,51 @@ sphericon upgrade-notes --since v0.4.2   # the Upgrade: entries of every release
 
 It prints nothing when there are none.
 
+<a id="upgrade-notes-0110-0120"></a>
+
+### Upgrade notes for 0.11.0 and 0.12.0
+These are the `Upgrade:` lines of the two releases, as `sphericon upgrade-notes` prints them. Every
+`0.MINOR` is a Major, so an Upgrade from 0.10.x goes through the last 0.11 release first (see [Majors](#majors)).
+
+**0.11.0**
+
+- The external API is served under `/api`, not `/api/v1`; a request to `/api/v1` is a 404. Run
+  `sphericon migrate` as usual (it adds `api_version` to API tokens and webhook endpoints, with the
+  current version as the default). Point API clients at `/api` and update the SDKs. If you serve the
+  API on its own host, the proxy rewrites `/*` to `/api/*` (see
+  [Tracking domains](/docs/self-hosting#tracking-domains)).
+- The external API's shapes changed (PATCH with `If-Match`, cursor lists, new problem codes,
+  `Idempotency-Key` on writes). Update API clients and SDKs; the migration drops
+  `outbound_messages.request_digest` and adds the idempotency keys table.
+- `DO_NOT_TRACK` is renamed `SPHERICON_DO_NOT_TRACK`: rename it in your environment.
+- A Contact an earlier build created from a User keeps its `subject_id` as an ordinary alias and loses
+  its link to the User. Nothing to do; run the migrations.
+
+**0.12.0**
+
+- **Reset a database that holds Automations or Rules before it migrates.** The migration carries no
+  Automation or Rule of an earlier release: each version becomes a draft and each Automation or Rule
+  inactive, and it fails on an Automation or Rule with two or more versions. The `Upgrade:` line names
+  `mise run db:reset`, the reset task of the source checkout: for a release install, start 0.12.0 on a
+  database that does not hold them. Back up first (see [Backup and restore](/docs/operations/backup)).
+- Clients read `activityState` of an Automation or Rule where they read `status`, and match the audit
+  actions `automation.publish`, `automation.deactivate`, `automation.revert`, `rule.publish`,
+  `rule.deactivate` and `rule.revert`, which replace an update.
+- Clients read and filter by the renamed state fields: an Enrollment's `progressState`, a Broadcast's
+  `sendState`, a Message's `deliveryState` (also the message export), a Tracking domain's
+  `rotationState`, `servingState` and `servingStateChangedAt`, a Staff invitation's `deliveryState` and
+  a Contact import's `progressState`. The migration renames the columns in place and keeps their data.
+- The `contact.erased` webhook and the Erasures stream carry `visitors` (each with `visitorId` and
+  `namespace`) in place of `visitorIds`; read `visitors[].visitorId` and `visitors[].namespace`.
+  Earlier erasure rows keep an empty list.
+- **Sign-up is closed by default on a `selfhosted` Instance that already has a User.** If it should keep
+  taking new sign-ups, a Staff member opens it in the Staff console, under Instance, in the Sign-up card.
+  Invitations and `sphericon user create-owner` work whatever the switch. See
+  [First run](/docs/self-hosting#first-run); to guard sign-up, resend and password recovery with
+  Turnstile, see [Bot check](/docs/self-hosting#bot-check-cloudflare-turnstile).
+- Creating an Integration now requires the fields an update may leave blank; update clients that create
+  Integrations.
+
 <a id="postgres"></a>
 
 ## PostgreSQL major upgrades

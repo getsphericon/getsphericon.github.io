@@ -22,7 +22,7 @@ and `cursor` and returns `items` and `nextCursor`.
 ## Connect
 
 The endpoint speaks Streamable HTTP and is stateless. Create an API token under
-**Settings → Developers** (see [scopes](/docs/guide/api#tokens-and-scopes)), then point your client at
+**Settings → API access** (see [scopes](/docs/guide/api#tokens-and-scopes)), then point your client at
 `https://sphericon.example.com/mcp` with the token as a Bearer credential.
 
 If you serve MCP from its own host (`SPHERICON_MCP_URL`, for example `https://mcp.sphericon.example.com`),
@@ -61,10 +61,10 @@ registration and PKCE (S256 only).
   the connector renews it with a rotating refresh token (30 days, single use; replaying a used one
   revokes the connector). The row stays the same in the workspace settings; revoke it there like
   any other token and both tokens stop working.
-- The consent screen has two separate boxes. **Also allow sending** adds the send-class scopes.
-  **Also allow changing sending setup** adds `sending_domains:write`, `tracking_domains:write` and
-  `integrations:write`, so the connector can add and verify a Sending domain, set and verify the
-  tracking domain (removing one stays with a person) and manage Integrations. Neither is ticked by
+- The consent screen has two separate boxes. **Also allow sending** adds the send-class scopes (`emails:send`, `broadcasts:send`, `automations:publish`, `confirmations:send` and `mcp:send`).
+  **Also allow changing sending setup** adds `sending_domains:write`, `tracking_domains:write`, `integrations:write` and
+  `webhooks:write`, so the connector can add and verify a Sending domain, set and verify the
+  tracking domain (removing one stays with a person), manage Integrations and manage webhook endpoints. Neither is ticked by
   default, and ticking one does not grant the other. Token management scopes (`tokens:*`), erasing
   contacts, the audit log, exports and captured messages can never be granted to a connector.
 - Any workspace member can approve a connector, but only for what their role allows: the consent
@@ -77,31 +77,32 @@ registration and PKCE (S256 only).
 
 | Area                | Tools (prefix)                                                                                                        |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Identity            | `whoami`                                                                                                              |
-| Contacts            | `contacts_*`, `contacts_upsert_batch`, `tags_*`, `contact_consents_get`                                               |
+| Identity, workspace | `whoami`, `workspace_get`, `workspace_sending_rules`, `workspace_control_group_report`, `attention_get`               |
+| Contacts            | `contacts_*`, `contacts_upsert_batch`, `tags_*`, `contact_consents_get`, `contacts_confirmation_request`, `telegram_start_links_issue` |
+| Privacy             | `contact_erasures_create`, `contact_exports_create`                                                                   |
 | Events              | `events_record`, `events_actions_list`                                                                                |
 | Segments            | `segments_*`, `segments_preview`                                                                                      |
 | Templates           | `templates_*`                                                                                                         |
 | Writing mail        | `brand_get`, `email_schema`, `email_lint`                                                                             |
-| Broadcasts          | `broadcasts_*`, `broadcasts_set_segment`, `broadcasts_test_send`, `broadcasts_report`                                 |
-| Automations         | `automations_*`, `automations_publish`, `automations_deactivate`, `automations_dry_run_http_step`                     |
-| Rules               | `rules_*`, `rules_publish`, `rules_dry_run`                                                                           |
+| Broadcasts          | `broadcasts_*` (including `broadcasts_cancel`, `broadcasts_set_segment`, `broadcasts_test_send`, `broadcasts_report`, `broadcasts_review`) |
+| Automations         | `automations_*`, `automations_publish`, `automations_revert`, `automations_deactivate`, `automations_report`, `automations_review`, `automations_dry_run_http_step`, `automations_skipped_entries_list` |
+| Rules               | `rules_*`, `rules_publish`, `rules_revert`, `rules_deactivate`, `rules_dry_run`, `rules_review`, `rule_firings_list`  |
 | Enrollments         | `enrollments_list`, `enrollments_get`                                                                                 |
 | Transactional       | `emails_send`, `messages_get`                                                                                         |
-| Reference and rates | `custom_fields_list`, `sending_domains_list`, `sending_domains_rates`                                                 |
-| Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_update`, `sending_domains_verify`, `integrations_*` |
-| Consent             | `unsubscribes_create`, `suppressions_create`, `destinations_lookup`                                                   |
+| Reference and rates | `custom_fields_list`, `custom_fields_get`, `custom_fields_update`, `presets_list`, `sending_domains_list`, `sending_domains_rates` |
+| Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_update`, `sending_domains_verify`, `tracking_domains_*`, `integrations_*` |
+| Consent             | `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `destinations_lookup`                 |
+| Test inbox          | `captured_messages_list`, `captured_messages_get`, `captured_messages_delete`                                         |
 | Webhooks            | `webhooks_*`, `webhooks_regenerate_secret`, `webhooks_test`                                                           |
 
-API token management is never a tool. The live list for your token is whatever `tools/list`
-returns; it depends on the token's scopes.
+API token management, the Export streams, the audit log listing and removing a tracking domain are never tools. `tools/list` returns every tool except the send-class ones a token without `mcp:send` cannot call; a tool whose API scope the token lacks fails with `403` like the same call over `/api`.
 
 ## Safety model
 
 - **Authoring, not sending, by default.** Broadcasts and automations are created as drafts.
   The send-class tools (`emails_send`, `broadcasts_schedule`, `broadcasts_unschedule`,
-  `automations_publish`, `rules_publish`) need their own API scope (`emails:send`, `broadcasts:send`,
-  `automations:publish`) **and** the extra `mcp:send` scope on the token. Without `mcp:send`
+  `automations_publish`, `rules_publish`, `contacts_confirmation_request`) need their own API scope (`emails:send`, `broadcasts:send`,
+  `automations:publish`, `confirmations:send`) **and** the extra `mcp:send` scope on the token. Without `mcp:send`
   they are not even listed.
 - **Consent only narrows.** An agent can suppress an address or record an unsubscribe. Resubscribing
   and lifting a suppression are not available over `/api` or MCP at all.
@@ -150,7 +151,7 @@ It needs two things next to Sphericon:
    agent stops with the records as a table (host, type, value) for you to publish by hand, then
    verifies once you tell it they are in.
 
-In the app, **Settings → Emails** shows the same records for a domain, with a **Copy prompt for
+In the app, **Settings → Domains** shows the same records for a domain, with a **Copy prompt for
 agent** button that puts the records and the steps on the clipboard so you can paste them into any
 agent, with or without MCP.
 

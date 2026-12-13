@@ -38,7 +38,7 @@ everywhere: in a body, in an Export stream row and in a webhook payload.
 
 ## Tokens and scopes
 
-Create an API token under **Settings → Developers**. Each token carries scopes, so you can hand an
+Create an API token under **Settings → API access**. Each token carries scopes, so you can hand an
 integration only what it needs, for example:
 
 - `contacts:read`, `contacts:write`, and the separate `contacts:erase` to erase a contact (`DELETE /contacts/{id}` and `POST /contacts/erasures`)
@@ -50,6 +50,8 @@ integration only what it needs, for example:
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
 - `enrollments:read` to read where each Contact is in an automation, and why a failed one failed
 - `emails:send` for transactional mail, and `messages:read` to read a sent message back (`GET /messages/{id}`)
+- `confirmations:send` to ask a Contact to confirm a double opt-in (`POST /contacts/{id}/confirmation-requests`)
+- `templates:read`, `templates:write`; `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
 - `webhooks:read`, `webhooks:write`, and the separate `webhooks:regenerate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event)
 - `integrations:read`, `integrations:write` for sending providers (credentials are write-only: no response ever contains a password or secret key)
 - `sending_domains:read`, `sending_domains:write` for sending domains: create one, publish the returned DKIM record, then `POST /sending-domains/{id}/verify` and read the domain to see whether it verified (the DKIM private key is never returned)
@@ -61,7 +63,7 @@ Sending, publishing, erasing, exporting and suppressing have their own scopes, s
 
 ## Personal tokens
 
-A member can also create a **personal token** in **Settings → Developers**, for the scripts and tools
+A member can also create a **personal token** in **Settings → API access**, for the scripts and tools
 they run. It is shown once, may expire, and acts as its member: it can do no more than the member's
 role allows at the moment of each request, and it stops working when the member leaves the
 workspace. What it does is recorded in the audit log as done by that member. Owners and admins see
@@ -72,7 +74,7 @@ whoever made them, are managed by owners and admins only.
 
 | Area                | Endpoints                                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Contacts            | `/contacts`, `/contacts/batch`, `/contacts/{id}/tags`, `/contacts/{id}/consent`                      |
+| Contacts            | `/contacts`, `/contacts/batch`, `/contacts/{id}/tags`, `/contacts/{id}/consent`, `/contacts/{id}/confirmation-requests`, `/contacts/{id}/telegram-start-links` |
 | Privacy             | `/contacts/erasures`, `/contacts/exports`, `/destinations/lookup`                                    |
 | Custom fields, tags | `/custom-fields`, `/tags`                                                                            |
 | Events              | `/events`, `/events/actions`                                                                         |
@@ -80,14 +82,17 @@ whoever made them, are managed by owners and admins only.
 | Templates           | `/templates`                                                                                         |
 | Broadcasts          | `/broadcasts` (one resource for every channel), `…/segment`, `…/schedule`, `…/test-send`, `…/report` |
 | Automations         | `/automations`, `…/publish`, `…/revert`, `…/deactivate`, `…/report`                                  |
-| Rules               | `/rules`, `…/publish`, `…/dry-run`, `/rules/{id}/firings`                                            |
+| Rules               | `/rules`, `…/publish`, `…/revert`, `…/deactivate`, `…/dry-run`, `/rules/{id}/firings`                |
 | Enrollments         | `/automations/{id}/enrollments`                                                                      |
-| Transactional       | `/emails`, `/messages/{id}`                                                                          |
+| Transactional       | `/emails`, `/emails/lint`, `/emails/schema`, `/messages/{id}`                                        |
 | Consent             | `/unsubscribes`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents`                  |
 | Sending domains     | `/sending-domains`, `/sending-domains/rates`                                                         |
 | Tracking domains    | `/tracking-domains`                                                                                  |
 | Test inbox          | `/captured-messages`                                                                                 |
-| Webhooks            | `/webhooks`                                                                                          |
+| Integrations        | `/integrations`, `/integrations/{id}/regenerate-key`, `/presets`                                     |
+| Webhooks            | `/webhooks`, `…/regenerate-secret`, `…/test`                                                         |
+| Workspace           | `/workspace`, `/workspace/sending-rules`, `/workspace/control-group-report`, `/attention`, `/brand-kit`, `/audit-entries` |
+| Export streams      | `/export/events`, `/export/contacts`, `/export/messages`, `/export/erasures`, `/export/audit`        |
 
 ### Example: upsert contacts
 
@@ -103,7 +108,9 @@ curl https://sphericon.example.com/api/contacts/batch \
 
 Every resource is named by its id, an opaque string: `"57"`, in a body and in a path
 (`/contacts/57`). Store it and send it back as you got it; do not parse it, compare it by size or
-build one. A Workspace is named the same way, and so is every id in a webhook body.
+build one. A Workspace is named the same way, and so is every id in a webhook body. An id the
+contract's `EntityId` pattern does not admit (`^[1-9][0-9]{0,17}$`: digits, no leading zero) is
+refused with `400` before anything looks it up, not answered `404`.
 
 ## Creating and updating
 
@@ -133,7 +140,7 @@ curl -X PATCH https://sphericon.example.com/api/contacts/57 \
 ```
 
 An action that is not an update is `POST /{id}/<verb>`, for example `POST /broadcasts/{id}/cancel`.
-A resource's `status` is read-only: you move it by an action.
+A resource's state is read-only: you move it by an action. A Broadcast's `sendState`, an Automation's and a Rule's `activityState`, an Enrollment's `progressState`, a Message's `deliveryState` and a Tracking domain's `rotationState` and `servingState` are fields you read and filter by, never ones you write.
 
 ## Pagination
 
@@ -145,7 +152,7 @@ A list takes `limit` (25 by default, at most 100) and `cursor`, and returns the 
 
 `nextCursor` is an opaque string, `null` on the last page: pass it as `cursor` to read the next
 page. A list has no total, no `sort` and no field selection; it filters by named parameters of its
-own, such as `status` or `channel`. A set that does not grow with a Workspace's data, such as a
+own, such as `channel` or `archived` on Broadcasts and `progressState` on an automation's Enrollments. A set that does not grow with a Workspace's data, such as a
 Sending domain's rates, answers `{ "items": [] }` in one response with no cursor.
 
 ```sh
@@ -165,15 +172,28 @@ result per item, in request order, with its zero-based `index`:
 ```json
 {
   "results": [
-    { "index": 0, "status": "created", "contactId": "101" },
-    { "index": 1, "status": "failed", "error": "email is invalid" }
+    { "index": 0, "status": "created", "contactId": "101", "error": null },
+    {
+      "index": 1,
+      "status": "failed",
+      "error": {
+        "status": 400,
+        "title": "Bad Request",
+        "code": "invalid_request",
+        "detail": "…",
+        "errors": [{ "pointer": "/contacts/1/email", "code": "invalid_value", "detail": "…" }]
+      }
+    }
   ]
 }
 ```
 
 Contact items have the status `created`, `updated` or `failed`; event items `accepted` or
-`failed`, and a failed event carries its `error` shaped like a [problem](#errors) (`code`,
-`status`, `detail` and `errors`, whose pointers are into the request, such as `/events/1/action`).
+`failed`. A failed item carries its `error` shaped like a [problem](#errors) (`code`, `status`,
+`detail` and `errors`, whose pointers are into the request, such as `/contacts/1/email` or
+`/events/1/action`); `error` is `null` on a success. `POST /events` also takes `backfill: true` to
+load history: the events are recorded and segments see them, but no automation enrolls on them
+and no webhook endpoint receives them.
 A request refused as a whole, such as a body that is not valid or more than 1000 items, is a `400`
 problem. Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
 safe to repeat. `POST /events` takes one event as a list of one.
@@ -209,7 +229,7 @@ know as the generic one of the status.
 | `401`  | The token is missing, invalid, revoked or expired.                                           |
 | `403`  | The token lacks the required scope.                                                          |
 | `404`  | The resource does not exist in this workspace, or belongs to another.                        |
-| `409`  | The state of the resource refuses the action, or a request with the same `Idempotency-Key` is still in flight. |
+| `409`  | The state of the resource refuses the action, or a request with the same `Idempotency-Key` is still in flight (`idempotency_key_in_use`). |
 | `412`  | `If-Match` names a revision the resource has moved past (`revision_changed`).                |
 | `413`  | The body is larger than the configured limit.                                               |
 | `422`  | An `Idempotency-Key` was reused with another request body (`idempotency_key_reused`).        |
@@ -227,12 +247,15 @@ when it has no value.
 
 ## Idempotency
 
-Every `POST` that creates or acts accepts an optional `Idempotency-Key` header: a value you choose,
-such as a UUID, at most 255 characters. Repeating a request with the same key replays the stored
+Every `POST` that creates or acts accepts an optional `Idempotency-Key` header (a read-only `POST`
+such as `/contacts/exports`, `/destinations/lookup` or `/segments/preview` does not): a value you
+choose, such as a UUID, at most 255 characters. The key is held whatever the case of the `Bearer`
+scheme in `Authorization`. Repeating a request with the same key replays the stored
 response without doing the work again, so a retry after a timeout is safe, for example for
 `POST /emails`, which would otherwise send a second email. A key belongs to the API token that used
-it and is kept for 24 hours. Reusing a key with another body is a `422`, and a repeat that arrives
-while the first request is still running gets `409`. A replayed response carries the
+it and is kept for 24 hours. Reusing a key with another request is a `422` (`idempotency_key_reused`), and a repeat that
+arrives while the first request is still running gets `409` (`idempotency_key_in_use`). A `5xx`
+or `429` answer is not kept: the key is freed and the retry runs the request again. A replayed response carries the
 `Idempotent-Replayed` header. An Event's `clientEventId` is its own, longer-lived deduplication and
 works without the header.
 

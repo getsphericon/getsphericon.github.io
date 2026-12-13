@@ -26,7 +26,8 @@ curl https://sphericon.example.com/api/contacts/exports \
   -o ada-export.json
 ```
 
-The file contains the contact (`contact`), its `tags`, `visitors`, all `events`, the `unsubscribes`,
+The file contains the contact (`contact`), its `tags`, `visitors` (each with its `visitorId` and
+`namespace`), all `events` (each with its `visitorNamespace`), the `unsubscribes`,
 `suppressions` and `confirmations` for its addresses, and the delivery metadata of its
 `outboundMessages` and `broadcastRecipients`. Rendered message bodies are not included: the file
 holds the person's data, not your campaign content.
@@ -56,8 +57,11 @@ undo it.
   `contact_erasures_create`). The address travels in the body, never in a URL. By email it erases the contact with that
   address and also anonymizes the delivery records of an address that never had a contact (for
   example a one-off transactional send). By `visitorId` it erases the contact the visitor is bound
-  to, or, for an anonymous visitor that never identified, the visitor and its events. An
-  identifier that matches nothing in the Workspace is reported as not found.
+  to, or, for an anonymous visitor that never identified, the visitor and its events. A visitor id
+  belongs to a [namespace](/docs/guide/tracking#visitor-ids-and-their-namespace): add
+  `visitorNamespace` (`tracker`, `segment` or `rudderstack`) for an id a customer data platform
+  assigned; it defaults to `tracker`, and a platform with no Event source in the Workspace names
+  nothing. An identifier that matches nothing in the Workspace is reported as not found.
 
 Erasure is synchronous and atomic: it either completes or
 changes nothing, and it answers `204` with no body. A contact in another Workspace is reported as not
@@ -139,7 +143,11 @@ select `contact.erased`). The delivery body is the standard webhook payload; its
     "subjectId": "user-1234",
     "identifierKind": "contact_id",
     "requesterKind": "api_token",
-    "requesterId": "7"
+    "requesterId": "7",
+    "contactId": "1234",
+    "visitors": [{ "visitorId": "v_1", "namespace": "tracker" }],
+    "emailHash": "9f86d081884c7d659a2f...",
+    "phoneHash": null
   }
 }
 ```
@@ -147,13 +155,18 @@ select `contact.erased`). The delivery body is the standard webhook payload; its
 `data.subjectId` is the contact's own `subjectId` (your user id for the person) or, when the
 contact had none, its Sphericon contact id; an Erasure by an address that matched no contact has
 none. It exists only in the delivered payload and is never stored on the event. The payload also
-carries the keys the Erasure matched on, when there were any: `contactId`, `visitorIds`, and
-`emailHash` and `phoneHash` (lowercase hex SHA-256 of the lowercased address and of the phone
-number). The address and the phone themselves are never in the message.
+carries the keys the Erasure matched on: `contactId` (`null` when no contact matched), `visitors`,
+and `emailHash` and `phoneHash` (lowercase hex SHA-256 of the lowercased address and of the phone
+number, `null` when there was none). `visitors` lists each erased anonymous device as
+`{visitorId, namespace}`, with the namespace of its id (`tracker`, `segment` or `rudderstack`); it
+replaces the `visitorIds` array of earlier releases, so read `visitors[].visitorId` and
+`visitors[].namespace`. A device is matched on both. The address and the phone themselves are
+never in the message.
 
 A Workspace that keeps a warehouse copy reads the same keys, one row per Erasure, from the
 Enterprise `GET /api/export/erasures` [Export stream](/docs/export-streams): delete the rows that match any of
-them (`emailHash` and `phoneHash`, the same SHA-256 hex as in the payload above). Rows are kept for the instance's Event retention window, or for good when retention is off. Deliveries are retried, so a receiver may see duplicates; dedupe on the delivery id
+them (`emailHash` and `phoneHash`, the same SHA-256 hex as in the payload above). Rows are kept
+for good. Deliveries are retried, so a receiver may see duplicates; dedupe on the delivery id
 (the `webhook-id` header).
 
 ## Backups

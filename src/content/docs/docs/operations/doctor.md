@@ -35,8 +35,9 @@ and nothing else, for a monitor or a deploy pipeline. `status` is `pass`, `warn`
 Every byte of output, text or JSON, passes through a filter that replaces the value of every
 secret with `[redacted]`: `SPHERICON_DATABASE_URL` (and the password inside it), `SPHERICON_JWT_SECRET`,
 `SPHERICON_STAFF_JWT_SECRET`, `SPHERICON_ENCRYPTION_KEY`, `SPHERICON_SMTP_PASS`, the SES
-credentials, `SPHERICON_LICENSE_KEY`, `SPHERICON_ACCOUNT_LINK_SIGNING_KEY` and
-`SPHERICON_BOOTSTRAP_TOKEN`. An error from the database or the mail relay that echoes one is
+credentials, `SPHERICON_LICENSE_KEY`, `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`,
+`SPHERICON_BOOTSTRAP_TOKEN`, the Turnstile keys and the Sign-in providers' client secrets: any
+variable whose name contains `SECRET` or `TOKEN` or ends in `_PASS` or `_KEY`. An error from the database or the mail relay that echoes one is
 filtered too. A value shorter than four characters is left alone.
 
 ## The checks

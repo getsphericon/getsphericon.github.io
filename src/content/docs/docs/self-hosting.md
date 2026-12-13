@@ -3,8 +3,9 @@ title: "Self-hosting Sphericon"
 ---
 
 Sphericon is **one program and one database**: a Go binary (or Docker image) with the web app, the
-tracker snippet and the migrations built in, and PostgreSQL. There is no Redis, no object storage
-and no separate worker.
+tracker snippet and the migrations built in, and PostgreSQL. There is no Redis and no separate worker;
+only the pictures Members upload need somewhere to live besides the database (a directory or an
+object store, `SPHERICON_BLOB_URL`), and upload is off until you set it.
 
 > Would rather not run it? [Sphericon Cloud](/docs/guide/cloud) is the hosted edition.
 
@@ -128,7 +129,7 @@ To try it without systemd, export the same variables and run `./sphericon migrat
 
    ```sh
    helm install sphericon oci://ghcr.io/getsphericon/charts/sphericon \
-     --version 0.5.0 --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
+     --version 0.12.0 --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
    ```
 
 3. Expose the Service through your ingress with TLS, then go to [First run](#first-run). The
@@ -136,13 +137,24 @@ To try it without systemd, export the same variables and run `./sphericon migrat
 
 ## First run
 
-Sign-up is always open: anyone who reaches the Instance can register, and each registration gets
-a Workspace of its own
-([ADR 0063](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0063-every-instance-has-a-staff-console-and-sign-up-is-always-open.md)).
-A team joins a Workspace through an Invitation. Keep the Instance on a private network or behind a
-firewall rule if nobody else should register.
+Sign-up follows the Mode ([ADR 0237](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger.md)).
+`SPHERICON_MODE` defaults to `selfhosted`, and on a `selfhosted` Instance sign-up is **open until
+the first User exists and closed after it**. Until then anyone who reaches the Instance can register
+and gets a Workspace of their own, so create your account right after the first start. Once there is a
+User, a stranger can no longer sign up: the sign-up page says the Instance takes new people by
+invitation only. A team joins a Workspace through an Invitation, and a sign-in provider (Google or
+GitHub) admits an address on a verified Join domain whose Workspace has Domain join on; both work
+whether sign-up is open or closed, and so does `sphericon user create-owner`.
 
-1. **Create the first owner.** Register in the app, or on the server run
+To let people register on their own, a Staff member opens it in the Staff console, under
+**Instance**, in the **Sign-up** card (the switch "Anyone can sign up"). The same switch closes
+it again. An open `selfhosted` Instance creates verified users at once and sends no verification
+mail, so anyone who can reach it can create an account with any address; keep it on a private
+network or behind a firewall rule if that is not what you want, and consider the
+[bot check](#bot-check-cloudflare-turnstile).
+
+1. **Create the first owner.** Register in the app (sign-up is open while the Instance has no
+   User), or on the server run
 
    ```sh
    sphericon user create-owner ada@example.com Ada Lovelace
@@ -153,7 +165,9 @@ firewall rule if nobody else should register.
 
 2. **Create a Staff member** for the Instance's own settings (the Staff console, where the
    Telemetry report is switched and previewed): `sphericon staff create ops@example.com`, which
-   prints a one-time password. Nobody needs one to use the product.
+   prints a one-time password. The Staff console needs `SPHERICON_STAFF_JWT_SECRET` (see the
+   [Configuration reference](/docs/configuration)). Nobody needs a Staff member to use the product, but
+   opening sign-up again later is done there.
 
 Then run `sphericon doctor` (in Docker: `docker exec sphericon sphericon doctor`). It checks the
 database, `SPHERICON_APP_URL` and your mail setup and says what to fix
@@ -165,6 +179,27 @@ database, `SPHERICON_APP_URL` and your mail setup and says what to fix
 ## In detail
 
 Everything below is reference for the steps above. Read what you need.
+
+## Bot check (Cloudflare Turnstile)
+
+Three public requests create a User or make the Instance mail an address the caller may not own:
+sign-up, the verification resend and the password recovery request. Sphericon can guard them with
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/), on any Instance whatever its
+sign-up setting. Create a Turnstile widget in your Cloudflare account and set both keys:
+
+| Variable                        | What to put there                                                    |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `SPHERICON_TURNSTILE_SITE_KEY`  | The widget's site key, public: the three pages render the widget with it. |
+| `SPHERICON_TURNSTILE_SECRET_KEY`| The widget's secret key, with which the server verifies each token.  |
+
+Both empty (the default) leaves the check off and nothing is sent to Cloudflare; one without the other
+stops the start. With both set, the server verifies every guarded request with Turnstile before it
+does anything, and refuses the request when Turnstile says no **or does not answer**, so an outage at
+Cloudflare asks people to try again rather than letting a script through. Login, the second factor and
+passkeys take no bot check, nor does a sign-up through a sign-in provider. Turnstile receives the
+visitor's IP address and browser signals, so name Cloudflare in your privacy notice. Sign-up also has
+a limit of its own per client address, `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (5 an hour by
+default).
 
 ## Generate the keys
 
@@ -212,7 +247,8 @@ once the process is serving.
 
 The `compose.yaml` from the quick start runs Postgres (18, in a named volume), a one-shot `migrate` service
 (`sphericon migrate`, exits 0) and the app, which starts only after Postgres is healthy and `migrate`
-has succeeded. The app keeps the image's `HEALTHCHECK`. Mailpit is not included: configure an SMTP or
+has succeeded. The app keeps the image's `HEALTHCHECK`. Uploaded pictures go to an `uploads` volume
+(`SPHERICON_BLOB_URL`) that you back up with the database. Mailpit is not included: configure an SMTP or
 SES provider in the app.
 
 `.env` lists the required variables only; any other variable from the [Configuration reference](/docs/configuration) goes into the
@@ -386,7 +422,8 @@ binary itself stays path-based.
 
 ## Backups and upgrades
 
-All state is in PostgreSQL, so a backup is a database backup plus your `SPHERICON_ENCRYPTION_KEY`:
+All state is in PostgreSQL, so a backup is a database backup plus your `SPHERICON_ENCRYPTION_KEY`
+(and the uploaded pictures, if you store them: see [Backup and restore](/docs/operations/backup)):
 
 ```sh
 pg_dump --format=custom --file=sphericon-$(date +%F).dump "$SPHERICON_DATABASE_URL"
@@ -398,6 +435,9 @@ recreate for the image. None of them stops a running Instance; see
 [Upgrading](/docs/operations/upgrading) for each, the offline path and the refusals. Pin a version tag
 rather than `latest` in production. Migrations only move forward, so to roll back restore the
 backup taken before the upgrade.
+
+Going to 0.11.0 or 0.12.0 has steps of its own: see
+[Upgrade notes for 0.11.0 and 0.12.0](/docs/operations/upgrading#upgrade-notes-0110-0120).
 
 ### Upgrading to 0.8.0: plain ids
 
@@ -437,17 +477,23 @@ it too.
 
 ```sh
 helm install sphericon oci://ghcr.io/getsphericon/charts/sphericon \
-  --version 0.5.0 --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
-helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --version 0.5.0 --reuse-values
+  --version 0.12.0 --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
+helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --version 0.12.0 --reuse-values
 ```
 
 The chart runs `sphericon migrate` as a pre-install and pre-upgrade hook Job and keeps
 `SPHERICON_DB_AUTO_MIGRATE=false` on the Deployment, so a failed migration fails the release before a
 pod is replaced. It sets `/healthz` as the liveness probe and `/readyz` as the readiness probe, runs
-two replicas behind a disruption budget, and leaves metrics off unless you set `metrics.enabled`
+one replica by default (`replicaCount`; with more than one it adds a disruption budget), and leaves metrics off unless you set `metrics.enabled`
 (`metrics.serviceMonitor.enabled` adds a Prometheus Operator ServiceMonitor that scrapes the
 internal listener only). To deploy without the chart, a Deployment needs only the required settings (see the [Configuration reference](/docs/configuration))
 and those two probes, with `sphericon migrate` as a pre-deploy Job.
+
+Pictures Members upload to a Workspace's image library are stored where `blobUrl`
+(`SPHERICON_BLOB_URL`) points; unset, upload is off and the editor takes a picture by its URL. With
+more than one replica the app refuses to start unless `blobUrl` names storage every replica shares
+(`s3://`, `gs://` or `azblob://`); a `file://` directory serves one replica only. See
+`SPHERICON_BLOB_URL` and `SPHERICON_MEDIA_URL` in the [Configuration reference](/docs/configuration).
 
 ## Health checks
 

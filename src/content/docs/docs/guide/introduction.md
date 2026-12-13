@@ -18,7 +18,7 @@ carry an email, a phone and your own user id (`subject_id`); any of them may be 
 those it has typed [custom fields](/docs/guide/tracking#custom-fields) and tags.
 
 **Event.** An immutable record that something happened: `signed_up`, `viewed_pricing`,
-`email.opened`. Events attach to the contact, so behavior is something you can segment on.
+`email.opened`. Events attach to the contact, so behavior is something you can segment on. They arrive from the tracker, the API, or a customer data platform such as Segment or RudderStack.
 Sphericon's own delivery facts (`email.sent`, `email.opened`, `email.clicked`) are events too, so
 engagement is segmentable the same way as anything you track yourself.
 

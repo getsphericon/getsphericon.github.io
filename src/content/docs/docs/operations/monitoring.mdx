@@ -47,7 +47,7 @@ identifiers are never used as labels ([ADR 0018](https://github.com/getsphericon
 
 One set of metrics covers the three API surfaces (`/site`, `/api` and `/collect`); the MCP
 endpoint dispatches through the external API and is counted with it. The tracker, tracking
-links, provider hooks, probes and the SPA are not instrumented.
+links, provider hooks, the Event source intake (`/sources/`), probes and the SPA are not instrumented.
 
 | Metric                                | Type      | Labels                                                    |
 | ------------------------------------- | --------- | --------------------------------------------------------- |
@@ -74,9 +74,9 @@ gauges, `0` when it is idle, so an alert sees a queue recover. The two gauges ru
 scrape. Snoozed jobs count as `ok`.
 
 Domain events are jobs too: each consumer that wants an event gets a job of its own in the
-`events` queue, with a kind that starts with `event_` (`event_suppress`, `event_order`,
-`event_automation`, `event_rule`, `event_webhook`, and `event_audit` and `event_export_erasure`
-on the Enterprise Edition). Their lag is `river_queue_oldest_available_age_seconds{queue="events"}`
+`events` queue, with a kind that starts with `event_` (`event_message_observation`, `event_order`,
+`event_webhook`, `event_broadcast_unsubscribe`, `event_notice`, `event_instance_activity`, and
+`event_audit` and `event_export_erasure` on the Enterprise Edition). Their lag is `river_queue_oldest_available_age_seconds{queue="events"}`
 and their failures are `river_work_count_total{kind=~"event_.*"}`; there is no metric of their own.
 A job's trace links to the span that inserted it, so a trace leads from the request that published
 an event to the work of its consumers.
@@ -107,6 +107,13 @@ completion and leader election). Both are `database/sql` pools whose statistics 
 they arrive later than the send. Per-workspace complaint and bounce rates are on the workspace
 dashboard ([ADR 0011](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0011-deliverability-rate-metrics.md));
 the metric above is the instance-wide view.
+
+### Sign-up and verification mail
+
+| Metric                                                | Type    | Labels                | Meaning                                                                                                          |
+| ----------------------------------------------------- | ------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `bot_check_total`                                     | counter | `request`, `outcome`  | Turnstile checks (only while the keys are set, see [Security hardening](/docs/operations/security#sign-up-and-the-bot-check)): `request` is `sign_up`, `verification_resend` or `password_recovery`; `outcome` is `passed`, `refused` or `unavailable`. |
+| `verification_notice_sender_configuration_failures_total` | counter | none              | Verification mail blocked by the System sender's configuration; the `SphericonVerificationMailSenderConfiguration` alert watches it. |
 
 ### Runtime
 
@@ -179,6 +186,7 @@ the chart manage them (`metrics.prometheusRule.enabled=true`; set
 | `SphericonJobFailureRatioHigh`    | warning  | Over 20% of job attempts fail for 30 minutes.             |
 | `SphericonDBPoolSaturated`        | warning  | A pool is at 90% of its maximum for 10 minutes.           |
 | `SphericonDBPoolWaits`            | warning  | Over 100 connection waits in 15 minutes.                  |
+| `SphericonVerificationMailSenderConfiguration` | warning | The System sender's configuration blocked a Sign-up verification mail. |
 | `SphericonEmailSendErrorsHigh`    | warning  | Over 10% of send attempts fail for 15 minutes.            |
 | `SphericonEmailBounceRateHigh`    | warning  | Over 5% of accepted messages bounce in an hour.           |
 | `SphericonEmailComplaintRateHigh` | critical | Over 0.1% of accepted messages draw a complaint.          |

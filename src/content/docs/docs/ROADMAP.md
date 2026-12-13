@@ -1,184 +1,92 @@
 ---
-title: "Sphericon Roadmap — toward drip.com-level marketing automation"
+title: "Sphericon roadmap"
 ---
 
-## Context
+Updated 2026-11-08. This roadmap covers the on-premise product.
 
-Sphericon is an open-core marketing automation platform (Go backend + React/Vite frontend,
-workspace-scoped multi-tenant). The goal is to incrementally bring the product to the level of
-**drip.com**, but as a **general-purpose marketing automation platform** (not the e-commerce-specific
-ECRM that drip is — e-commerce is designed-for architecturally and built later).
+The next stage makes the existing product demonstrably usable: an administrator can install,
+upgrade and recover an Instance, and a marketer can complete each advertised workflow on it.
+Automation conditions and branching are the first proposed capability expansion.
 
-**Current state (the core is built):**
+## How to read this roadmap
 
-- Identity per the accepted ADRs: **Contact** is multi-key (subject_id / email / phone, all optional),
-  has no `status`/`prospect` flag; **Visitor** resolves to a Contact via **Identify**, which stitches
-  earlier anonymous Events; Events attach by stable `contact_id` resolved at ingest (never by email).
-  Custom fields (auto-created, typed). Collect API (identify + events). [ADR 0002, 0006]
-- **Segment engine** (`internal/segments`): react-querybuilder rules compiled to ent predicates —
-  attributes, custom fields, and event-correlation conditions (NOT-EXISTS), with a live preview count.
-- **Send-eligibility** (`internal/eligibility`, [ADR 0001]): (channel, destination)-keyed Suppression +
-  per-source Unsubscribe, derived (never a contact flag); consulted in every send path; scoped
-  unsubscribe links + an "unsubscribe from everything" path.
-- **Sending — all three surfaces:** Broadcasts (river engine, open/click/unsub tracking, per-broadcast
-  report), Automations (linear send/wait, enroll-once, event-bus triggers, visual xyflow builder),
-  Transactional (`/api` send, references a Template, respects Suppression). Templates are HTML
-  (Liquid merge tags over email-ready HTML), copied-at-author-time for marketing [ADR 0003].
-- **Deliverability so far:** bounce/complaint ingestion (SES-over-SNS hook → Suppression),
-  workspace analytics dashboard.
-- Infra: river jobs with real handlers; domain events reach each consumer as a river job of its
-  own, written in the producer's transaction (ADR 0101; ✅ replaced the watermill outbox).
-  Three API surfaces (site/external/collect), scoped API tokens. SMTP/SES integrations
-  (encrypted). **Multi-user workspaces** [ADR 0004]: a User reaches a Workspace through a
-  Membership (owner / admin / member), with invitations and a members UI; site handlers are
-  scoped from the caller's Membership.
+- Status: `planned` · `in-progress` · `done`. All acceptance initiatives below are `planned`:
+  inspecting code, documentation or existing tests does not complete their acceptance.
+- IDs are stable. The order below is a proposed order of execution; `Depends on` names prerequisites
+  for acceptance, not dependencies on rebuilding features that already exist.
+- Each acceptance initiative produces a scenario checklist, execution evidence, defect links and
+  the outcome of retesting fixes. Record the app release or commit, environment, browser and
+  provider where relevant. Link the resulting report from its row.
+- Review current contracts and implementation before writing each checklist. Older capability
+  descriptions and completion labels are not acceptance evidence.
+- A feature is accepted after its normal path, failure paths, permissions and relevant restart or
+  retry behaviour have been exercised. Fix blocking defects and bring its instructions into line
+  with the observed behaviour before marking the initiative `done`.
 
-**Gaps to reach parity (the big rocks left):** automation branching / goals / per-step conditions,
-onsite forms/popups, a visual email editor (ADR 0040), A/B testing, an outbound
-SES-compatible send API, more provider adapters (SendGrid/…), SMS channel, e-commerce.
+## Accept the existing product
 
-For a detailed competitive feature breakdown of drip.com, see
-`research/drip-com-feature-analysis.md`. For an
-analysis of the incumbent open-source competitor's pain points (Mautic) mapped to Sphericon's
-position — and the net-new items it surfaced — see
-`research/mautic-pain-points-analysis.md`.
+| ID  | Initiative                    | Outcome                                                                                              | Scope                                                                                                                                                                                                                                                                                                                                                                               | Depends on         | Status  | Links                                                                                                                                                                                                                                                                                                                                                                      |
+| --- | ----------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | Instance lifecycle            | An administrator installs, upgrades and recovers a working Instance.                                 | Fresh install through each documented deployment method; required secrets; diagnostic commands; upgrade within and across supported Majors; interrupted upgrade; backup and restore, including message and Integration secrets.                                                                                                                                                     | —                  | planned | [Self-hosting](/docs/self-hosting), [Upgrading](/docs/operations/upgrading), [Backup](/docs/operations/backup) |
+| R2  | Identity and access           | People enter the right Workspace and can perform only their role's operations.                       | Registration, verification, password reset, invitations, role changes, second factors, Passkeys, session and token revocation, Workspace boundaries and the Staff console on a user-operated Instance.                                                                                                                                                                              | R1                 | planned | [App guide](/docs/guide/app)                                                                                                                                                                                                                                                           |
+| R3  | Contacts and Events           | A marketer brings in an audience and can trust its identities and history.                           | Manual entry, Import, typed Custom fields, Tags, Identify and Visitor stitching, duplicate input, Backfill, export, Erasure and surviving opt-outs.                                                                                                                                                                                                                                 | R2                 | planned | [Tracking](/docs/guide/tracking), [Privacy workflows](/docs/guide/gdpr)                                                                                                                            |
+| R4  | Segments and Rules            | A marketer selects the intended audience and applies the intended reactions.                         | Condition operators, missing values, event and time filters, audience preview versus actual selection, Rule conditions and Actions, draft versus live versions, duplicate Events and failed Actions.                                                                                                                                                                                | R3                 | planned | [Segments](/docs/guide/segments), [Rules](/docs/guide/sending#rules)                                                                                                                               |
+| R5  | Email authoring and delivery  | A marketer creates a message and verifies what the recipient receives.                               | Visual editor and HTML input, Templates, Liquid, Brand kit, test sends, Broadcast scheduling and cancellation, Transactional sends, SMTP and SES-compatible Integrations, DNS verification, bounces, complaints, Suppressions, confirmation and unsubscribe. Include edits during Save and coordination with Publish and Send.                                                      | R3, R4             | planned | [Sending](/docs/guide/sending), [Deliverability](/docs/guide/deliverability), [Editor defect](https://github.com/getsphericon/sphericon/issues/1244)                                               |
+| R6  | Existing Automation execution | A marketer publishes a sequence and can explain each Contact's progress and outcome.                 | Event entry, send/wait/tag/HTTP steps, original Event data, retries and restarts, opt-outs, exit and goal Events, failures, draft/live versions, deactivation and reports. Verify the present once-ever Enrollment rule.                                                                                                                                                            | R4, R5             | planned | [Automations](/docs/guide/sending#automations), [Contract](https://github.com/getsphericon/sphericon/blob/main/typespec/external/resources/automations.tsp)                                                                                                                            |
+| R7  | On-site forms and popups      | A marketer publishes a form on a real site and obtains the intended Contact and downstream reaction. | Inventory every implemented form and display mode, including popups and banners. Exercise authoring, preview, publish, embed, targeting, schedules, mobile display, close/reopen frequency, Tracker consent, validation, repeat submissions, Contact identity, confirmation, Events, Automation entry, figures and unpublish.                                                       | R3, R4, R6         | planned | [On-site scope](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0084-on-site-popups-and-forms-are-built-as-their-own-effort.md), [Form contract](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0085-an-on-site-form-is-a-versioned-definition-and-its-publish-is-send-class.md)                                                                                                                                                                        |
+| R8  | SMS                           | A marketer sends an SMS through their provider and can trust consent, delivery and opt-out outcomes. | Real-provider acceptance with a test phone: Integration setup, phone normalization, imported consent and confirmation, Broadcast and Automation delivery, GSM-7/UCS-2 and multipart messages, Liquid, tracked links, delivery callbacks, duplicate and late reports, provider refusals and throttling, STOP/resume, source and Channel opt-outs, Suppressions, Erasure and reports. | R3, R5, R6         | planned | [Channel rollout](https://github.com/getsphericon/sphericon/issues/916), [SMS specification](https://github.com/getsphericon/sphericon/issues/1032)                                                                                                                                                                                                                        |
+| R9  | Telegram                      | A marketer connects a bot and reaches only the intended consenting chats.                            | Real bot and test chats: start link and Contact binding, Broadcast and Automation content, formatting, media and buttons, unsubscribe and resume, blocked bot, duplicate callbacks, multiple Integrations and reports.                                                                                                                                                              | R3, R6             | planned | [Channel rollout](https://github.com/getsphericon/sphericon/issues/916), [Channel consent](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0077-consent-on-the-new-channels.md)                                                                                                                                                                                                                                   |
+| R10 | Tracking and reports          | A marketer can reconcile displayed figures with the actions that produced them.                      | Tracker installation on a separate site and an owned Tracking domain; Tracker consent; Events and Identify; clicks and opens and Engagement tracking consent; form figures; Channel and Automation results; Orders, refunds and revenue attribution; reporting currencies, time zones and retention. Reconcile controlled inputs with displayed outputs.                            | R5, R6, R7, R8, R9 | planned | [Tracking](/docs/guide/tracking), [Order Event documentation gap](https://github.com/getsphericon/getsphericon.github.io/issues/19)                                                                                                                                                    |
+| R11 | API, MCP and webhooks         | An integration or agent completes the same supported workflows under its granted permissions.        | External API operations, static tokens and OAuth connectors, scopes and revocation, draft versus send permissions, validation errors, batching and limits, outgoing webhook signatures, retry and duplicate handling, secret redaction and Workspace isolation.                                                                                                                     | R2, R3, R4, R5, R6 | planned | [API](/docs/guide/api), [MCP](/docs/guide/mcp), [Webhooks](/docs/guide/webhooks)                               |
 
-## Guiding principle: lean on maintained libraries
+R7 and R8 are substantial acceptance initiatives of their own. Neither is represented by a single
+happy-path test. Expand every row into its feature inventory and scenarios before execution; retain
+separate outcomes for subfeatures so a passing subset cannot hide an untested capability.
 
-Minimize hand-rolled code. Where popular, **actively maintained** solutions exist, use them. Confirm a
-library's maintenance status at `go get` / `pnpm add` time and pick the living variant.
+## Extend Automations
 
-| Task                             | Library (instead of hand-rolling)                                             |
-| -------------------------------- | ----------------------------------------------------------------------------- |
-| Email templating / merge tags    | **`github.com/osteele/liquid`** (Liquid, like drip); fallback `flosch/pongo2` |
-| HTML → plaintext (text part)     | **`github.com/k3a/html2text`** or `jaytaylor/html2text`                       |
-| Link rewriting + pixel injection | **`golang.org/x/net/html`** (official parser), not regexes                    |
-| Signing tracking tokens          | **JWT** (already a dep via go-pkgz/auth) / `golang-jwt`, not hand-rolled HMAC |
-| Send queue / retries             | **river** (already in the repo) — don't write an engine                       |
-| Email HTML editor                | **`@mantine/tiptap`** (official Mantine package)                              |
-| Passkeys / WebAuthn              | **`github.com/go-webauthn/webauthn`** (go-pkgz/auth does not do WebAuthn)     |
-| TOTP two-factor                  | **`github.com/pquerna/otp`** (TOTP + QR provisioning URIs)                    |
+| ID  | Initiative               | Outcome                                                                                         | Scope                                                                                                                                                                                                                                                                          | Depends on | Status  | Links                                                                                                                      |
+| --- | ------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| R12 | Conditions and branching | A marketer sends Contacts through different paths according to their current data or behaviour. | Start with an if/else decision using the existing Condition language. Specify when it is evaluated, Event-property context, path convergence, versioning, editor validation, restart behaviour and reports. First agree the model and acceptance scenarios; then implement it. | R4, R6     | planned | [Current linear contract](https://github.com/getsphericon/sphericon/blob/main/typespec/external/resources/automations.tsp) |
 
-## Phased roadmap
+The following are candidates for the next Automation initiatives. Their priority remains to be
+decided, and so does their scope unless an entry links the ADR that decided its model; they are not
+missing implementations of an already accepted spec.
 
-Each phase builds on the previous ones. The order is chosen so that the first value (real email sending)
-appears quickly, and the largest block (automations) lands on a ready foundation of sending + segments +
-tracking.
+- **Wait for an Event, with a timeout.** Example: wait up to two days for a purchase; choose the
+  next path according to whether it happened. The model is decided
+  ([ADR 0124](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event.md));
+  it is not built.
+- **Repeat Enrollment.** Example: run an abandoned-cart reminder each time a cart is abandoned. The
+  model is decided ([ADR 0127](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time.md)):
+  one active Enrollment at a time, a cooldown of an hour at least, one Enrollment per Event and no
+  cycle; it is not built. A flow per order, concurrent for two orders, is not part of it.
+- **Calendar and date-based entry and waits.** Birthdays, anniversaries and dates such as a
+  trial's end as a Trigger, and waits until a local time. The model is decided
+  ([ADR 0126](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0126-an-automation-starts-on-a-date-and-waits-until-a-local-time.md)); it is
+  not built. Scheduled sends are decided as a Broadcast series
+  ([ADR 0135](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence.md)) and
+  quiet hours for SMS as a sending window
+  ([ADR 0134](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0134-marketing-sms-waits-for-the-workspaces-sending-window-in-the-recipients-time.md)).
+- **Additional Actions.** Set or clear a Custom field, enroll in another Automation and notify
+  Members, as Steps and as Rule Actions. The model is decided
+  ([ADR 0125](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0125-an-automation-sets-a-field-enrolls-elsewhere-and-notifies-members.md));
+  it is not built. Recording an Event from an Automation is not part of it.
+- **Simulation and diagnostics.** Preview a Contact's path, explain each decision and wait, and
+  exercise a scenario before publishing without delivering messages.
+- **Experimentation.** Weighted splits with stable assignment and per-path goal reporting, and
+  Branches with more than two paths. The model is decided
+  ([ADR 0124](https://github.com/getsphericon/sphericon/blob/v0.12.0/docs/adr/0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event.md));
+  it is not built.
 
-| Phase     | Block                                | Status           | Depends on | Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| --------- | ------------------------------------ | ---------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1**     | **Broadcasts MVP**                   | ✅ Done          | —          | One-off email campaigns end-to-end + delivery tracking (opens/clicks/unsub) + per-campaign report. Audience = all active contacts (+ rule segment).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **2**     | **Segment engine**                   | ✅ Done          | 1          | react-querybuilder rule definition compiled to an ent predicate (attributes + custom fields **+ event-based conditions** — "performed event X in last N days" via a correlated EXISTS), preview count, usable as broadcast audience.                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **3**     | **Email templates + HTML**           | ✅ Done          | 1          | Reusable templates; single body format — **HTML** everywhere (liquid → text), test sends. A visual editor is still to come (ADR 0040; body is an HTML textarea for now).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **4**     | **Automations / Workflows**          | ✅ Done (linear) | 1, 2, 3    | Automation + AutomationRun schema, river-backed engine (trigger → email/wait steps, enroll-once), site CRUD API + UI (list, step editor, activate/deactivate). Triggers fire off the **domain-event bus** (`internal/events`). A visual branch/goal builder (@workflowbuilder/sdk, xyflow) is still to come — steps are a linear list for now.                                                                                                                                                                                                                                                                                                                    |
-| **ADR**   | **Identity + eligibility refactors** | ✅ Done          | —          | ADR 0002 (unified Contact identity — multi-key, email optional, events by resolved id, anonymous-event stitching, `prospect` dropped) and ADR 0001 (send-eligibility — no `contact.status`; (channel, destination)-keyed Suppression + per-source Unsubscribe; derived eligibility) are built, wired into every send path, and tested.                                                                                                                                                                                                                                                                                                                            |
-| 5         | Forms & onsite                       | ⬜               | 1, 2       | Signup forms/popups, embed, feeding into contacts/events (on top of Collect API + tracker).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 6         | Analytics + deliverability           | 🟡 In progress   | 1, 4       | Dashboards **✅** (workspace analytics overview). Suppression list **✅** (do-not-send registry, consulted in the send loop). Bounce/complaint **ingestion ✅** — inbound hooks at `/hooks/{key}` (ADR 0037: the key belongs to one Integration, which reads its callbacks with a Preset; SES is the `ses` Preset: signature-verified, topic-bound and subscription-confirming) normalizes into typed `EmailBounce`/`EmailComplaint` events → suppression (permanent bounces + complaints). Sending domains + native DKIM **✅** (ADR 0010). Still ⬜: outbound SES-compatible endpoint (extend nikoksr/notify), A/B, more provider adapters (SendGrid/…). |
-| 7 (later) | E-commerce                           | ⬜               | 2, 4       | Shopify/Woo connectors, product catalog, purchase/cart events, revenue attribution. Enabled architecturally via the events model from Phase 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+## Other capability candidates
 
-## Remaining backlog (the foundation is built)
+- Continue the agreed Channel sequence: [web push](https://github.com/getsphericon/sphericon/issues/1102),
+  then WhatsApp, then mobile push. Give each Channel its own implementation and real-provider or
+  real-device acceptance, following the [Channel map](https://github.com/getsphericon/sphericon/issues/916).
+- Measure segmentation, audience resolution and delivery throughput at declared audience sizes;
+  publish measured limits and address the bottlenecks found.
+- Choose native connectors and reusable marketing playbooks from concrete on-premise use cases.
 
-The core model is in place; the open work is feature breadth on top of it:
-
-- **Automation branching / goals / per-step conditions** — the visual builder exists but
-  linearizes; the schema + engine model only ordered send/wait steps.
-- **Anonymous-Contact promotion policy** — left open by ADR 0002: a Visitor resolves to a
-  Contact only via Identify/API/import; whether/when an anonymous Visitor is promoted to a
-  Contact row is undecided.
-- **SSO/SAML** — EE ([ADR 0014]), on top of Membership.
-- **Phase 5 — Forms & onsite popups** — not started.
-- **Phase 6 remainder** — outbound SES-compatible send endpoint,
-  A/B testing, more provider adapters (SendGrid/…). See also **send-rate control &
-  IP warmup** below — a deliverability prerequisite that pairs with the (built) sending domains.
-- **Phase 3 — visual email editor** (ADR 0040) — the body is still an HTML textarea.
-- **SMS channel** — reserved on Integration/Suppression/Unsubscribe; no implementation.
-- **Phase 7 — e-commerce** — far future.
-
-### Surfaced by the Mautic pain-point analysis
-
-Three items below are **not** feature-breadth parity — they come from the incumbent
-competitor analysis (`research/mautic-pain-points-analysis.md`),
-which maps Mautic's most-repeated complaints to Sphericon's position. Most of Mautic's systemic
-pains (cron architecture, upgrade friction, Redis/multi-master deployment, dated UI) Sphericon
-already neutralises by design; these three are the ones still open for us:
-
-- **Scale validation — highest value.** Sphericon's core bet (live rule segments, membership
-  _never materialized_ — `GLOSSARY.md`) structurally avoids Mautic's #1 abandonment cause
-  (~1M contacts → 5-minute segment editor, hanging pages, ~4 contacts/sec import), **but it is
-  unproven at that scale.** Load-test the segment engine (rule → SQL compile + live preview
-  count) and the broadcast send-loop audience resolution at ~1M contacts; deliverable is a
-  benchmark plus any indexes/query fixes it exposes. This is the single most impactful item
-  for competing against Mautic head-to-head.
-- **Send-rate control & IP warmup** — configurable per-provider send rate (emails/sec) and a
-  warmup ramp for new IPs/domains. Today only fixed per-queue concurrency exists
-  (`internal/jobs/worker.go` — `QueueBroadcasts: {MaxWorkers: 10}`); there is no throttle.
-  Lean on **river**'s native rate/concurrency limiting, not a hand-rolled throttler. Builds
-  on the sending domains (ADR 0010).
-- **Independently-scalable worker tier (process roles)** — deployment topology, _distinct_
-  from scale-validation above (that is query cost at 1M contacts; this is throughput
-  scaling). **Horizontal scaling already works today:** river distributes job _work_ across
-  all clients via `SELECT … FOR UPDATE SKIP LOCKED` (leader only does maintenance), and since
-  ADR 0101 every domain-event consumer is a river job too (one per consumer per event, in the
-  `events` queue; ✅ done, the watermill-sql consumer groups are gone), so N replicas compete for
-  the same jobs — **no double enrollment / duplicate webhook / duplicate send.** It needs no
-  Redis (the coordination lives in Postgres — the same anti-Mautic simplicity). The _gap_ is
-  that every replica is a full stack (HTTP + jobs, domain events included), so the **worker
-  tier cannot be scaled independently of the web tier** — a big broadcast forces more full binaries behind the LB. Fix is a **run-mode
-  split**, cheap because the HTTP server and the job workers already start separately
-  (`internal/app/app.go`) and it mirrors the existing `migrate` subcommand:
-  - `serve` (default, all-in-one) — HTTP + jobs. **Keep this the default** — the
-    single-binary + single-Postgres self-host story is a core positioning advantage; splitting
-    is opt-in for scale, never required.
-  - `worker` — jobs (domain events included), no HTTP; scale this deployment for
-    send/automation throughput.
-  - `web` — HTTP only, workers not started.
-  - Also make river's per-queue `MaxWorkers` (hardcoded 5/10/5 in `internal/jobs/worker.go`)
-    config-driven so a worker box can be sized.
-
-  Implementation gotchas to carry into the design (not a distributed-systems project — a
-  process-role flag + config):
-  - A `web`-only node must build an **insert-capable** river client (`NewClient` +
-    `Enqueue*`/`OnEvent`) but **not** call `Start()`. Confirm `app.New`/`register` can wire the
-    jobs client without starting workers — startup is currently coupled inside `RunJobs`; that
-    decoupling is the one real refactor.
-  - **Deploy constraint:** at least one `serve`/`worker` node must run — river needs a started
-    client for the leader/scheduler, or enqueued jobs never process (document it).
-  - Per-process `MaxWorkers` × replicas is **not** a fleet-wide rate limit. A global emails/sec
-    cap needs river's global rate limiting — ties back to the **send-rate control** item above.
-
-### Account security — core, not EE
-
-Authentication hardening is table-stakes, not an enterprise upsell, so these ship in the
-AGPL core (only **SSO/SAML** stays the EE line — see the open-core split). Both extend the
-current go-pkgz/auth email+password flow, which does neither natively.
-
-- **Two-factor authentication (TOTP)** — opt-in second factor per User: enrol (QR provisioning
-  URI + secret), verify at login, recovery codes, disable. Lib: `github.com/pquerna/otp`.
-  A User-level concern (2FA travels with the human across every Workspace they reach via
-  Membership), not Workspace-scoped.
-- **Passkeys (WebAuthn)** — passwordless / phishing-resistant login as an additional
-  credential on the same User. Lib: `github.com/go-webauthn/webauthn` (needs a
-  `credential`-style table keyed to User; `SPHERICON_APP_URL` origin becomes the WebAuthn RP ID).
-  Sequence 2FA first — it establishes the "extra User credential" schema passkeys build on.
-
-### Self-hosting lifecycle — core, not EE
-
-Operating a self-hosted instance over time: knowing an update exists, applying it safely, and
-(optionally) telling us how the fleet uses the product. The Release check and the Telemetry
-report are two channels (ADR 0032): refusing telemetry does not hide a security release.
-
-- **Release-update notification** (built) — the running instance checks for a newer published
-  release and shows every Workspace Owner an in-app banner ("vX.Y is available").
-  **Auto-update** is an open, deployment-specific question: reasonable for the single
-  **binary** install, wrong for Docker/k8s (you roll a new image — that's watchtower/the
-  orchestrator's job, not ours), and risky when a release carries migrations.
-- **Update / migration / Postgres runbook** (built) — [Operations: Upgrading](/docs/operations/upgrading)
-  keeps two runbooks apart:
-  - _App upgrade_ — pull the new image/binary, run `./sphericon migrate` (or `SPHERICON_DB_AUTO_MIGRATE` on a
-    single replica), roll servers. Migrations are embedded and forward-only.
-  - _Postgres major upgrade_ — a DBA operation (`pg_upgrade` or dump/restore across majors),
-    independent of the app release.
-- **Usage telemetry (opt-out)** (built) — a daily anonymous Telemetry report. On a self-hosted
-  Instance, a Staff member controls the report in the console. `SPHERICON_DO_NOT_TRACK=1` turns
-  off both the report and automatic Release checks. See
-  [Telemetry and the Release check](/docs/operations/telemetry).
+Promote a candidate into the ordered table only after agreeing its user outcome, boundaries and
+prerequisites. Detailed design belongs in the Sphericon repository's ADRs and issues.

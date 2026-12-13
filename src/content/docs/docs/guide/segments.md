@@ -15,10 +15,22 @@ look at:
   supports: text is compared, a number is greater or less than a value, and a date is before or
   after a moment or within the last N days. A rule that names a field your workspace does not have is rejected when you save
   the segment.
-- **Tags**: whether the contact has a tag or not.
+- **Tags**: whether the contact has a tag or not. A tag name matches across Unicode forms and
+  case: `VIP` and `vip`, or a composed and a decomposed accent, are one tag.
 - **Events**: whether the contact did, or did not do, something, or did it at least or at most
   N times, optionally within the last N days. Because delivery facts are events, you can target on `email.opened` or `email.clicked`
   the same way.
+- **Orders**: what the contact bought, read from their Orders rather than counted from order
+  events (see [Orders and revenue](/docs/guide/tracking#orders-and-revenue)). Choose **Number of
+  Orders** (at least or at most N), **Net revenue of Orders** (at least or at most an amount in one
+  currency, nothing converted) or **Last Order placed** (before or after a moment, or within the
+  last N days). The count and the revenue may be limited to the last N days, and any of the three
+  to Orders with a line that matches a filter on its `product_id`, `sku`, `name`, `category`,
+  `brand`, `variant`, `quantity` or `price`. A cancelled Order counts in none of them; a refunded
+  one still counts as an Order, with its net revenue. "No Order in 90 days" is at most 0 Orders
+  within 90 days. Revenue of Orders with a line for a product is the whole net revenue of those
+  Orders, not the product's share, and an Order stored before lines were kept matches no line
+  filter.
 
 A live preview shows how many contacts match as you edit.
 
@@ -46,7 +58,13 @@ every contact, and a condition that names a property the API does not declare is
 | `channelState`       | The contact's state on a channel         | `channel`, `operator` (`is`, `isNot`), `states`                                         |
 | `engagementTracking` | The engagement tracking consent          | `channel` and a `test`                                                                  |
 | `event`              | How many times the contact did something | `action`, `operator` (`atLeast`, `atMost`), `times`, optional `withinDays` and `filter` |
+| `order`              | The contact's Orders                     | a `test` with a `measure`: `count`, `revenue` or `last`                                 |
 | `group`              | Nested entries                           | `combinator`, optional `not`, `entries`                                                 |
+
+An `order` test's `measure` is `count` (`operator`, `times`, optional `withinDays` and `line`),
+`revenue` (`operator`, `amount` in the minor unit of its `currency`, optional `withinDays` and
+`line`) or `last` (`when`, a `moment` or `withinLast` test, and optional `line`); `line` is a group
+of tests over the line keys.
 
 A `test` is told apart by its own `kind`: `text` (`operator` `eq`, `neq`, `contains` or
 `beginsWith`, and a `value`), `presence` (`operator` `set` or `notSet`), `number` (`gt`, `gte`,
@@ -67,3 +85,7 @@ curl https://sphericon.example.com/api/segments/preview \
 The answer counts the contacts that match (`count`). Saving the segment is the same condition in
 `POST /segments` with a `name`; changing it is a merge-patch `PATCH /segments/{id}` with
 `If-Match`.
+
+A Rule's condition and an Automation Branch's may hold an `order` test too. For an order event,
+the Rules and Triggers it starts run after the Order is recorded, so "at least 2 Orders" on
+`Order Completed` counts the Order that fired it.

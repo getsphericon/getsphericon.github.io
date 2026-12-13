@@ -3,7 +3,8 @@ title: "Backup and restore"
 ---
 
 Everything Sphericon knows lives in PostgreSQL, so backing up the database backs up the instance.
-Two secrets live **outside** the database and need their own backup. This page covers what to
+Two secrets live **outside** the database and need their own backup, and so do the pictures Members
+upload, if you turned upload on. This page covers what to
 back up, how, how to rehearse a restore, and what the instance does once it is restored.
 
 ## What to back up
@@ -13,6 +14,7 @@ back up, how, how to rehearse a restore, and what the instance does once it is r
 | The PostgreSQL database    | Your database server            | Contacts, events, Outbound messages, automations and the job queue, domain-event jobs included.       |
 | `SPHERICON_ENCRYPTION_KEY` | Your secret store / environment | Decrypts the provider credentials stored in the database. Without it a restored database cannot send. |
 | `SPHERICON_JWT_SECRET`     | Your secret store / environment | Signs session tokens and mailed links. Losing it signs every user out; it does not lose data.         |
+| Uploaded pictures          | `SPHERICON_BLOB_URL` (a directory or an object store) | Only if upload is on. The database holds each picture's key, not the file; a restored database without its files shows broken images. |
 
 <a id="secrets"></a>
 

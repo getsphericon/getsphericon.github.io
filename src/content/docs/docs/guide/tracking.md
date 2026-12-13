@@ -160,6 +160,18 @@ A contact is anchored by an internal id. Email, phone and `subject_id` are alias
 unique within the workspace and any of them may be absent. Events attach to the resolved
 contact at ingest, never by email, so changing someone's email does not orphan their history.
 
+### Visitor ids and their namespace
+
+An anonymous device is a visitor, and a visitor id belongs to a **namespace**: `tracker` for the
+ids the browser tracker and `/collect` assign, `segment` or `rudderstack` for the `anonymousId` of a
+call forwarded through an [Event source](#event-sources-for-customer-data-platforms). The same text
+in two namespaces is two visitors, so stitching, erasure and the data export always match an id
+together with its namespace. Wherever a visitor id is shown it carries its namespace beside it:
+`visitorNamespace` on an event in the data export, the Events [export stream](/docs/export-streams)
+and the customer event webhook, and `visitors[]` (`visitorId` and `namespace`) in the
+`contact.erased` webhook and the Erasures stream. Erasing by visitor id takes an optional
+`visitorNamespace`; see [Answering a GDPR request](/docs/guide/gdpr).
+
 ## Core attributes
 
 A trait named after a core attribute writes that attribute: `firstName`, `lastName`, `timeZone`,
@@ -220,10 +232,48 @@ curl https://sphericon.example.com/api/events \
   the Workspace. For order events, the financial details of a retry must agree with the original.
 - Actions starting with `email.`, `marketing.` or `contact.` belong to sphericon and are refused
   from every event you send.
-- Retention counts from the day an event is stored, not from `occurredAt`, so history older than
-  the window is kept until it has been stored for that long.
 - Load the Contacts first: an event whose subject matches no Contact is stored anonymously and is
   not linked afterwards.
+
+## Event sources for customer data platforms
+
+If your events already flow through Segment or RudderStack, connect the platform to Sphericon
+instead of writing a transformation to the external API. Both send the same message format, the
+Segment spec, and Sphericon reads it as it is. An Event source is a door of its own, apart from an
+Integration: its messages create contacts and events.
+
+In **Settings**, on the Tracking page, the **Event sources** section (owners and admins) lists
+Segment and RudderStack. Choose **Connect** for a platform to get its **Key**, shown once, and the
+URL to paste into the platform: `https://sphericon.example.com/sources/segment` or
+`https://sphericon.example.com/sources/rudderstack`. Add that URL as a webhook destination in the
+platform and send the Key in an `Authorization: Bearer` header. A Workspace has one Event source per
+platform. **Regenerate Key** stops the old Key at once; **Disconnect** revokes the Key and refuses
+the platform's messages, while its people and settings stay, and connecting again gives a new Key.
+The URL is on the instance's host: a tracking domain does not serve it.
+
+| Call of the platform            | What Sphericon records                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `track`                         | An event whose action is the event name as sent; order events are read as in [Orders and revenue](#orders-and-revenue). |
+| `page`, `screen`                | `page.view` and `screen.view`                                                                 |
+| `identify`                      | An identify, binding the `anonymousId` to the contact the `userId` names                      |
+| `group`, `alias`                | Answered `2xx` and ignored                                                                    |
+
+- `messageId` is the `clientEventId`, so a retried message counts once. The time is `timestamp`,
+  and `originalTimestamp` only when `timestamp` is absent.
+- A message with only an `anonymousId` is recorded on a visitor of that platform's
+  [namespace](#visitor-ids-and-their-namespace).
+- A `userId` that matches no contact creates one, as a claim: its subject id is the `userId`, and
+  its email is `context.traits.email` when contact intake accepts it.
+- An `identify` is a **claim**, as an [identify without a token](#send-events-and-identify-people),
+  unless an owner or admin turns on **Only server-side sources are connected** for the Event
+  source; its identify is then proven. Turn it on only when the platform connects no browser
+  source, or a call made in a browser could overwrite contacts. The change is in the audit log.
+- An event older than the live window is recorded as history, as a backfill: segments see it and
+  nothing triggers on it, instead of the refusal the external API gives.
+- Tracker consent does not apply: the platform filters by consent before it forwards.
+- The answer follows the platforms' retries: `200` when a message is stored or ignored, `401` for a
+  Key that does not match, `400` with a reason for a message that can never be valid, `429` over the
+  rate limit. Live Events shows every refusal.
 
 ## Orders and revenue
 

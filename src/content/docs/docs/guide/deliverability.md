@@ -8,13 +8,18 @@ than an add-on. This page describes what happens for you and what you set up onc
 ## Sending domains
 
 You can only send from a domain you control and have verified. Add the domain in **Settings →
-Sending**; Sphericon generates a DKIM keypair, you publish one TXT record at
+Domains**; Sphericon generates a DKIM keypair, you publish one TXT record at
 `selector._domainkey`, and verification flips the domain on. From then on every message is
-signed by Sphericon itself, whichever transport carries it. Sending from an unverified domain is
-rejected on all three surfaces: broadcasts, automations and transactional mail. The one exception is
-a broadcast's test send to your own address, which falls back to the platform's sender until a
-domain is verified ([Quickstart](/docs/guide/quickstart#see-an-email-before-dns)). DNS can take time
-and nothing else in setup waits for it.
+signed by Sphericon itself, whichever transport carries it. A send starts only from a
+verified domain, on all three surfaces: sending or scheduling a broadcast (and publishing a broadcast
+series), publishing an automation and a transactional request are refused while the From they would
+send from (their own, else the Integration's) is on no verified domain. An Integration itself can be
+saved with any From, so the provider can be connected first. A Test inbox is never refused for its From.
+The one exception is a broadcast's test send to your own address, which falls back to the platform's
+sender until a domain is verified ([Quickstart](/docs/guide/quickstart#see-an-email-before-dns)). A
+send that started from a verified domain which later lost its verification, or whose Integration's
+From was moved to another domain, is held with `unverified_domain` instead of refused, and resumes
+when the domain is verified again. DNS can take time and nothing else in setup waits for it.
 
 A sending domain has no SPF record of its own. Receivers check SPF on the envelope domain (the
 `MAIL FROM`, or `Return-Path`) your provider sends with, not on the domain in the From address. So
@@ -39,7 +44,7 @@ check again to clear the item. Sphericon continues to gate sending on DKIM alone
 
 By default the links in your mail (opens, clicks, the one-click unsubscribe) and the tracking snippet
 on your site point at your Sphericon instance's own host. To serve them on a host of your own, such as
-`t.example.com`, set a tracking domain in **Settings → Tracking**. It belongs to the workspace, not to
+`t.example.com`, set a tracking domain in **Settings → Domains**, under the sending domains. It belongs to the workspace, not to
 a sending domain, so a workspace that only runs the tracker or popups can have one too. The section
 appears only when your instance has an edge set up for it (`SPHERICON_TRACKING_CNAME_TARGET`, see
 [Self-hosting](/docs/self-hosting#tracking-domains)); on Sphericon Cloud it is always there. Setting
@@ -72,7 +77,9 @@ belongs to a different workspace on this instance (a host belongs to one workspa
 records may be right, but the host is still that workspace's. Once the TXT names only your
 workspace, the other workspace loses the host at its next check, and yours verifies it. The same
 fact is the `reason` (`host_taken`) of the tracking domain in the API, which also shows both records
-(`record` and `ownershipRecord`).
+(`record` and `ownershipRecord`). In the API the host's step is `servingState` (`pending`,
+`dns_verified` or `serving`) and its place in a change is `rotationState` (`current`, `replacement`
+or `retired`).
 
 The host serves only the tracking paths: clicks, opens, the one-click unsubscribe, and the tracker
 (`/t.js` and `/collect`) for your workspace's own collect key. The unsubscribe and confirm pages
@@ -166,7 +173,10 @@ an SES-compatible service has no such call), the check is skipped.
 
 ## Bounces and complaints
 
-Bounces and complaints reach the suppression list only through an Integration's **hook**: the
+Bounces and complaints reach the suppression list only through an Integration's **hook**. An email
+Integration may have no Preset, and one saved that way sends but hears of no bounce or complaint:
+**Needs attention** lists it (a degraded item, "has no preset") and leads to its Preset. The Test inbox
+is not one. Through the hook: the
 provider posts a callback to the Integration's hook URL, and a **Preset** verifies the request and
 turns it into a **Delivery notice** for one address: a bounce, a spam complaint, a delivery, a delay
 or a drop. A permanent bounce or spam complaint suppresses the address immediately.

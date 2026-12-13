@@ -13,7 +13,7 @@ after: sizing, backups, upgrades and monitoring.
 | [Monitoring](/docs/operations/monitoring)       | You are wiring probes, metrics, SLOs and Prometheus alerts.        |
 | [Doctor](/docs/operations/doctor)               | Something is misconfigured and you want to know what.              |
 | [Runbook](/docs/operations/runbook)             | An alert fired and you need to know what to check.                 |
-| [Scaling and tuning](/docs/operations/scaling)  | You are sizing replicas and connections or tuning retention.       |
+| [Scaling and tuning](/docs/operations/scaling)  | You are sizing replicas and connections or tuning the job queues.       |
 | [Security hardening](/docs/operations/security) | You are preparing for production or rotating secrets.              |
 | [Telemetry](/docs/operations/telemetry)         | You want to know what the Instance sends, or turn it off.          |
 | [Self-hosting](/docs/self-hosting)  | You are installing, configuring or wiring health checks.           |
@@ -60,8 +60,7 @@ Treat these as a way of reasoning, not as benchmarks. Measure on your own traffi
   limits, not by the process.
 - **Disk grows with events.** The `events` table is the fastest growing data. Size the volume for your event rate and plan for growth; the backup size
   follows the same curve. The event journal retains publication metadata and allowed anonymous
-  report inputs without automatic expiry; include it in storage and backup capacity. Event-log
-  retention does not prune the journal. See [Report replay](/docs/operations/runbook#reapply-retained-report-measurements).
+  report inputs without automatic expiry; include it in storage and backup capacity. See [Report replay](/docs/operations/runbook#reapply-retained-report-measurements).
 - **Prefer a managed PostgreSQL** (point-in-time recovery, automated failover, storage
   growth) over a database you patch yourself, if your environment offers one.
 

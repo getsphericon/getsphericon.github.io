@@ -21,6 +21,43 @@ and no allowlist, so the network boundary is the only control:
 credentials; they reveal only liveness and database reachability. See
 [Self-hosting](/docs/self-hosting#prometheus-metrics) for the listener setup.
 
+## Sign-up and the bot check
+
+On a self-hosted Instance (`SPHERICON_MODE=selfhosted`, the default) sign-up is closed once the
+Instance has a User: the Instance faces the internet through the Tracking domain and the form host,
+and an open sign-up would let anyone create an account and a Workspace. While there is no User,
+sign-up is open, so the first run is unchanged. A Staff member opens or closes it in the Staff
+console under Instance, Sign-up (the switch "Anyone can sign up"); in `saas` mode it starts open.
+A closed sign-up still admits an Invitation, a Sign-in provider that proves an address on a verified
+Join domain whose Workspace has Domain join on, and `sphericon user create-owner`. Any other new
+address is refused with `signup_closed`. If you open sign-up on a self-hosted Instance, accounts are
+verified at once and no email is sent, so anyone who can reach the Instance can register with any
+address.
+
+Whether sign-up is open or closed, you can guard the three public requests that create a User or
+make the Instance mail an address the caller may not own (sign-up, the verification resend and the
+password recovery request) with [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/).
+Set `SPHERICON_TURNSTILE_SITE_KEY` and `SPHERICON_TURNSTILE_SECRET_KEY` together (one without the
+other stops the start); with both empty the check is off and nothing leaves the Instance. The server
+verifies every token with Cloudflare before the request does anything, and it fails closed: when
+Cloudflare does not answer, the request is refused with a retryable error. Login, the Second factor
+and Passkeys take no bot check. Turnstile receives the visitor's IP address and browser signals, so
+name Cloudflare in your privacy notice if you turn it on. Outcomes are counted in
+`bot_check_total` ([Monitoring](/docs/operations/monitoring#sign-up-and-verification-mail)).
+
+Sign-up also has its own per-IP limit, `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (default `5`); over
+it the answer is `429` with `Retry-After`. See the [configuration reference](/docs/configuration).
+
+## The external API
+
+- **Idempotency.** A `POST` to the external API may carry an `Idempotency-Key`. The answer is stored
+  for 24 hours, scoped to the API token: a retry with the same key and body gets the stored answer
+  (with `Idempotent-Replayed: true`), the same key with another body gets `422`, and a retry while the
+  first request still runs gets `409`. A `5xx` or `429` answer is not kept, so a retry runs again.
+- **Ids are validated.** Every id in a path, query or body must be a decimal string of 1 to 18 digits
+  without a leading zero (`^[1-9][0-9]{0,17}$`); anything else is refused with `400` before a
+  handler runs.
+
 ## Secrets
 
 | Secret                     | Requirement                                                                                                                                                        |

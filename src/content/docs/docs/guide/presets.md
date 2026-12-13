@@ -75,7 +75,7 @@ tests: …
 | `version`     | The format version, `1`.                                                                                              |
 | `name`        | Unique across the Instance; `[a-z][a-z0-9_-]*`. A custom Preset cannot reuse a built-in name.                         |
 | `description` | Optional one line.                                                                                                    |
-| `reports`     | The notice kinds the provider reports. The test cases must produce every declared kind and may only produce those kinds. |
+| `reports`     | The notice kinds the provider reports: a list, or `{param: name}` to let the Integration's own param (a list drawn from `complaint` and `delivery`) declare them, as `generic` does. Bounces are always reported. A list's test cases must produce every declared kind and only those; for a param, a bounce and each kind it may declare. |
 | `params`      | A JSON Schema (draft 2020-12) of what the Owner enters on the Integration. A secret is a string marked `writeOnly`.   |
 | `verify`      | How the request is proven authentic: one kind from the closed set below.                                              |
 | `transform`   | A [gojq](https://github.com/itchyny/gojq) program. Input `{body, headers}`; output an array of Delivery notices.      |

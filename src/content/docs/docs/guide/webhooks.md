@@ -17,7 +17,8 @@ curl https://sphericon.example.com/api/webhooks \
   -d '{"url":"https://app.example.com/hooks/sphericon","eventTypes":["email.bounced","email.complained"]}'
 ```
 
-`eventTypes` filters by event name; leave it empty to receive everything. `enabled: false` pauses
+`eventTypes` filters by event name; leave it empty to receive every event of the workspace.
+`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. `enabled: false` pauses
 an endpoint without deleting it. The URL must be an absolute `http` or `https` address.
 
 The signing secret is never returned by the API. Read it in the app, where the endpoint is shown.
@@ -54,6 +55,16 @@ recorded in the Audit log.
 | `email.complained`      | A recipient reported a message as spam.             |
 | `marketing.confirmed`   | A contact confirmed their double opt-in.            |
 | `contact.erased`        | A contact was erased.                               |
+| `contact.tagged`, `contact.untagged` | A tag was applied to or removed from a contact. |
+| `contact.field_changed` | A custom field of a contact changed.                |
+| `contact.consent_superseded` | A newer consent observation replaced an earlier one. |
+| `email.resubscribed`    | An address returned after an unsubscribe, by a confirmation. |
+| `automation.enrolled`, `automation.completed`, `automation.goal_reached`, `automation.exited` | A contact's enrollment in an automation moved. |
+| `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.received`, `sms.clicked`, `sms.confirmed` | Text message events. |
+| `telegram.sent`, `telegram.received`, `telegram.clicked`, `telegram.bound`, `telegram.unbound`, `telegram.resubscribed` | Telegram events. |
+| `email.`, `sms.` and `telegram.engagement_tracking_granted` / `_denied` | A contact granted or denied engagement tracking on a channel. |
+| `audit.entry`           | An entry of the Audit log (only when named).        |
+| `needs_attention.opened`, `needs_attention.resolved` | A workspace item started or stopped needing attention (only when named). |
 | _your own actions_      | Every event you record, under the action name used. |
 
 Events you send through `/api/events` or the tracker are delivered under their own action name,
@@ -76,8 +87,16 @@ Each delivery is a `POST` with a JSON body:
 ```
 
 `data` carries the details specific to the event type (for example the message and link for a
-click, or the properties of a custom event). `contactId` is absent for events with no contact yet,
-such as an anonymous page view.
+click, or the properties of a custom event). `subject` and `contactId` are `null` for events with
+no contact yet, such as an anonymous page view, and `subject` is also `null` for an audit entry or
+a needs-attention change.
+
+A custom event's `data` has `contactId`, `visitorId`, `visitorNamespace` (`tracker`, `segment` or
+`rudderstack`; `null` without a visitor), `subjectId`, `email`, `phone` and `properties`.
+`contact.erased` carries the erased person's keys so you can erase your own copies: `subjectId`,
+`identifierKind`, `requesterKind`, `requesterId`, `contactId`, `emailHash`, `phoneHash` and
+`visitors`, a list of `{ "visitorId": "…", "namespace": "tracker" }` for each anonymous device
+erased with the person. `visitors` replaces the earlier `visitorIds`.
 
 `type` is the event name; route a delivery by it. `id` is the delivery's id, the same on every retry,
 and it is also the `webhook-id` header. Every event type has a schema in the OpenAPI document,
@@ -103,7 +122,7 @@ if verification fails, and use the timestamp to refuse stale replays.
 ## Delivery and retries
 
 - Respond with any `2xx` status to acknowledge. Anything else, or a connection failure, is retried
-  (up to 10 attempts), so your handler may see the **same delivery more than once**. Deduplicate
+  for up to 72 hours, the wait doubling from 30 seconds to 6 hours, so your handler may see the **same delivery more than once**. Deduplicate
   on `webhook-id`.
 - Redirects are not followed; a `3xx` counts as a failure.
 - Endpoints that resolve to private, loopback, link-local or cloud-metadata addresses are refused,
@@ -126,8 +145,8 @@ slow receiver never delays event deliveries or other automation steps.
   body that does not render to valid JSON fails the enrollment at once.
 - A `2xx` moves the enrollment on to its next step. Anything else is retried for about three days;
   a `429` waits for `Retry-After` without spending an attempt. A blocked address is not retried.
-- When the retries are spent, or the address is blocked, the enrollment becomes `failed`. It keeps
+- When the retries are spent, or the address is blocked, the enrollment's `progressState` becomes `failed`. It keeps
   the closed error kind (`invalid_body`, `timeout`, `blocked_address`, `http_status`, `network`),
   the receiver's status and the first 1 KiB of its answer. Read them in the automation's editor,
-  or with `GET /api/automations/{id}/enrollments` (scope `enrollments:read`, MCP tools `enrollments_list` and
+  or with `GET /api/automations/{id}/enrollments` (filter `progressState=failed`; scope `enrollments:read`, MCP tools `enrollments_list` and
   `enrollments_get`). Nothing after the failed step runs.

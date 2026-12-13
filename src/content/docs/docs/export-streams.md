@@ -52,7 +52,7 @@ wants the overlap below must keep an older cursor.
 The cursor column is `updatedAt`, not `createdAt`. A row that changes gets a newer `updatedAt`
 and is delivered again: Identify stitching an anonymous Event onto a Contact, an Erasure
 anonymizing the `email.*` Events and delivery rows of a person, a Tag attached to a Contact, a
-delivery whose status moves from `pending` to `sent`. The version with the newest `updatedAt` is
+delivery whose `deliveryState` moves from `pending` to `sent`. The version with the newest `updatedAt` is
 the current one.
 
 ## Your duties as a consumer
@@ -83,34 +83,32 @@ Erasures stream, and you delete the same rows from your copy. Match on any of th
 
 - `contactId` on Events, Contacts and Outbound messages;
 - `subjectId` on Events, when it is not empty (anonymous Events have an empty `subjectId`);
-- `visitorIds` on the `visitorId` of Events;
+- `visitors` on the `visitorId` and `visitorNamespace` of Events: an Event matches an entry when
+  both are the entry's;
 - `emailHash`, the SHA-256 as lowercase hex of the lowercased address, and `phoneHash`, the
   SHA-256 of the phone number as stored.
 
 An Erasure that named only an address, or an anonymous Visitor with no Contact, has no
-`contactId`, an empty `subjectId` and no visitor ids: an address-only Erasure carries **hashes
+`contactId`, an empty `subjectId` and no visitors: an address-only Erasure carries **hashes
 only**. The address and the phone themselves are never in the stream, so hash the values in your
 own copy the same way to find the rows (`lower(hex(SHA256(lower(email))))` in ClickHouse).
 
 - The phone is hashed exactly as the Contact stores it, with no normalization: hash your copy's
   phone string unchanged.
 - A visitor-only Erasure (an anonymous Visitor with no Contact) has a `null` `emailHash`: match
-  it on `visitorIds`.
-- Match Events on `contactId`, `subjectId` and `visitorIds`, not on the hashes: an Event's own
+  it on `visitors`.
+- Match Events on `contactId`, `subjectId` and `visitors`, not on the hashes: an Event's own
   `email` or `phone` snapshot can differ from the Contact's current value, and Erasure finds
   Events by Contact and Visitor. Use the hashes on Contacts and Outbound messages.
 
-Erasure rows are kept for the instance's Event retention window
-(`SPHERICON_EVENTS_RETENTION`, 400 days by default), and for good when retention is off.
-Deletion by retention is not announced: your copy follows your own retention. Apply the erasures
-after loading the other streams, on every run: deleting twice is harmless.
+Erasure rows are kept for good: no row of the stream is deleted by age. Apply the erasures after
+loading the other streams, on every run: deleting twice is harmless.
 
 ### After an outage: re-seed
 
-A consumer that was away longer than the retention window may have missed Erasure rows that have
-since expired, and the Events they refer to are gone from a fresh read anyway. Do not continue
-from the old cursor. Empty your copy, read every stream again from an empty cursor and load it.
-A new consumer back-fills the same way.
+No row of any stream expires, so a consumer that was away continues from its stored cursor and
+misses no Erasure. If you lost your copy, empty it, read every stream again from an empty cursor
+and load it. A new consumer back-fills the same way.
 
 ## Columns of each stream
 
@@ -127,6 +125,7 @@ the [API reference](/docs/api/)). Every key is camelCase, like every other prope
 | `properties` | JSON object      | Event properties as one JSON column                                                         |
 | `contactId`  | id or `null`     | The Contact the Event is about; `null` for an anonymous Event                               |
 | `visitorId`  | string or `null` | The anonymous device the Event came from                                                    |
+| `visitorNamespace` | string or `null` | The namespace of that visitor id: `tracker`, `segment` or `rudderstack`; `null` when the Event has no visitor |
 | `subjectId`  | string           | Canonical subject identifier snapshot; empty for an anonymous Event                         |
 | `email`      | string or `null` | Email address snapshot; `null` once anonymized                                              |
 | `phone`      | string or `null` | Phone number snapshot; `null` once anonymized                                               |
@@ -145,9 +144,9 @@ never a subject or a body.
 | `kind`                | string            | Which surface asked for the send: `broadcast`, `automation`, `transactional` or `confirmation` (a double opt-in confirmation email)                                                                                                            |
 | `channel`             | string            | Delivery channel                                                                                                                                                                                                                               |
 | `destination`         | string or `null`  | Lowercased destination address; `null` once an Erasure anonymized the row                                                                                                                                                                      |
-| `status`              | string            | `pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed`                                                                                                                                                                  |
-| `skippedReason`       | string or `null`  | Why a `skipped` message was skipped; `null` on every other status                                                                                                                                                                              |
-| `failure`             | string or `null`  | What a `failed` message failed with, in the provider's or the renderer's words; `null` on every other status                                                                                                                                   |
+| `deliveryState`       | string            | `pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed`                                                                                                                                                                  |
+| `skippedReason`       | string or `null`  | Why a `skipped` message was skipped; `null` on every other delivery state                                                                                                                                                                              |
+| `failure`             | string or `null`  | What a `failed` message failed with, in the provider's or the renderer's words; `null` on every other delivery state                                                                                                                                   |
 | `contactId`           | id or `null`      | The Contact the destination resolved to; `null` for a stranger or after an Erasure                                                                                                                                                             |
 | `broadcastId`         | id or `null`      | The Broadcast the message belongs to                                                                                                                                                                                                           |
 | `automationId`        | id or `null`      | The Automation the message belongs to                                                                                                                                                                                                          |
@@ -205,7 +204,7 @@ A row is written once and never changes.
 | `id`         | id               | Unique identifier                                                                                                                 |
 | `contactId`  | id or `null`     | The erased Contact; `null` when the Erasure named an address or an anonymous Visitor with no Contact                              |
 | `subjectId`  | string           | The customer's own id for the person (the Contact's `subjectId`, or its Sphericon id when it had none); empty when there was none |
-| `visitorIds` | array of string  | The anonymous devices erased with the Contact                                                                                     |
+| `visitors`   | array of object  | The anonymous devices erased with the Contact, each `{ "visitorId", "namespace" }` with the namespace its id is in (`tracker`, `segment` or `rudderstack`) |
 | `emailHash`  | string or `null` | SHA-256, as lowercase hex, of the lowercased email address; `null` when there was none                                            |
 | `phoneHash`  | string or `null` | SHA-256, as lowercase hex, of the phone number; `null` when there was none                                                        |
 | `erasedAt`   | time             | When the Erasure happened                                                                                                         |
@@ -264,6 +263,7 @@ CREATE TABLE sphericon.events
     properties String,
     contactId  Nullable(String),
     visitorId  Nullable(String),
+    visitorNamespace LowCardinality(Nullable(String)),
     subjectId  String,
     email      Nullable(String),
     phone      Nullable(String),
@@ -280,7 +280,7 @@ CREATE TABLE sphericon.messages
     kind                LowCardinality(String),
     channel             LowCardinality(String),
     destination         Nullable(String),
-    status              LowCardinality(String),
+    deliveryState       LowCardinality(String),
     skippedReason       Nullable(String),
     failure             Nullable(String),
     contactId           Nullable(String),
@@ -340,7 +340,7 @@ CREATE TABLE sphericon.erasures
     id         String,
     contactId  Nullable(String),
     subjectId  String,
-    visitorIds Array(String),
+    visitors   Array(Tuple(visitorId String, namespace String)),
     emailHash  Nullable(String),
     phoneHash  Nullable(String),
     erasedAt   DateTime64(6, 'UTC'),
@@ -467,7 +467,7 @@ it is safe to run again. Note the `subjectId != ''` guard: anonymous Events have
 DELETE FROM sphericon.events WHERE
     contactId IN (SELECT contactId FROM sphericon.erasures FINAL WHERE contactId IS NOT NULL)
     OR (subjectId != '' AND subjectId IN (SELECT subjectId FROM sphericon.erasures FINAL))
-    OR visitorId IN (SELECT arrayJoin(visitorIds) FROM sphericon.erasures FINAL);
+    OR (visitorId, visitorNamespace) IN (SELECT v.visitorId, v.namespace FROM sphericon.erasures FINAL ARRAY JOIN visitors AS v);
 
 DELETE FROM sphericon.contacts WHERE
     id IN (SELECT contactId FROM sphericon.erasures FINAL WHERE contactId IS NOT NULL)

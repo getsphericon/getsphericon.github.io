@@ -95,8 +95,9 @@ for 15 minutes. `/collect` is excluded because it should always be fast.
 2. Is the database the bottleneck? Check pool usage and waits
    ([`SphericonDBPoolSaturated`](#sphericondbpoolsaturated)) and PostgreSQL itself (CPU, IO, long
    queries in `pg_stat_activity`).
-3. Large `events` tables make segment and analytics queries slow; confirm Event retention is
-   running ([ADR 0019](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0019-event-retention.md)).
+3. Large `events` tables make segment and analytics queries slow. Events are never deleted by age
+   ([ADR 0215](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0215-facts-are-never-deleted-by-age.md)),
+   so a growing table is expected: check the query plan and the database's size, not a retention job.
 
 **Fix.** Kill or fix the slow query, add a missing index, or scale the database. Adding
 replicas does not help if the database is the limit.
@@ -106,11 +107,11 @@ replicas does not help if the database is the limit.
 **Means.** In one river queue (`default`, `broadcasts`, `webhooks`, `http_steps` or `events`) the
 oldest job that is ready to run has been waiting more than 15 minutes.
 
-The `events` queue carries the domain events: each consumer that wants an event (suppression,
-orders, automations, rules, report projections, Notices, the webhook fan-out and, on the Enterprise Edition, the Audit log and
+The `events` queue carries the domain events: each consumer that wants an event (orders,
+automations, rules, report projections, Notices, the webhook fan-out, the Instance's own activity and, on the Enterprise Edition, the Audit log and
 the erasures export) gets a job of its own there. A backlog in `events` delays all of them:
-bouncing and complaining addresses stay sendable, Automations and Rules react late and webhooks
-go out late. The Event rows themselves are written when the event is published, so Segments and
+Automations and Rules react late and webhooks go out late. A Suppression from a bounce or complaint
+is recorded when the event is published, so it does not wait in this queue. The Event rows themselves are written when the event is published, so Segments and
 Event-based evaluations see them immediately. Message engagement and email delivery stamps and
 Broadcast unsubscribe attribution follow their report jobs and may lag.
 
@@ -143,9 +144,9 @@ sustained high ratio always needs a look.
 **Check.**
 
 1. Which kind? `topk(10, sum by (kind) (rate(river_work_count_total{status!="ok"}[15m])))`.
-   The domain-event consumers are the kinds that start with `event_` (`event_suppress`,
-   `event_order`, `event_message_observation`, `event_broadcast_unsubscribe`, `event_notice`,
-   `event_webhook`, and `event_audit` and
+   The domain-event consumers are the kinds that start with `event_` (`event_order`,
+   `event_message_observation`, `event_broadcast_unsubscribe`, `event_notice`,
+   `event_webhook`, `event_instance_activity`, and `event_audit` and
    `event_export_erasure` on the Enterprise Edition), all in the `events` queue. Each retries on
    its own, so one failing consumer holds up neither the other consumers nor other events.
    Automation and Rule evaluations use `automation_evaluate_trigger` and `rule_evaluate_event`.
@@ -263,6 +264,27 @@ that continues while `db_sql_connection_open{status="inuse"}` is well below
 `db_sql_connection_max_open` points at slow connection
 establishment (network, TLS, a pooler) instead of a too-small pool.
 
+## SphericonVerificationMailSenderConfiguration
+
+**Means.** A verification mail (the link that proves a new User's address) could not go out because
+the Instance's own mail, its System sender, is not configured or is refused by its provider
+(`verification_notice_sender_configuration_failures_total` rose in the last 15 minutes). Nobody
+whose address needs proving gets the link, so new sign-ups stall at the verification step. An Instance
+with no `SPHERICON_SMTP_HOST` (or `SPHERICON_SES_*` credentials for `ses`) and a provider that rejects the
+credentials both raise it.
+
+**Check.**
+
+1. Find the affected sends: the logs carry `job_id` on the "verification mail blocked by System sender
+   configuration" and "notice refused by the system sender's provider, cancelled" lines.
+2. Read the provider's error in those lines. Is `SPHERICON_SYSTEM_EMAIL_PROVIDER` set, with its host or
+   credentials? Is the sender address verified at the provider, and is the account within its quota?
+3. `sphericon doctor` checks your mail setup ([Diagnosing with doctor](/docs/operations/doctor)).
+
+**Fix.** Repair the System sender (the SMTP or SES settings in the
+[configuration reference](/docs/configuration)) and restart. Only links requested **after** the repair go
+out: the person asks for another from the verification page.
+
 ## SphericonEmailSendErrorsHigh
 
 **Means.** More than 10% of send attempts through a provider (`smtp` or `ses`) failed for 15
@@ -293,9 +315,9 @@ placed under review.
    Workspace dashboard ([ADR 0011](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0011-deliverability-rate-metrics.md)).
 2. A recent import of an old or purchased list is the usual cause. Permanent bounces are
    added to the suppression list automatically, but the damage is done by the first send.
-3. Confirm the suppression consumer is keeping up: its jobs run in the `events` queue
-   ([`SphericonJobQueueBacklog`](#sphericonjobqueuebacklog)); if it lags, bouncing addresses stay
-   sendable.
+3. Confirm bounces are being recorded as Suppressions. They are written when the event is published,
+   so a backlog in the `events` queue does not delay them; the Notices that tell people about them do
+   run there ([`SphericonJobQueueBacklog`](#sphericonjobqueuebacklog)).
 
 **Fix.** Pause the offending broadcast, clean the list, and re-send only to verified
 addresses. Talk to the Workspace owner if the source of the list is the problem.
@@ -315,6 +337,5 @@ reviews accounts above roughly this rate, and mailbox providers start filtering.
    must be present and the link reachable, or people use the spam button instead.
 3. Is the list opted in? Mail to people who never asked draws complaints.
 
-**Fix.** Stop the offending broadcast now. Complaining addresses are suppressed automatically;
-confirm that the `events` queue is current ([`SphericonJobQueueBacklog`](#sphericonjobqueuebacklog)). Fix the source of the audience or the
+**Fix.** Stop the offending broadcast now. Complaining addresses are suppressed automatically. Fix the source of the audience or the
 unsubscribe flow before sending again, and respond to the provider if they open a review.

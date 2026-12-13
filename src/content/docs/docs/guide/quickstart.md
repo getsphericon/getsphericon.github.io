@@ -2,8 +2,8 @@
 title: "Quickstart"
 ---
 
-This walks you from a new account to your first broadcast. The same four steps appear as the
-**Setup checklist** on the Overview of a new workspace.
+This walks you from a new account to your first broadcast. The first two steps below, connecting a channel and
+adding a contact, are the **Setup checklist** on the Overview of a new workspace.
 
 :::tip[Need an instance?]
 Use [Sphericon Cloud](/docs/guide/cloud), the hosted edition, or [run Sphericon yourself](/docs/self-hosting).
@@ -14,14 +14,16 @@ Use [Sphericon Cloud](/docs/guide/cloud), the hosted edition, or [run Sphericon 
 Open the app, register, and create a workspace. A workspace is where everything else lives.
 You can invite teammates later from **Settings**.
 
-The Overview of a workspace that has not sent an email yet shows the **Setup checklist**: the four
-steps below, each with a link to the page where you do it. A step turns done by itself when the
-thing exists, so you can take them in any order, and none waits for another. The checklist goes
-away once every step is done.
+On a self-hosted Instance, sign-up is open only until the first account exists: after that it is closed by default, and
+new people join by invitation. A Staff member can open it again in the Staff console, see
+[Signing up](/docs/guide/app#signing-up).
+
+The Overview of a new workspace shows the **Setup checklist**: connect a channel and add a contact. A step turns done
+by itself when the thing exists, so you can take them in either order. The checklist goes away once both are done.
 
 ## See an email before DNS
 
-An aside, not one of the four steps: you do not have to finish them to see Sphericon send. Open a broadcast, write something
+An aside, not one of the steps: you do not have to finish them to see Sphericon send. Open a broadcast, write something
 and press **Send test**. While the workspace has no verified sending domain, the test goes out from
 the Instance's own sender (the one that sends verification and password reset mail) and needs no
 Integration. It has two limits:
@@ -31,8 +33,7 @@ Integration. It has two limits:
   you know it is not what your contacts will see. It is not signed with your domain either.
 
 It is capped per person and per workspace, so it is for looking at an email, not for sending one.
-A test send is not a real send: it never shows in Activity or the rates, and it does not complete
-the last checklist step. On an instance with no outbound mail configured there is no such sender,
+A test send is not a real send: it never shows in Live Events or the rates. On an instance with no outbound mail configured there is no such sender,
 and the test is refused with that reason. Once a sending domain is verified, a test goes through
 your Integration and your domain, to any address you name.
 
@@ -40,13 +41,15 @@ your Integration and your domain, to any address you name.
 
 ### 1. Connect an Integration
 
-In **Settings → Channels → Email** choose **Add integration** and add an SMTP server or an SES-compatible service. Credentials are stored
+In **Settings → Channels → Email** choose **Add integration** and add an SMTP server or an SES-compatible service.
+(**SMS** and **Telegram** have their own pages under **Channels**.) Credentials are stored
 encrypted with your `SPHERICON_ENCRYPTION_KEY`.
 
 ### 2. Verify a sending domain
 
 In **Settings → Domains** add a **sending domain** and publish the DKIM record Sphericon
-shows you. Mail to contacts can only be sent from a verified domain; see
+shows you. Mail to contacts can only be sent from a verified domain: you can save an Integration first, but a broadcast
+will not send or schedule, nor an automation publish, until its sender is on a verified domain. See
 [Deliverability and consent](/docs/guide/deliverability).
 
 DNS can take time, and nothing else waits for it. While the record has not propagated the domain
@@ -65,6 +68,5 @@ themselves, or create and import them through the [API](/docs/guide/api). One co
 3. Send a test to yourself, then send it or schedule it. Sending to contacts needs a verified
    sending domain.
 
-The step is done once any email has been sent, from a broadcast, an automation or a transactional
-call. The broadcast report shows sent, opened, clicked and unsubscribed counts. Details are in
+The broadcast report shows sent, opened, clicked and unsubscribed counts. Details are in
 [Sending email](/docs/guide/sending).

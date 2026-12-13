@@ -3,7 +3,7 @@ title: "Scaling and tuning"
 ---
 
 This page covers the connection budget, why a connection pooler in front of Sphericon is not
-recommended, and the retention settings that keep the database bounded. All defaults below are
+recommended, and what is kept and what is bounded by age. All defaults below are
 the shipped ones.
 
 ## Connection budget
@@ -31,6 +31,18 @@ fits under `97` on a server with the stock `max_connections = 100`. The defaults
 **at most two replicas against `max_connections = 100`**. For more replicas, raise
 `max_connections` (each connection costs server memory) or lower the two pool sizes.
 
+## Replicas and job workers
+
+Every replica is the same process: it serves requests and runs the job workers. Each replica works
+the job queues with a fixed number of workers: `5` for `default`, `10` for `broadcasts`, `5` for
+`webhooks`, `5` for `http_steps` and `10` for `events`. They are not configurable, so more
+throughput means more replicas.
+
+`SPHERICON_REPLICAS` (default `1`; the Helm chart sets it from `replicaCount`) tells the Instance how
+many replicas run. With more than one, the start is refused unless `SPHERICON_BLOB_URL` names
+storage every replica shares (`s3://`, `gs://` or `azblob://`): a picture one replica stored in a
+local directory would be missing on the others.
+
 ## PgBouncer and other poolers
 
 Do not put PgBouncer (or another transaction-pooling proxy) between Sphericon and PostgreSQL. The
@@ -43,35 +55,23 @@ per client connection. There is no PgBouncer-compatible mode.
 
 ## Retention
 
-The data that grows with traffic is the **Event** table. It is pruned in core by a background job.
-The policy is [ADR 0019](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0019-event-retention.md).
+Facts are never deleted by age ([ADR 0215](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0215-facts-are-never-deleted-by-age.md)).
+Events, Outbound messages, Rule Firings, the Erasures stream and Suppressions stay until something
+else removes them: an Erasure, a Contact's refusal of engagement tracking, or the deletion of a
+Workspace. There is no setting for it: `SPHERICON_EVENTS_RETENTION` and `SPHERICON_MESSAGES_RETENTION`
+are gone, so unset them when upgrading; nothing replaces them. Because no window cuts history, a
+[Segment](/docs/guide/segments) condition can look back as far as the data goes.
 
-| Variable                     | Default | `0` means | What it controls                                                                                                                                                                               |
-| ---------------------------- | ------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SPHERICON_EVENTS_RETENTION` | `9600h` | disabled  | Deletes **analytical** Events (opens, clicks, deliveries, customer-tracked actions) older than the window, measured from when the row was inserted. Runs daily at 03:00 UTC, in small batches. |
+What is still bounded by age, with its settings:
 
-The window is a Go duration: `9600h` is 400 days. Deleting an Event is irreversible, so choose the
-window deliberately; to keep everything, set `SPHERICON_EVENTS_RETENTION=0`.
+| Variable                            | Default | What it bounds                                                                                   |
+| ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `SPHERICON_UNVERIFIED_USER_RETENTION` | `168h` | Deletes an Unverified User with no Membership after this age, freeing the address; `0` disables it. |
+| `SPHERICON_TEST_INBOX_RETENTION`    | `168h`  | How long a Test inbox keeps a Captured message.                                                  |
+| `SPHERICON_TEST_INBOX_MAX_MESSAGES` | `200`   | How many Captured messages a Workspace's Test inbox keeps, the newest ones.                      |
 
-### What is kept
-
-- **Evidentiary Events are never deleted by age.** These are consent proof
-  (`marketing.confirmed`), permanent bounces (`email.bounced` with a permanent bounce kind),
-  complaints (`email.complained`) and unsubscribes (`email.unsubscribed`). They are the audit
-  and dispute record. Suppression itself does not depend on them: it is a separate registry that
-  survives Event deletion.
-- **Broadcast reports are unaffected.** They read the Broadcast recipient rollup, not live
-  Events, so old campaign results stay readable after their opens and clicks expire.
-- **Deliverability rates** (bounce and complaint, ADR 0011) read a short live window, far inside
-  the 400-day default.
-
-### Segment look-back cap
-
-A [Segment](/docs/guide/segments) condition that looks back further than the retention window only
-sees Events that still exist, so its results are capped by `SPHERICON_EVENTS_RETENTION`. For example,
-"opened an email in the last 500 days" behaves like "in the last 400 days" on a default
-instance. This is a documented product limit, not a bug. Evidentiary Events are exempt from the
-deletion, so conditions on them are not capped.
+The retention variables are Go durations. The Audit log keeps the Enterprise retention a Workspace
+sets for it.
 
 ### Job queue retention
 
@@ -83,6 +83,6 @@ queue, is the durable record of what happened.
 
 ## Disk
 
-Disk follows the Event rate. With the default window, expect the `events` table to level off at
-roughly 400 days of analytical traffic plus all evidentiary Events. Lower `SPHERICON_EVENTS_RETENTION`
-to cap disk and backup size sooner.
+Disk follows the Event rate, and nothing expires on its own, so the `events` table grows for as long
+as the Instance runs. Size the volume for your event rate and plan for growth; the backup size
+follows the same curve. Delete what you must through an Erasure.

@@ -37,7 +37,14 @@ A broadcast is one email to a segment.
    through your Integration. See the [Quickstart](/docs/guide/quickstart#see-an-email-before-dns).
 4. Send it now, or schedule it. A scheduled broadcast can be unscheduled again.
 
-A broadcast moves through `draft`, `scheduled`, `sending`, `sent` or `failed`. Its report lists
+Sending or scheduling is refused while the From address (the broadcast's own, else its Integration's)
+is on no verified sending domain. The refusal names the From field, and the From picker offers only
+verified domains. A broadcast sent through a Test inbox is never refused for its From. A broadcast
+whose domain loses its verification after it started is held with `unverified_domain` and sends the
+rest once the domain verifies again (see [Deliverability](/docs/guide/deliverability#sending-domains)).
+
+A broadcast's `sendState` moves through `draft`, `scheduled`, `sending`, `sent`, `failed` or
+`cancelled`. Its report lists
 sent, opened, clicked and unsubscribed counts. Sending runs on a durable job queue backed by
 PostgreSQL, so a restart does not lose work.
 
@@ -52,6 +59,9 @@ An automation starts when a contact does something and then runs an ordered list
 | `apply_tag`  | Add a tag to the enrolled contact.                                                           |
 | `remove_tag` | Remove a tag from the enrolled contact.                                                      |
 | `http`       | `POST` a JSON body to a URL, with up to five headers of your own and an optional signature. |
+
+Steps also exist for Telegram and SMS messages, a wait until a calendar moment or for an event, a
+branch on a condition, a weighted split and an early end of the path.
 
 The trigger is an event action, such as `signed_up`. A contact is enrolled once. The steps can
 use the event that started the enrollment as `event.action` and `event.properties`, next to the
@@ -68,7 +78,10 @@ leaving one sequence does not silence the others.
 makes the draft live. Contacts already enrolled finish on the version they began on. **Revert**
 drops the draft, and **Deactivate** stops new enrollments and keeps the live version. A new
 automation is inactive until you publish it, and publishing needs its own scope (see
-[API](/docs/guide/api)).
+[API](/docs/guide/api)). Publishing is refused, with the code `unverified_from`, while an email step
+would send from a From on no verified sending domain: a step has no From of its own, so it is its
+Integration's. A step through a Test inbox is never refused. The `activityState` of an automation (and
+of a rule) is `active` or `inactive`.
 
 **Results.** The automation's report shows its emails' engagement and, over a period of 7, 14, 30
 or 90 days, how many enrollments began, completed, reached the goal, left early or failed, and the
@@ -113,16 +126,17 @@ curl https://sphericon.example.com/api/emails \
   }'
 ```
 
-The answer is `202` with the Message that was queued: its `id`, `status`, `destination`
+The answer is `202` with the Message that was queued: its `id`, `deliveryState`, `destination`
 and `templateId`. Read it again with `GET /api/messages/{id}` (scope `messages:read`) to follow
-the delivery as its status moves to `sent`, `delivered`, `bounced` or `failed`. Send an
+the delivery as its `deliveryState` moves from `pending` to `sent`, `delivered`, `bounced` or `failed`. Send an
 `Idempotency-Key` so that a retry after a timeout does not send a second email: a repeat with the
 same key returns the original answer.
 
 The token needs the `emails:send` scope. Transactional mail skips marketing unsubscribes, since
 nobody can opt out of their own password reset, but it still respects the suppression list: an
 address that hard-bounced or complained is never mailed. A suppressed destination answers a Message
-with the status `skipped` and the `skippedReason` `suppressed`.
+with the `deliveryState` `skipped` and the `skippedReason` `suppressed`. Transactional mail from an
+unverified sending domain is refused too.
 
 ## Test inbox
 
@@ -141,10 +155,20 @@ Add one or more integrations in **Settings → Channels → Email**:
 - **SMTP**: any server that accepts SMTP.
 - **SES-compatible API**: Amazon SES, or any service that implements the same API, as long as it
   does. Set the integration's **endpoint** to the service's URL; leave it empty for
-  Amazon SES itself.
+  Amazon SES itself. An SES-compatible service (`sesCompatible` in the API) is a kind of its own: its
+  endpoint and its provider limit are required, and an Integration cannot be switched between it and
+  Amazon SES.
+
+A create asks for everything an update may leave blank: the secret, the region and the host. The form
+shows every missing field on Submit, and the API refuses a create without them with a 400. On an
+update a blank secret keeps the stored one.
+
+An email Integration may be saved with a From on no verified sending domain, so you can connect the
+provider first and add the domain after. The check comes when a send starts, as above.
 
 Bounces and complaints become suppressions only through the integration's hook, set up under
-**Inbound** with a Preset (SES, Postmark, Mailgun or generic). Plain SMTP gets none: see
+**Inbound** with a Preset (SES, Postmark, Mailgun or generic). Plain SMTP gets none, and an Integration may be saved with no Preset at all, in which case
+**Needs attention** says that no bounce or complaint of its mail comes back: see
 [Bounces and complaints](/docs/guide/deliverability#bounces-and-complaints).
 
 Credentials are encrypted at rest. Because DKIM signing happens in Sphericon itself, switching
