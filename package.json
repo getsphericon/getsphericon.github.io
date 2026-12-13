@@ -15,19 +15,19 @@
     "check": "astro sync && node scripts/check-types.ts"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/mdx": "^8.1.6",
-    "@astrojs/sitemap": "^3.7.7",
-    "@astrojs/starlight": "^0.43.2",
-    "@fontsource/inter": "^5.3.1",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "@fontsource/inter": "^5.3.2",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
+    "astro": "^7.5.1",
     "astro-og-canvas": "^0.13.3",
     "astro-seo": "^1.2.0",
     "astro-seo-schema": "^7.0.2",
     "canvaskit-wasm": "^0.42.0",
     "schema-dts": "^2.1.0",
-    "starlight-links-validator": "^0.27.1",
+    "starlight-links-validator": "^0.27.2",
     "starlight-openapi": "^0.27.2",
     "starlight-typedoc": "0.23.3",
     "tailwindcss": "^4.3.5",
@@ -35,9 +35,9 @@
     "typedoc-plugin-markdown": "^4.14.1"
   },
   "devDependencies": {
-    "@astrojs/ts-content-mapper": "^0.2.0",
-    "@types/node": "^26.6.11",
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@types/node": "^26.6.12",
     "typescript": "7.1.1-rc"
   },
-  "packageManager": "pnpm@12.28.0"
+  "packageManager": "pnpm@12.29.0"
 }
