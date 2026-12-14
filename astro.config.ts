@@ -86,6 +86,13 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Integrations',
+          items: [
+            { label: 'Segment', link: '/docs/integrations/segment' },
+            { label: 'RudderStack', link: '/docs/integrations/rudderstack' },
+          ],
+        },
+        {
           label: 'Operations',
           items: [
             { label: 'Overview', link: '/docs/operations' },
