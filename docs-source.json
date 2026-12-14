@@ -1,6 +1,6 @@
 {
   "repository": "getsphericon/sphericon",
-  "ref": "941789b0a0f565afadba0d54cfe8d0f99b21eb9f",
+  "ref": "8a169fc057a607d2378a89a17e20644b6795df0f",
   "specs": [
     "external",
     "telemetry"
@@ -8,5 +8,42 @@
   "files": [
     "charts/sphericon/files/alerts.yaml",
     "packages/analytics/api.typedoc.json"
+  ],
+  "pages": [
+    {
+      "path": "packages/node/README.md",
+      "slug": "node",
+      "title": "Node SDK"
+    },
+    {
+      "path": "sdks/go/README.md",
+      "slug": "go",
+      "title": "Go SDK"
+    },
+    {
+      "path": "sdks/java/README.md",
+      "slug": "java",
+      "title": "Java SDK"
+    },
+    {
+      "path": "sdks/csharp/README.md",
+      "slug": "csharp",
+      "title": "C# SDK"
+    },
+    {
+      "path": "sdks/python/README.md",
+      "slug": "python",
+      "title": "Python SDK"
+    },
+    {
+      "path": "sdks/php/README.md",
+      "slug": "php",
+      "title": "PHP SDK"
+    },
+    {
+      "path": "sdks/ruby/README.md",
+      "slug": "ruby",
+      "title": "Ruby SDK"
+    }
   ]
 }

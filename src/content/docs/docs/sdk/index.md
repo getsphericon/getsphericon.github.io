@@ -1,0 +1,25 @@
+---
+title: "SDKs"
+---
+
+The SDKs are clients of the [external API](/docs/guide/api) for your own code, each generated from
+its OpenAPI document, so their names and types follow the [API reference](/docs/api/). They are not
+published to package registries yet: each page says how to take the SDK from the repository.
+
+| SDK                                     | For                                                      |
+| --------------------------------------- | -------------------------------------------------------- |
+| [Browser](/docs/sdk/analytics/)         | The tracker as a module, `@sphericon/analytics`          |
+| [Node](/docs/sdk/node/)                 | Your server in TypeScript or JavaScript, `@sphericon/node` |
+| [Go](/docs/sdk/go/)                     | Go 1.27.5 or later                                       |
+| [Java](/docs/sdk/java/)                 | Java 17 or later                                         |
+| [C#](/docs/sdk/csharp/)                 | .NET Standard 2.1                                        |
+| [Python](/docs/sdk/python/)             | Python 3.10 or later, asynchronous                       |
+| [PHP](/docs/sdk/php/)                   | PHP 8.2 or later                                         |
+| [Ruby](/docs/sdk/ruby/)                 | Ruby 3.3 or later                                        |
+
+Every server SDK calls the API with a workspace API token from **Settings → Developers** and the
+instance's HTTPS API URL, including `/api`; keep the token on the server. Every request carries
+`Sphericon-Version`, the API version the SDK was generated against, so an instance that upgrades
+does not change what your code is answered ([Versions](/docs/guide/api#versions)).
+
+To send events from a site without code, use the [site tracker](/docs/guide/tracking) instead.
