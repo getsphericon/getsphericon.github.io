@@ -1,0 +1,28 @@
+name: Links
+
+# A vendor moves its guide without telling us: the pages that point to one (the app's ADR 0259
+# routes every third-party link through them) are checked every night, so the page is fixed before
+# a reader finds the 404. Not on a pull request: a site down for the moment is no change of ours.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # segment.com answers 403 to a script, whatever the page: its link is checked by hand.
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --accept 200..=204,429 --max-retries 3 --timeout 30
+            --exclude '^https://getsphericon\.com/' --exclude '^https://segment\.com/' --exclude-path node_modules
+            'src/content/docs/docs/integrations/*.md'
+          fail: true
