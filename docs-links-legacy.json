@@ -1,0 +1,20 @@
+[
+  "/",
+  "/docs",
+  "/docs/configuration",
+  "/docs/guide/mcp",
+  "/docs/guide/tracking",
+  "/docs/operations/monitoring",
+  "/docs/operations/runbook",
+  "/docs/operations/telemetry-schema",
+  "/docs/operations/upgrading",
+  "/docs/sdk/analytics/",
+  "/docs/sdk/csharp/",
+  "/docs/sdk/go/",
+  "/docs/sdk/java/",
+  "/docs/sdk/node/",
+  "/docs/sdk/php/",
+  "/docs/sdk/python/",
+  "/docs/sdk/ruby/",
+  "/docs/self-hosting"
+]
