@@ -1,13 +1,14 @@
 {
   "repository": "getsphericon/sphericon",
-  "ref": "8a169fc057a607d2378a89a17e20644b6795df0f",
+  "ref": "d7a91ee9c48413fa497aa1e04833dca6e9a933ee",
   "specs": [
     "external",
     "telemetry"
   ],
   "files": [
     "charts/sphericon/files/alerts.yaml",
-    "packages/analytics/api.typedoc.json"
+    "packages/analytics/api.typedoc.json",
+    "packages/node/api.typedoc.json"
   ],
   "pages": [
     {

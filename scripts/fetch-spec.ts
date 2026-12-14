@@ -1,6 +1,6 @@
 // Fetches what the documentation takes from the app, at the commit pinned in docs-source.json (a
 // release tag once the next release exists): the OpenAPI specifications the API reference is built
-// from, the files pages import (the example alert rules, the browser SDK's TypeDoc JSON), and the
+// from, the files pages import (the example alert rules, the TypeDoc JSON of the browser and Node SDKs), and the
 // READMEs of the SDKs, each written as a page under docs/sdk/. They belong to the app, so they are
 // not kept here; src/generated/ and the SDK pages are ignored by git.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -31,8 +31,11 @@ for (const name of specs) {
   await writeFile(new URL(`${name}.openapi.json`, outDir), await fetchFile(`openapi/${name}.openapi.json`))
 }
 
+// A file keeps its path in the app's repository, as two packages each have an api.typedoc.json.
 for (const path of files) {
-  await writeFile(new URL(path.split('/').pop()!, outDir), await fetchFile(path))
+  const target = new URL(path, outDir)
+  await mkdir(new URL('.', target), { recursive: true })
+  await writeFile(target, await fetchFile(path))
 }
 
 // A README opens with its own `# Title`; the page takes the title from docs-source.json instead, as

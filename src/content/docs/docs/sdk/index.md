@@ -17,6 +17,11 @@ published to package registries yet: each page says how to take the SDK from the
 | [PHP](/docs/sdk/php/)                   | PHP 8.2 or later                                         |
 | [Ruby](/docs/sdk/ruby/)                 | Ruby 3.3 or later                                        |
 
+The browser and Node SDKs have a reference of every function and type, generated from their doc
+comments: the [browser SDK reference](/docs/sdk/analytics/) and the
+[Node SDK reference](/docs/sdk/node/reference/). The Go module's is on
+[pkg.go.dev](https://pkg.go.dev/github.com/getsphericon/sphericon/sdks/go/generated).
+
 Every server SDK calls the API with a workspace API token from **Settings → Developers** and the
 instance's HTTPS API URL, including `/api`; keep the token on the server. Every request carries
 `Sphericon-Version`, the API version the SDK was generated against, so an instance that upgrades

@@ -6,7 +6,10 @@ import sitemap from '@astrojs/sitemap'
 import starlight from '@astrojs/starlight'
 import starlightLinksValidator from 'starlight-links-validator'
 import starlightOpenAPI, { openAPISidebarGroups } from 'starlight-openapi'
-import starlightTypeDoc, { typeDocSidebarGroup } from 'starlight-typedoc'
+import { createStarlightTypeDocPlugin } from 'starlight-typedoc'
+
+const [browserTypeDoc, browserTypeDocSidebarGroup] = createStarlightTypeDocPlugin()
+const [nodeTypeDoc] = createStarlightTypeDocPlugin()
 
 export default defineConfig({
   site: 'https://getsphericon.com',
@@ -34,7 +37,7 @@ export default defineConfig({
         starlightLinksValidator({
           errorOnRelativeLinks: false,
           errorOnLocalLinks: false,
-          exclude: ['/docs/api/reference/**', '/docs/operations/telemetry-schema-reference', '/docs/sdk/analytics/**'],
+          exclude: ['/docs/api/reference/**', '/docs/operations/telemetry-schema-reference', '/docs/sdk/analytics/**', '/docs/sdk/node/reference/**'],
         }),
         starlightOpenAPI([
           { base: 'docs/api/reference', label: 'API reference', schema: './src/generated/external.openapi.json' },
@@ -45,13 +48,18 @@ export default defineConfig({
             sidebar: { label: 'Telemetry report schema' },
           },
         ]),
-        // The browser SDK's reference, rendered from the TypeDoc JSON the app generates from the
-        // module's doc comments (scripts/fetch-spec.ts fetches it): no TypeScript source is read here.
-        starlightTypeDoc({
-          entryPoints: ['./src/generated/api.typedoc.json'],
+        // The references of the browser and Node SDKs, rendered from the TypeDoc JSON the app generates
+        // from each package's doc comments (scripts/fetch-spec.ts fetches it): no TypeScript source is read here.
+        browserTypeDoc({
+          entryPoints: ['./src/generated/packages/analytics/api.typedoc.json'],
           output: 'docs/sdk/analytics',
           sidebar: { label: 'Browser SDK reference', collapsed: true },
           typeDoc: { entryPointStrategy: 'merge', entryFileName: 'index', name: '@sphericon/analytics' },
+        }),
+        nodeTypeDoc({
+          entryPoints: ['./src/generated/packages/node/api.typedoc.json'],
+          output: 'docs/sdk/node/reference',
+          typeDoc: { entryPointStrategy: 'merge', entryFileName: 'index', name: '@sphericon/node' },
         }),
       ],
       sidebar: [
@@ -96,8 +104,11 @@ export default defineConfig({
           label: 'SDKs',
           items: [
             { label: 'Overview', link: '/docs/sdk' },
-            { label: 'Browser', link: '/docs/sdk/analytics' },
+            browserTypeDocSidebarGroup,
             { label: 'Node', link: '/docs/sdk/node' },
+            // A link, not the plugin's group: a group would list the package's ~1,600 functions and types
+            // in the sidebar of every page of the site.
+            { label: 'Node SDK reference', link: '/docs/sdk/node/reference' },
             { label: 'Go', link: '/docs/sdk/go' },
             { label: 'Java', link: '/docs/sdk/java' },
             { label: 'C#', link: '/docs/sdk/csharp' },
@@ -108,7 +119,6 @@ export default defineConfig({
         },
         { label: 'Project', items: [{ label: 'Roadmap', link: '/docs/ROADMAP' }] },
         ...openAPISidebarGroups,
-        typeDocSidebarGroup,
       ],
     }),
     mdx(),

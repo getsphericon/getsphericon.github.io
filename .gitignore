@@ -30,8 +30,9 @@ src/generated/
 /.worktrees/
 .claude/worktrees/
 
-# The browser SDK reference starlight-typedoc writes at build time
+# The SDK references starlight-typedoc writes at build time
 src/content/docs/docs/sdk/analytics/
+src/content/docs/docs/sdk/node/
 # The SDK pages scripts/fetch-spec.ts writes from the app's READMEs; the overview is kept here
 src/content/docs/docs/sdk/*.md
 !src/content/docs/docs/sdk/index.md
