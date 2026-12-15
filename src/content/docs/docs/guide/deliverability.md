@@ -207,15 +207,22 @@ group, and the **list-hygiene** and **win-back** prompts of the [MCP server](/do
 
 ## Deleting a sending domain or workspace
 
-Deleting a sending domain, or a workspace, does not touch your DNS. Remove the records yourself,
-because a record left pointing at a service you no longer use can be taken over by someone else:
+Sphericon never touches your DNS, so removing the records is up to you. One left pointing at a service
+you no longer use can be taken over by someone else, but one removed too early breaks mail you still
+need.
 
-- the DKIM TXT at `selector._domainkey.<your domain>` of each sending domain;
-- the tracking domain's `CNAME` and its `_sphericon-tracking.<host>` TXT;
-- the custom MAIL FROM records of an Amazon SES identity, if you set one;
-- the DMARC record, if nothing else on the domain uses it.
+**After deleting a sending domain**, which is never restored, remove:
 
-A deleted sending domain is never restored; add it again to start over.
+- the DKIM TXT at `<selector>._domainkey.<your domain>`. Copy its host from the domain's DNS records
+  before you delete it, since Sphericon no longer shows them afterwards;
+- the custom MAIL FROM records of an Amazon SES identity, if you set one, once SES no longer uses it.
+
+Keep the DMARC record while anything else sends from the domain. Keep the tracking domain's `CNAME` and
+`_sphericon-tracking.<host>` TXT too: the host belongs to the workspace, not to the sending domain, and
+links in mail already sent depend on it (see [Changing or removing the host](#changing-or-removing-the-host)).
+
+**After deleting a workspace**, leave its records in place for the 30 days in which you can restore it.
+Its data is then erased, and you can remove all of them, the tracking domain's included.
 
 ## Dedicated IPs on Amazon SES
 
