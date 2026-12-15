@@ -25,7 +25,8 @@ A sending domain has no SPF record of its own. Receivers check SPF on the envelo
 `MAIL FROM`, or `Return-Path`) your provider sends with, not on the domain in the From address. So
 the domain's records show, for each email integration, where that envelope is set:
 
-- **SMTP**: set at the provider that relays your mail; configure SPF there.
+- **SMTP**: set by the relay that carries your mail, so the SPF that passes is the relay's domain's,
+  not yours. Configure SPF at the relay.
 - **Amazon SES**: Sphericon reads the domain's identity using the integration's
   `ses:GetEmailIdentity` permission. If SES uses its default MAIL FROM, the page suggests a
   subdomain such as `mailfrom.example.com`. To align SPF with your sending domain, set that
@@ -39,6 +40,46 @@ record is missing, **Needs attention** shows what the integration's MX failure s
 delivery. **Blocked** means SES is configured to reject mail on MX failure. **Degraded** means it
 falls back to its own envelope domain and loses SPF alignment. After you fix the setup, run the
 check again to clear the item. Sphericon continues to gate sending on DKIM alone.
+
+Through an SMTP relay, then, SPF passes for the relay's domain and does not align with your From
+domain. That is enough for DMARC: it needs SPF or DKIM to pass and align, and Sphericon signs every
+message with a DKIM key on your sending domain, so alignment comes from DKIM.
+
+### DMARC
+
+Sphericon suggests a starting record at `_dmarc.<your domain>`: `v=DMARC1; p=none;`. It only needs
+to exist for the domain to be in good standing with Gmail, Yahoo and Microsoft, and **Needs
+attention** flags a verified domain that has none. Sphericon finds a policy by the
+[RFC 9989](https://www.rfc-editor.org/rfc/rfc9989) tree walk, so a record on a parent domain counts. Past that starting
+record:
+
+- **Point `rua=` at a report processor.** Add `rua=mailto:...` with an address your DMARC
+  report service gives you. Sphericon does not read aggregate reports (RFC 9990), and the raw XML is not
+  something to send to a person's inbox.
+- **Do not stay at `p=none`.** It only watches. Once the reports show your own mail passing, move to
+  `p=quarantine`, then `p=reject`.
+- **`pct` is gone.** RFC 9989 removed it, so a gradual ramp by percentage no longer exists. The
+  `t=y` tag, a testing mode, replaces it, though few receivers act on it yet. Step the policy up
+  only after the reports look clean.
+- **Take care before `p=reject` on a general-purpose domain**, one whose people have mailboxes
+  (staff or customers on the domain itself). Rejecting there breaks their mail sent through
+  forwarders and mailing lists. A domain used only for sending avoids that, so a subdomain such
+  as `mail.example.com` is the usual choice for Sphericon.
+
+### Running your own SMTP host
+
+If the SMTP Integration points at a mail server you run, its reputation is yours, and receivers check
+what Sphericon cannot see. [Spamhaus's sender guidelines](https://www.spamhaus.org/sender-guidelines/)
+ask for the following, and begin to require it in November 2026:
+
+- A **HELO/EHLO name** that is a real host name, the same on every connection, and resolves to the sending IP.
+- A **PTR record** on every sending IP that names that host, and an **A record** for the host that
+  points back at the same IP (forward-confirmed reverse DNS). Google and Yahoo ask for it too.
+- A **postal address** in the footer of every marketing email: set it in **Settings → General**.
+- The **Tracking domain** under your sending domain, such as `t.mail.example.com` for the sending
+  domain `mail.example.com`, so links and the From domain share a registered domain.
+
+A relay such as Amazon SES or Postmark does the first two for you.
 
 ## Tracking domain
 
@@ -124,6 +165,10 @@ in layers, for each channel and destination:
 
 Transactional mail skips layers 2 to 4 but still respects suppression.
 
+That makes the Transactional surface the way to reach someone who opted out of marketing when the
+law requires the message (an invoice, a security notice, a change to terms). It never reaches a
+suppressed address, and nothing on it may be promotional: it is not a way around an opt-out.
+
 Opt-outs are keyed by address rather than by contact, so they survive deleting and re-importing a
 contact. That is the minimum data kept to honor a refusal.
 
@@ -144,6 +189,33 @@ Confirmed opt-in is a workspace policy, off by default. When it is on, an addres
 before marketing mail reaches it. The confirmation is recorded as an immutable
 `marketing.confirmed` event, which gives you proof of consent and can also trigger a welcome
 automation.
+
+Only a double opt-in confirmation (the person clicked the link you sent to their address) shows that the
+address belongs to them, which is what Spamhaus means by confirmed opt-in. An address brought in
+with an import, or one grandfathered when you turned the policy on, is recorded as your assertion
+that you had consent. Sphericon does not check it, and consent is never transferable: do not
+import a purchased, rented or harvested list.
+
+## List hygiene
+
+Mailboxes that stay inactive for about 12 months can be recycled into spam traps, so mail to an
+address nobody has opened or clicked in that long hurts your reputation. Re-permission or sunset
+them: ask the unengaged contacts once whether they want to stay, and stop mailing those who do
+not answer. Stagger the re-permission send over several days instead of mailing the whole group at once.
+Segments help to find the
+group, and the **list-hygiene** and **win-back** prompts of the [MCP server](/docs/guide/mcp) narrow reach to it.
+
+## Deleting a sending domain or workspace
+
+Deleting a sending domain, or a workspace, does not touch your DNS. Remove the records yourself,
+because a record left pointing at a service you no longer use can be taken over by someone else:
+
+- the DKIM TXT at `selector._domainkey.<your domain>` of each sending domain;
+- the tracking domain's `CNAME` and its `_sphericon-tracking.<host>` TXT;
+- the custom MAIL FROM records of an Amazon SES identity, if you set one;
+- the DMARC record, if nothing else on the domain uses it.
+
+A deleted sending domain is never restored; add it again to start over.
 
 ## Dedicated IPs on Amazon SES
 
