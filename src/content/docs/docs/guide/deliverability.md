@@ -258,13 +258,14 @@ Integration may have no Preset, and one saved that way sends but hears of no bou
 is not one. Through the hook: the
 provider posts a callback to the Integration's hook URL, and a **Preset** verifies the request and
 turns it into a **Delivery notice** for one address: a bounce, a spam complaint, a delivery, a delay
-or a drop. A permanent bounce or spam complaint suppresses the address immediately.
+or a drop. A hard bounce or a spam complaint suppresses the address immediately;
+a [Sender rejection](#sender-rejections) never does.
 
 Repeated soft bounces can also suppress an address, including for Transactional email. At least
 five must concern the address or mailbox (for example, a full inbox), with at least seven days
 between the first and latest. Only notices from a Preset that reports deliveries count. A delivery
 breaks the run. Sphericon looks back through the delivery events the Instance still retains.
-Unclassified bounces and sender-side failures do not count. Sphericon excludes test sends it can
+Unclassified bounces and Sender rejections do not count. Sphericon excludes test sends it can
 identify from the provider's metadata or message ID. If a callback cannot be matched to a message and a recent test send to the same address
 through the same Integration could explain it, that callback does not change the run.
 The Suppressions list shows the reason `soft_bounce_run`. When a Member lifts the Suppression,
@@ -286,8 +287,37 @@ a provider, open **Settings → Channels → Email**, choose **Inbound** in the 
 URL**, choose the **Preset**, fill its params as JSON and **Save**. A secret is stored encrypted and
 never shown again. **Regenerate URL** replaces the hook URL at once; paste the new one into the
 provider. Changing a secret keeps the old one valid until you choose **Retire old secrets**, so you
-can rotate without dropping callbacks. The Workspace also tracks bounce and complaint rates per
+can rotate without dropping callbacks. The Workspace also tracks the bounce, sender rejection and complaint rates of each
 sending domain; read them from `GET /api/sending-domains/rates`.
+
+### Sender rejections
+
+A bounce is one of three kinds. The provider's verdict makes it **hard** (permanent) or **soft**
+(temporary), unless its enhanced status code says that the receiving side refused the sender or the
+message, not the address. That is a **Sender rejection**, whether it is permanent or temporary:
+
+| Code                 | What was refused                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `x.7.*`              | Authentication, policy or reputation, such as Gmail's `5.7.26` for unauthenticated mail |
+| `x.6.*`              | The content of the message                                                         |
+| `x.3.4`, `x.2.3`     | A message that is too large                                                        |
+| `x.1.7`, `x.1.8`     | The sender's own address                                                           |
+
+The address is fine, so a Sender rejection suppresses no one, however often it repeats, and the next
+message is sent as usual. It counts in no Bounce rate, which measures the hygiene of your list, and has
+a rate of its own: Sender rejections over sent, for each sending domain. It is on the
+**Deliverability** page of the email report and is `senderRejectionRate` in the API.
+
+When a mailbox provider rejected at least 20 messages of a sending domain within 7 days, and at least
+10% of what the domain sent there, **Needs attention** says so, with the most frequent code and the
+provider's latest answer. Start with the domain's DNS records: a lost DKIM record or an SPF break is the
+likeliest cause. If they are in order, look up the code in the provider's answer, which usually links to
+its own explanation. The item closes by itself once the rejections are older than 7 days or fall under
+those limits, so it can stay for a few days after the fix.
+
+A bounce recorded before version 0.15.0 keeps the kind it had, and its address stays suppressed. To find
+the addresses a sender's code suppressed, look through your `email.bounced` events for a `bounceKind` of
+`hard` with a `statusCode` that starts with `5.7.`, and lift the Suppressions you choose to.
 
 ### Amazon SES (`ses`)
 
@@ -298,6 +328,31 @@ Also for SES-compatible services that publish to SNS.
    subscription itself once the request is verified.
 3. On the Integration, choose the `ses` Preset and set `topic_arn` to that topic's ARN. A signed
    notification from any other topic is refused, and without a topic every notification is refused.
+
+#### An address on SES's own suppression list
+
+SES keeps suppression lists of its own, apart from Sphericon's. It accepts a message to a listed address
+but does not send it. Sphericon records that as `email.dropped`, not as a bounce: it suppresses no one
+and counts in no rate. The address gets no mail until it leaves SES's list, and lifting a Suppression in
+Sphericon does not remove it there. The reason of the event says which list it is on:
+
+- **Your account's list** holds hard bounces and complaints, separately in each AWS Region. In the SES
+  console, in the Region you send from, open **Configuration → Suppression list**, select the address
+  and choose **Remove**, or run the command below. The address must match the listed one exactly, upper
+  and lower case included.
+
+  ```sh
+  aws sesv2 delete-suppressed-destination --region eu-west-1 --email-address ada@example.com
+  ```
+
+- **A tenant's list** exists only if you use SES tenants with lists of their own. Remove the address from
+  that tenant's list.
+- **The global list** belongs to SES, and you cannot remove an address from it. It holds an address that
+  hard bounced for up to 14 days.
+
+Remove an address only when you know that it works: one that does not exist bounces again and returns to
+the list. See
+[Amazon's guide to the account's list](https://docs.aws.amazon.com/ses/latest/dg/sending-email-suppression-list.html).
 
 ### Postmark (`postmark`)
 
@@ -310,7 +365,7 @@ Postmark does not sign webhooks; the Preset checks HTTP basic auth.
    host), enabling the **Delivery**, **Bounce** and **Spam complaint** triggers.
 
 Hard bounces and bad addresses are permanent. Postmark's `SoftBounce` counts toward a run.
-Blocked and unclassified bounces do not. A `Transient` bounce is a delay. Postmark has no webhook for a rejected send, so this
+Unclassified bounces do not. `Blocked` and `DMARCPolicy` are [Sender rejections](#sender-rejections). A `Transient` bounce is a delay. Postmark has no webhook for a rejected send, so this
 Preset reports no drop. Postmark reports its own message id, which links a notice to the message only
 when that is the id recorded for the send; for mail sent over SMTP a notice usually stays at the
 address. Other record types are ignored.
@@ -324,7 +379,8 @@ address. Other record types are ignored.
    **temporary failure**, **rejected** and **spam complaint** events.
 
 `delivered` is a delivery and `complained` a complaint. A `failed` event with severity `permanent`
-is a permanent bounce, unless the reason names a suppression list, which is a drop; severity
+is a permanent bounce, unless the reason names a suppression list, which is a drop, or its code makes it
+a [Sender rejection](#sender-rejections); severity
 `temporary` is a delay; `rejected` is a drop. Every other event is ignored.
 
 ### Any other sender (`generic`)

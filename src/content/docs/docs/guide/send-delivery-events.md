@@ -47,7 +47,10 @@ A Delivery notice has these fields; no other field is accepted:
 | `status_code`    | Optional. An enhanced status code such as `4.2.2`. Without it, Sphericon reads one from `reason` if there is one. |
 | `test_send`      | Optional. `true` when the source echoed that the message was a test send.                                         |
 
-An array carries at most 100 notices, and the body at most 1 MiB. The meaning of each field is the one given for
+An array carries at most 100 notices, and the body at most 1 MiB. A bounce whose
+status code is about the sender or the message, such as `5.7.1`, is a
+[Sender rejection](/docs/guide/deliverability#sender-rejections) and suppresses no one, even with `hard: true`.
+A bounce without a code keeps the verdict you send. The meaning of each field is the one given for
 [`transform`](/docs/guide/presets#transform) in Presets. Send a notice once per recipient address.
 
 ## What you declare
@@ -66,7 +69,7 @@ Integration. A bounce, a delay and a drop are always carried. For the other two 
   the mail reaches could be suppressed by soft bounces alone.
 
 With neither declared, which is the default, a notice of any kind is still stored as its Event; it
-just counts in no rate and no run. A hard bounce and a complaint suppress the address whatever you
+just counts in no rate and no run. A hard bounce that is no Sender rejection and a complaint suppress the address whatever you
 declare. Declare a kind only when the forwarder really sends every event of it.
 
 The declaration is read when a notice arrives and kept on its Event. Changing `reports` later changes

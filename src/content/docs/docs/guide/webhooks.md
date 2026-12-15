@@ -51,7 +51,7 @@ recorded in the Audit log.
 | `email.unsubscribed`    | A recipient unsubscribed.                           |
 | `sms.unsubscribed`      | A contact's number stopped receiving texts.         |
 | `telegram.unsubscribed` | A contact stopped Telegram messages.                |
-| `email.bounced`         | A message hard-bounced.                             |
+| `email.bounced`         | A message bounced; `bounceKind` says how.           |
 | `email.complained`      | A recipient reported a message as spam.             |
 | `marketing.confirmed`   | A contact confirmed their double opt-in.            |
 | `contact.erased`        | A contact was erased.                               |
@@ -90,6 +90,10 @@ Each delivery is a `POST` with a JSON body:
 click, or the properties of a custom event). `subject` and `contactId` are `null` for events with
 no contact yet, such as an anonymous page view, and `subject` is also `null` for an audit entry or
 a needs-attention change.
+
+The `data` of `email.bounced` has a `bounceKind`: `hard`, `soft`, or `sender` for a
+[Sender rejection](/docs/guide/deliverability#sender-rejections). With `sender` the address is fine, so do
+not delete it on your side. `statusCode` is the enhanced status code, when the provider gave one.
 
 A custom event's `data` has `contactId`, `visitorId`, `visitorNamespace` (`tracker`, `segment` or
 `rudderstack`; `null` without a visitor), `subjectId`, `email`, `phone` and `properties`.
