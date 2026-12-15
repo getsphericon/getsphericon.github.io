@@ -142,6 +142,32 @@ curl -X PATCH https://sphericon.example.com/api/contacts/57 \
 An action that is not an update is `POST /{id}/<verb>`, for example `POST /broadcasts/{id}/cancel`.
 A resource's state is read-only: you move it by an action. A Broadcast's `sendState`, an Automation's and a Rule's `activityState`, an Enrollment's `progressState`, a Message's `deliveryState` and a Tracking domain's `rotationState` and `servingState` are fields you read and filter by, never ones you write.
 
+### Scheduling a broadcast
+
+From version 0.15.0, `POST /broadcasts/{id}/schedule` takes a `schedule` of one of two kinds, in place
+of `scheduledAt`. It needs the `broadcasts:send` scope and the broadcast's revision in `If-Match`:
+
+```sh
+# One moment
+curl https://sphericon.example.com/api/broadcasts/57/schedule \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H 'If-Match: "3"' \
+  -d '{"schedule":{"kind":"moment","at":"2027-04-01T08:00:00Z"}}'
+
+# 10:00 in each recipient's time zone
+curl https://sphericon.example.com/api/broadcasts/57/schedule \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H 'If-Match: "3"' \
+  -d '{"schedule":{"kind":"localTime","date":"2027-04-01","time":"10:00"}}'
+```
+
+A broadcast answers the same `schedule`, or `null` when it has none; a `localTime` one adds `startsAt` and
+`endsAt`, between which the send runs. A local time that has already come in UTC+14 is a `409` with the
+code `local_time_passed`. How such a send behaves is in
+[Sending email](/docs/guide/sending#local-time-in-each-recipients-time-zone).
+
 ## Pagination
 
 A list takes `limit` (25 by default, at most 100) and `cursor`, and returns the newest first:

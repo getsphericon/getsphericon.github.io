@@ -35,7 +35,9 @@ A broadcast is one email to a segment.
 3. Send a test. Without a verified sending domain it goes only to your own address, from the
    platform's sender (the editor shows which From it used); with one, to any address you name,
    through your Integration. See the [Quickstart](/docs/guide/quickstart#see-an-email-before-dns).
-4. Send it now, or schedule it. A scheduled broadcast can be unscheduled again.
+4. Send it now, or schedule it: for one moment, or for a
+   [local time in each recipient's time zone](#local-time-in-each-recipients-time-zone). A scheduled
+   broadcast can be unscheduled again.
 
 Sending or scheduling is refused while the From address (the broadcast's own, else its Integration's)
 is on no verified sending domain. The refusal names the From field, and the From picker offers only
@@ -47,6 +49,29 @@ A broadcast's `sendState` moves through `draft`, `scheduled`, `sending`, `sent`,
 `cancelled`. Its report lists
 sent, opened, clicked and unsubscribed counts. Sending runs on a durable job queue backed by
 PostgreSQL, so a restart does not lose work.
+
+### Local time in each recipient's time zone
+
+From version 0.15.0, a broadcast can be scheduled for a date and a time of day that each recipient
+reaches in their own time zone: "21 November at 10:00" is 10:00 in Berlin, in New York and in Tokyo.
+The zone is the contact's; a contact without one, or with one Sphericon does not know, gets the
+broadcast at that time in the workspace time zone, or in UTC when the workspace has none.
+
+- **The send takes about a day.** It starts when the time comes in UTC+14, the first time zone to reach
+  it, and ends when it comes in UTC−12, 26 hours later. The broadcast is `sending` all that while, and
+  the confirmation shows the start and the end before you schedule.
+- **Schedule it before the time has come anywhere.** Once it has come in UTC+14, scheduling is refused
+  with the code `local_time_passed`, and the refusal names the earliest date you can still pick.
+- **The recipients are fixed at the start of the send**, each with its own moment. A contact who joins the
+  segment before the start is included; a time zone changed after it moves nothing.
+- **Everything else is checked when each message is sent**: unsubscribes, suppressions and sending
+  limits. A limit or a hold can make a message later than its local time, never earlier.
+- **Cancelling stops everyone not yet sent**, so a mistake noticed in the first time zones does not reach
+  the last ones.
+
+The report gives the first and the last moment a recipient is due and, while the broadcast sends, how
+many recipients are not due yet. Over the API, see
+[Scheduling a broadcast](/docs/guide/api#scheduling-a-broadcast).
 
 ## Automations
 
