@@ -42,20 +42,27 @@ filtered too. A value shorter than four characters is left alone.
 
 ## The checks
 
-| Check                  | Passes when                                                                                                   | Fails or warns when                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `configuration`        | The configuration loads like the server's.                                                                    | Fails, naming the variable, when it does not; the other checks are not run.                                         |
-| `database`             | The database answers and this binary can run on its schema Major (what `migrate --status` reads).             | Fails when unreachable or when the start would be refused; warns with migrations pending.                           |
-| `postgres version`     | The server's major is between 16 and 18 (the newest the test suite runs).                                     | Fails below 16; warns above 18.                                                                                     |
-| `system mail`          | SMTP: the relay accepts a connection (STARTTLS when offered) and the login. SES: the region and keys are set. | Fails when the relay is unreachable or refuses the login, or when no mail is set up while email verification is on. |
-| `app url`              | `SPHERICON_APP_URL` is an origin: `http(s)://host[:port]`, no path, query or credentials.                     | Fails otherwise.                                                                                                    |
-| `app url https`        | The origin is `https`.                                                                                        | Fails on `http` for a public host; warns for `localhost` and development.                                           |
-| `app url reachable`    | `GET /healthz` on the origin answers `200`.                                                                   | Fails on DNS, TLS, proxy or status errors.                                                                          |
-| `encryption key`       | `SPHERICON_ENCRYPTION_KEY` is a valid keyset.                                                                 | Fails when missing or malformed.                                                                                    |
-| `jwt secret`           | `SPHERICON_JWT_SECRET` is 32+ characters and not a documented placeholder.                                    | Fails otherwise, in every environment, development too.                                                             |
-| `license key`          | None (the core), or valid.                                                                                    | Warns when expired (the Instance runs the core); fails when invalid (the server refuses to start).                  |
-| `dkim <domain>`        | The DKIM TXT record of the Sending domain resolves and carries its key, through the real DNS resolver.        | Fails when the record is missing, wrong or cannot be resolved.                                                      |
-| `app url in sent mail` | The newest 200 sent messages were built on the configured origin.                                             | Warns when some were built on another origin (below).                                                               |
+| Check                  | Passes when                                                                                            | Fails or warns when                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `configuration`        | The configuration loads like the server's.                                                             | Fails, naming the variable, when it does not; the other checks are not run.                                                                            |
+| `database`             | The database answers and this binary can run on its schema Major (what `migrate --status` reads).      | Fails when unreachable or when the start would be refused; warns with migrations pending.                                                              |
+| `postgres version`     | The server's major is between 16 and 18 (the newest the test suite runs).                              | Fails below 16; warns above 18.                                                                                                                        |
+| `system mail`          | SMTP: the relay accepts a connection (TLS: see below) and the login. SES: the region and keys are set. | Fails when the relay is unreachable, offers no TLS on a public address or refuses the login, or when no mail is set up while email verification is on. |
+| `app url`              | `SPHERICON_APP_URL` is an origin: `http(s)://host[:port]`, no path, query or credentials.              | Fails otherwise.                                                                                                                                       |
+| `app url https`        | The origin is `https`.                                                                                 | Fails on `http` for a public host; warns for `localhost` and development.                                                                              |
+| `app url reachable`    | `GET /healthz` on the origin answers `200`.                                                            | Fails on DNS, TLS, proxy or status errors.                                                                                                             |
+| `encryption key`       | `SPHERICON_ENCRYPTION_KEY` is a valid keyset.                                                          | Fails when missing or malformed.                                                                                                                       |
+| `jwt secret`           | `SPHERICON_JWT_SECRET` is 32+ characters and not a documented placeholder.                             | Fails otherwise, in every environment, development too.                                                                                                |
+| `license key`          | None (the core), or valid.                                                                             | Warns when expired (the Instance runs the core); fails when invalid (the server refuses to start).                                                     |
+| `dkim <domain>`        | The DKIM TXT record of the Sending domain resolves and carries its key, through the real DNS resolver. | Fails when the record is missing, wrong or cannot be resolved.                                                                                         |
+| `app url in sent mail` | The newest 200 sent messages were built on the configured origin.                                      | Warns when some were built on another origin (below).                                                                                                  |
+
+### TLS to the mail relay
+
+From 0.17.0 mail to a relay on a public address is always sent over TLS, and `system mail` fails when the
+relay does not offer it: STARTTLS, or on port 465 TLS from the first byte. A relay on a loopback or
+private address may go without. Up to 0.16.0 the check uses STARTTLS when the relay offers it and passes
+when it does not.
 
 ### A changed `SPHERICON_APP_URL`
 
