@@ -333,11 +333,32 @@ SES's events arrive in one of two forms, chosen under **How SES delivers its eve
    ARN** to that topic's ARN. A signed
    notification from any other topic is refused, and without a topic every notification is refused.
 
-With **Event publishing, basic auth**, a forwarder of yours posts the SES event itself, without the SNS
-envelope. Set a **Basic auth user name** and a **Basic auth password** on the Integration, and `POST` each
-event to the hook URL with them. The body is the JSON of one SES event (the one with `eventType` and
-`mail`), and it must carry an `eventId`, unique to the event and the same on a retry: a request without
-one is refused with a 400.
+With **Event publishing, basic auth**, the events come through Amazon EventBridge, without an SNS topic. It
+needs Sphericon 0.16.0 or later:
+
+1. On the Integration, choose the **Amazon SES** adapter and **Event publishing, basic auth**, and set a
+   **Basic auth user name** and a **Basic auth password** (you pick both).
+2. In SES, add an [Amazon EventBridge event
+   destination](https://docs.aws.amazon.com/ses/latest/dg/event-publishing-add-event-destination-eventbridge.html)
+   to the configuration set you send with, for bounces, complaints, deliveries, delivery delays, rejects and
+   rendering failures.
+3. In EventBridge, create an [API
+   destination](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html) with the hook
+   URL, the method `POST` and a connection that uses basic authorization with the same user name and password.
+4. Create a rule on the default event bus with the pattern `{"source": ["aws.ses"]}` and the API destination as
+   its target. Pass the whole event: set no input path and no input transformer.
+
+A wrong user name or password answers 403, and EventBridge does not retry a 403: give the target a dead-letter
+queue to keep the events it could not deliver.
+
+A forwarder of your own can post the same shape with the same basic auth: `{"id": "...", "detail": {...}}`,
+where `detail` is the SES event (the one with `eventType` and `mail`) and `id` is unique to the event and the
+same on a retry. A body without either is refused with a 400.
+
+:::note
+0.15.0 cannot read what EventBridge posts: it takes only the SES event itself with an `eventId` added to it,
+which SES does not send. On 0.15.0, use **SNS notifications**.
+:::
 
 #### An address on SES's own suppression list
 
