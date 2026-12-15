@@ -13,6 +13,11 @@ const [nodeTypeDoc] = createStarlightTypeDocPlugin()
 
 export default defineConfig({
   site: 'https://getsphericon.com',
+  // Pages of what 0.15.0 removed: the Export streams and the Presets.
+  redirects: {
+    '/docs/export-streams': '/docs/guide/webhooks',
+    '/docs/guide/presets': '/docs/guide/deliverability',
+  },
   vite: {
     plugins: [tailwindcss()],
   },
@@ -75,8 +80,6 @@ export default defineConfig({
             { label: 'Deliverability and consent', link: '/docs/guide/deliverability' },
             { label: 'API', link: '/docs/guide/api' },
             { label: 'Webhooks', link: '/docs/guide/webhooks' },
-            { label: 'Export streams', link: '/docs/export-streams' },
-            { label: 'Presets for provider callbacks', link: '/docs/guide/presets' },
             { label: 'Send delivery events from any source', link: '/docs/guide/send-delivery-events' },
             { label: 'MCP for agents', link: '/docs/guide/mcp' },
             { label: 'Answering a GDPR request', link: '/docs/guide/gdpr' },

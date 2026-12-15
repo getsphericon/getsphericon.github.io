@@ -89,13 +89,13 @@ registration and PKCE (S256 only).
 | Rules               | `rules_*`, `rules_publish`, `rules_revert`, `rules_deactivate`, `rules_dry_run`, `rules_review`, `rule_firings_list`  |
 | Enrollments         | `enrollments_list`, `enrollments_get`                                                                                 |
 | Transactional       | `emails_send`, `messages_get`                                                                                         |
-| Reference and rates | `custom_fields_list`, `custom_fields_get`, `custom_fields_update`, `presets_list`, `sending_domains_list`, `sending_domains_rates` |
+| Reference and rates | `custom_fields_list`, `custom_fields_get`, `custom_fields_update`, `sending_domains_list`, `sending_domains_rates` |
 | Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_update`, `sending_domains_verify`, `tracking_domains_*`, `integrations_*` |
 | Consent             | `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `destinations_lookup`                 |
 | Test inbox          | `captured_messages_list`, `captured_messages_get`, `captured_messages_delete`                                         |
 | Webhooks            | `webhooks_*`, `webhooks_regenerate_secret`, `webhooks_test`                                                           |
 
-API token management, the Export streams, the audit log listing and removing a tracking domain are never tools. `tools/list` returns every tool except the send-class ones a token without `mcp:send` cannot call; a tool whose API scope the token lacks fails with `403` like the same call over `/api`.
+API token management, the audit log listing and removing a tracking domain are never tools. `tools/list` returns every tool except the send-class ones a token without `mcp:send` cannot call; a tool whose API scope the token lacks fails with `403` like the same call over `/api`.
 
 ## Safety model
 

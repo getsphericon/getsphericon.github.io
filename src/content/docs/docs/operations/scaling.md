@@ -56,7 +56,7 @@ per client connection. There is no PgBouncer-compatible mode.
 ## Retention
 
 Facts are never deleted by age ([ADR 0215](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0215-facts-are-never-deleted-by-age.md)).
-Events, Outbound messages, Rule Firings, the Erasures stream and Suppressions stay until something
+Events, Outbound messages, Rule Firings and Suppressions stay until something
 else removes them: an Erasure, a Contact's refusal of engagement tracking, or the deletion of a
 Workspace. There is no setting for it: `SPHERICON_EVENTS_RETENTION` and `SPHERICON_MESSAGES_RETENTION`
 are gone, so unset them when upgrading; nothing replaces them. Because no window cuts history, a

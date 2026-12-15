@@ -253,17 +253,17 @@ an SES-compatible service has no such call), the check is skipped.
 ## Bounces and complaints
 
 Bounces and complaints reach the suppression list only through an Integration's **hook**. An email
-Integration may have no Preset, and one saved that way sends but hears of no bounce or complaint:
-**Needs attention** lists it (a degraded item, "has no preset") and leads to its Preset. The Test inbox
+Integration may have no inbound adapter, and one saved that way sends but hears of no bounce or complaint:
+**Needs attention** lists it (a degraded item, "has no inbound adapter") and leads to its inbound settings. The Test inbox
 is not one. Through the hook: the
-provider posts a callback to the Integration's hook URL, and a **Preset** verifies the request and
+provider posts a callback to the Integration's hook URL, and its **inbound adapter** verifies the request and
 turns it into a **Delivery notice** for one address: a bounce, a spam complaint, a delivery, a delay
 or a drop. A hard bounce or a spam complaint suppresses the address immediately;
 a [Sender rejection](#sender-rejections) never does.
 
 Repeated soft bounces can also suppress an address, including for Transactional email. At least
 five must concern the address or mailbox (for example, a full inbox), with at least seven days
-between the first and latest. Only notices from a Preset that reports deliveries count. A delivery
+between the first and latest. Only notices from a source that reports deliveries count. A delivery
 breaks the run. Sphericon looks back through the delivery events the Instance still retains.
 Unclassified bounces and Sender rejections do not count. Sphericon excludes test sends it can
 identify from the provider's metadata or message ID. If a callback cannot be matched to a message and a recent test send to the same address
@@ -274,7 +274,7 @@ the count starts again. Soft bounces still count in no deliverability rate.
 The Complaint rate is
 complaints over delivered mail, so it needs a provider that reports deliveries. The design is
 recorded in
-[ADR 0037](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0037-inbound-provider-callbacks-are-presets-on-an-integration.md).
+[ADR 0254](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter.md).
 
 :::caution
 Plain SMTP with no provider callback gets no Suppression: Sphericon never learns that a message
@@ -284,7 +284,7 @@ through its hook.
 
 Each Integration has its own hook URL (`hookUrl`, shown on every read of the integration). To connect
 a provider, open **Settings → Channels → Email**, choose **Inbound** in the Integration's row menu, copy the **Hook
-URL**, choose the **Preset**, fill its params as JSON and **Save**. A secret is stored encrypted and
+URL**, choose the **Inbound adapter**, fill in its fields and **Save**. A secret is stored encrypted and
 never shown again. **Regenerate URL** replaces the hook URL at once; paste the new one into the
 provider. Changing a secret keeps the old one valid until you choose **Retire old secrets**, so you
 can rotate without dropping callbacks. The Workspace also tracks the bounce, sender rejection and complaint rates of each
@@ -323,11 +323,21 @@ the addresses a sender's code suppressed, look through your `email.bounced` even
 
 Also for SES-compatible services that publish to SNS.
 
+SES's events arrive in one of two forms, chosen under **How SES delivers its events**. The usual one is
+**SNS notifications**:
+
 1. In SES, publish bounce, complaint, delivery, delay and reject notifications to one SNS topic.
 2. Subscribe an HTTPS endpoint on that topic with the Integration's hook URL. Sphericon confirms the
    subscription itself once the request is verified.
-3. On the Integration, choose the `ses` Preset and set `topic_arn` to that topic's ARN. A signed
+3. On the Integration, choose the **Amazon SES** adapter and **SNS notifications**, and set **SNS topic
+   ARN** to that topic's ARN. A signed
    notification from any other topic is refused, and without a topic every notification is refused.
+
+With **Event publishing, basic auth**, a forwarder of yours posts the SES event itself, without the SNS
+envelope. Set a **Basic auth user name** and a **Basic auth password** on the Integration, and `POST` each
+event to the hook URL with them. The body is the JSON of one SES event (the one with `eventType` and
+`mail`), and it must carry an `eventId`, unique to the event and the same on a retry: a request without
+one is refused with a 400.
 
 #### An address on SES's own suppression list
 
@@ -356,17 +366,17 @@ the list. See
 
 ### Postmark (`postmark`)
 
-Postmark does not sign webhooks; the Preset checks HTTP basic auth.
+Postmark does not sign webhooks; the adapter checks HTTP basic auth.
 
-1. On the Integration, choose the `postmark` Preset and set `user` and `secret` (the basic auth user
-   name and password you pick).
+1. On the Integration, choose the **Postmark** adapter and set the **Basic auth user name** and the
+   **Basic auth password** (you pick both).
 2. In Postmark, for each message stream add a webhook with the URL
-   `https://user:secret@host/hooks/key` (the hook URL with the user and password in front of the
+   `https://user:password@host/hooks/key` (the hook URL with the user and password in front of the
    host), enabling the **Delivery**, **Bounce** and **Spam complaint** triggers.
 
 Hard bounces and bad addresses are permanent. Postmark's `SoftBounce` counts toward a run.
 Unclassified bounces do not. `Blocked` and `DMARCPolicy` are [Sender rejections](#sender-rejections). A `Transient` bounce is a delay. Postmark has no webhook for a rejected send, so this
-Preset reports no drop. Postmark reports its own message id, which links a notice to the message only
+adapter reports no drop. Postmark reports its own message id, which links a notice to the message only
 when that is the id recorded for the send; for mail sent over SMTP a notice usually stays at the
 address. Other record types are ignored.
 
@@ -374,7 +384,7 @@ address. Other record types are ignored.
 
 1. In Mailgun, copy the account-wide **HTTP webhook signing key** (Settings, API Security; it is not
    an API key).
-2. On the Integration, choose the `mailgun` Preset and set `signing_key`.
+2. On the Integration, choose the **Mailgun** adapter and set the **HTTP webhook signing key**.
 3. In Mailgun, add the hook URL as the webhook for the **delivered**, **permanent failure**,
    **temporary failure**, **rejected** and **spam complaint** events.
 
@@ -385,17 +395,12 @@ a [Sender rejection](#sender-rejections); severity
 
 ### Any other sender (`generic`)
 
-For a source with no Preset of its own, such as a provider that only publishes events to a stream,
+For a source with no adapter of its own, such as a provider that only publishes events to a stream,
 or a mail server of your own: a forwarder converts the events to Delivery notices and posts them,
-signed with [Standard Webhooks](https://www.standardwebhooks.com/). Set `secret` to the `whsec_`
-signing secret and `reports` to the kinds the source sends besides bounces (`complaint`, `delivery`).
+signed with [Standard Webhooks](https://www.standardwebhooks.com/). Choose the **Generic** adapter, set
+**Signing secret** to the `whsec_` secret, and tick under **Also sends** the kinds the source sends besides
+bounces (complaints, deliveries).
 The body is one Delivery notice or an array of them, each
 `{id, destination, kind, hard?, message_id?, sending_domain?, reason?, status_code?, test_send?}` with
 `kind` one of `bounce`, `complaint`, `delivery`, `delay` or `drop`. The request, the declaration and an
 example forwarder are in [Send delivery events from any source](/docs/guide/send-delivery-events).
-
-### A provider with no Preset
-
-On a self-hosted Instance, put your own Preset file in the directory named by `SPHERICON_PRESETS_DIR`
-and choose it by name on the Integration. See [Presets](/docs/guide/presets) for the format and
-`sphericon preset test`.

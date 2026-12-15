@@ -100,8 +100,8 @@ snippet and the links in your mail on a host of your own is set up on **Domains*
 
 **Channels.** One page for each of **Email**, **SMS** and **Telegram**: the integrations the workspace sends
 through (for email, SMTP or SES-compatible providers, with the inbound hook for bounces and complaints) and each
-integration's envelope, where SPF is checked. See [Deliverability and consent](/docs/guide/deliverability) and
-[Presets for provider callbacks](/docs/guide/presets).
+integration's envelope, where SPF is checked. See
+[Deliverability and consent](/docs/guide/deliverability).
 
 **API access and Webhooks.** API keys and webhook endpoints. See [API](/docs/guide/api) and
 [Webhooks](/docs/guide/webhooks).

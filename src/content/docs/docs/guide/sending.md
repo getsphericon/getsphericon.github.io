@@ -123,7 +123,9 @@ or an email stays an automation.
 | ------------------- | ---------------------------------------------------------------------- |
 | `apply_tag`         | Add a tag to the contact.                                              |
 | `remove_tag`        | Remove a tag from the contact.                                         |
-| `enroll_automation` | Enroll the contact in an automation, once ever.                        |
+| `enroll`            | Enroll the contact in an automation, once ever.                        |
+| `set_field`         | Set a custom field of the contact.                                     |
+| `notify`            | Email one to ten members of the workspace a text of yours.             |
 | `http`              | `POST` to a URL, as an automation's `http` step does.                  |
 
 The condition is the same one a [segment](/docs/guide/segments) uses, and it may also test the
@@ -192,7 +194,7 @@ An email Integration may be saved with a From on no verified sending domain, so 
 provider first and add the domain after. The check comes when a send starts, as above.
 
 Bounces and complaints become suppressions only through the integration's hook, set up under
-**Inbound** with a Preset (SES, Postmark, Mailgun or generic). Plain SMTP gets none, and an Integration may be saved with no Preset at all, in which case
+**Inbound** with an inbound adapter (Amazon SES, Postmark, Mailgun or generic). Plain SMTP gets none, and an Integration may be saved with no adapter at all, in which case
 **Needs attention** says that no bounce or complaint of its mail comes back: see
 [Bounces and complaints](/docs/guide/deliverability#bounces-and-complaints).
 

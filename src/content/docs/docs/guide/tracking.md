@@ -167,9 +167,8 @@ ids the browser tracker and `/collect` assign, `segment` or `rudderstack` for th
 call forwarded through an [Event source](#event-sources-for-customer-data-platforms). The same text
 in two namespaces is two visitors, so stitching, erasure and the data export always match an id
 together with its namespace. Wherever a visitor id is shown it carries its namespace beside it:
-`visitorNamespace` on an event in the data export, the Events [export stream](/docs/export-streams)
-and the customer event webhook, and `visitors[]` (`visitorId` and `namespace`) in the
-`contact.erased` webhook and the Erasures stream. Erasing by visitor id takes an optional
+`visitorNamespace` on an event in the data export and in the customer event webhook, and `visitors[]` (`visitorId` and `namespace`) in the
+`contact.erased` webhook. Erasing by visitor id takes an optional
 `visitorNamespace`; see [Answering a GDPR request](/docs/guide/gdpr).
 
 ## Core attributes

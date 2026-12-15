@@ -306,13 +306,13 @@ for `--check`, `--version`, `--from` (offline) and what to do when a step refuse
 ## Bounces, complaints and Suppression
 
 Bounces and complaints are ingested only through an Integration's hook, read by a built-in
-**Preset** (`ses`, `postmark`, `mailgun`, `generic`) or one of your own from `SPHERICON_PRESETS_DIR`
-([ADR 0037](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0037-inbound-provider-callbacks-are-presets-on-an-integration.md)).
+**Inbound adapter**: `ses`, `postmark`, `mailgun`, or `generic` for any other source
+([ADR 0254](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter.md)).
 **Plain SMTP with no provider callback gets no Suppression**, so SMTP alone is for tests and small
 volumes. The hook URL must be reachable from the provider, so serve the Instance over public HTTPS
-(see below). Setup steps for each Preset are in
-[Deliverability](/docs/guide/deliverability#bounces-and-complaints); the file format is in
-[Presets](/docs/guide/presets).
+(see below). Setup steps for each adapter are in
+[Deliverability](/docs/guide/deliverability#bounces-and-complaints); a source of your own posts through
+`generic`, see [Send delivery events from any source](/docs/guide/send-delivery-events).
 
 ## HTTPS and reverse proxy
 

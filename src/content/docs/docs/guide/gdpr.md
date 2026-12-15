@@ -163,10 +163,7 @@ replaces the `visitorIds` array of earlier releases, so read `visitors[].visitor
 `visitors[].namespace`. A device is matched on both. The address and the phone themselves are
 never in the message.
 
-A Workspace that keeps a warehouse copy reads the same keys, one row per Erasure, from the
-Enterprise `GET /api/export/erasures` [Export stream](/docs/export-streams): delete the rows that match any of
-them (`emailHash` and `phoneHash`, the same SHA-256 hex as in the payload above). Rows are kept
-for good. Deliveries are retried, so a receiver may see duplicates; dedupe on the delivery id
+If you keep a copy in a warehouse, delete the rows that match any of these keys. Deliveries are retried, so a receiver may see duplicates; dedupe on the delivery id
 (the `webhook-id` header).
 
 ## Backups

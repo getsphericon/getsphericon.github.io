@@ -378,6 +378,43 @@ These are the `Upgrade:` lines of the two releases, as `sphericon upgrade-notes`
 - Creating an Integration now requires the fields an update may leave blank; update clients that create
   Integrations.
 
+<a id="upgrade-notes-0130-0150"></a>
+
+### Upgrade notes for 0.13.0, 0.14.0 and 0.15.0
+
+**0.13.0**
+
+- **Start 0.13.0 on a new database.** The schema starts again at Major 6, so a database of 0.12 or earlier does
+  not migrate to it. Back up the previous database first (see
+  [Backup and restore](/docs/operations/backup)).
+- Clients of `/api` accept the delivery state `unconfirmed` of a Message, and the `unconfirmed` count that
+  the Broadcast, Automation, analytics and mailbox provider reports gain.
+
+**0.14.0**
+
+- The cursors of the Export streams changed, and their `messages` stream stopped carrying pending messages.
+  0.15.0 removes the Export streams, so there is nothing to adapt if you go on to it.
+
+**0.15.0**
+
+- **Presets are removed; set each Integration's inbound adapter again.** An Integration's `preset` and
+  `params` are replaced by `inbound`, and `SPHERICON_PRESETS_DIR`, the `sphericon preset` commands, the
+  Presets endpoints and the `presets_list` MCP tool are gone. Remove the variable from your environment,
+  and set the adapter and its settings under **Settings → Channels → Email**, **Inbound**, or through
+  `inbound` in the API (see [Bounces and complaints](/docs/guide/deliverability#bounces-and-complaints)).
+  A provider you had a Preset of your own for now posts through the
+  [generic adapter](/docs/guide/send-delivery-events).
+- **The Export streams are removed**, with the `export:read` scope and the `export` license feature. Stop
+  reading `/api/export/*` and drop `export:read` from your API tokens. The migration drops the erasures and
+  removals tables.
+- A webhook consumer handles `bounceKind: sender`, a [Sender rejection](/docs/guide/deliverability#sender-rejections), as a
+  fine address. A `generic` source's `hard: true` with a sender's code no longer suppresses, and a send SES
+  refused from its own suppression list is `email.dropped`. Past events and Suppressions stay as they are.
+- Scheduling a Broadcast takes `{"schedule": {"kind": "moment", "at": "<timestamp>"}}` instead of
+  `{"scheduledAt": "<timestamp>"}`, and a Broadcast answers `schedule` (an object with `kind`, or `null`)
+  instead of `scheduledAt`.
+- A Rule's `enroll_automation` action is renamed `enroll`. The migration renames it in stored Rules.
+
 <a id="postgres"></a>
 
 ## PostgreSQL major upgrades

@@ -4,24 +4,25 @@ title: "Send delivery events from any source"
 
 Some providers post no events over HTTP, and a mail server of your own posts none either. For such a
 source, a small forwarder of yours converts its events to **Delivery notices** and posts them to an
-Integration's hook URL, and the `generic` Preset takes them. Azure Communication Services (ACS) Email
+Integration's hook URL, and the `generic` inbound adapter takes them. Azure Communication Services (ACS) Email
 is one example: it reports delivery only through Azure Event Grid, so a function subscribed to those
 events has to do the posting. The [example below](#example-azure-communication-services-email) is that
 function.
 
-For a provider that does post its own events, use its [Preset](/docs/guide/presets) instead; the
+For a provider that does post its own events, use its own inbound adapter instead; the
 setup steps are in [Deliverability](/docs/guide/deliverability#bounces-and-complaints).
 
 ## Connect the Integration
 
 1. In **Settings → Channels → Email**, open the actions menu of the Integration's row, choose
    **Inbound** and copy the **Hook URL**.
-2. In the same dialog, choose the `generic` **Preset**.
-3. Set `secret` to a `whsec_` signing secret and keep it for the forwarder. Standard Webhooks
+2. In the same dialog, choose **Generic (signed Delivery notices)** as the **Inbound adapter**.
+3. Set **Signing secret** to a `whsec_` secret and keep it for the forwarder. Standard Webhooks
    secrets are `whsec_` followed by a base64 string, for example the output of
    `echo "whsec_$(openssl rand -base64 32)"`.
-4. Set `reports` to the kinds your source sends besides bounces: `complaint`, `delivery`, both, or
-   neither (see [What you declare](#what-you-declare)).
+4. Under **Also sends**, tick the kinds your source sends besides bounces: **Complaints**, **Deliveries**,
+   both, or neither (see [What you declare](#what-you-declare)). Over the API these are `complaint` and
+   `delivery` in `inbound.reports`.
 
 ## The request
 
@@ -39,7 +40,7 @@ A Delivery notice has these fields; no other field is accepted:
 | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `id`             | The source's event id, a non-empty string of at most 255 bytes. With `destination` it dedupes a redelivery.       |
 | `destination`    | The recipient's email address (trimmed and lower-cased by Sphericon).                                             |
-| `kind`           | `bounce`, `complaint`, `delivery`, `delay` or `drop`.                                                             |
+| `kind`           | `bounce`, `complaint`, `delivery` (the receiving server accepted the message), `delay` (the source is still retrying) or `drop` (never attempted, or given up on). |
 | `hard`           | For a bounce: `true` for a permanent one, which suppresses the address at once. Otherwise it is a soft bounce.    |
 | `message_id`     | Optional. The id of the message as the source knows it; Sphericon matches it to the message it sent.              |
 | `sending_domain` | Optional. The domain the message was sent from.                                                                   |
@@ -50,13 +51,11 @@ A Delivery notice has these fields; no other field is accepted:
 An array carries at most 100 notices, and the body at most 1 MiB. A bounce whose
 status code is about the sender or the message, such as `5.7.1`, is a
 [Sender rejection](/docs/guide/deliverability#sender-rejections) and suppresses no one, even with `hard: true`.
-A bounce without a code keeps the verdict you send. The meaning of each field is the one given for
-[`transform`](/docs/guide/presets#transform) in Presets. Send a notice once per recipient address.
+A bounce without a code keeps the verdict you send. Send a notice once per recipient address.
 
 ## What you declare
 
-A source with no Preset cannot say what it reports, so you do, in the `reports` param of the
-Integration. A bounce, a delay and a drop are always carried. For the other two kinds:
+A source of your own cannot say what it reports, so you do, under **Also sends** on the Integration. A bounce, a delay and a drop are always carried. For the other two kinds:
 
 - **`complaint` and `delivery` together** let an Event count in the Complaint rate, which is
   complaints over delivered mail to recipient domains at mailbox providers that report complaints.
@@ -72,7 +71,7 @@ With neither declared, which is the default, a notice of any kind is still store
 just counts in no rate and no run. A hard bounce that is no Sender rejection and a complaint suppress the address whatever you
 declare. Declare a kind only when the forwarder really sends every event of it.
 
-The declaration is read when a notice arrives and kept on its Event. Changing `reports` later changes
+The declaration is read when a notice arrives and kept on its Event. Changing it later changes
 no past figure, so declare before the first notice arrives.
 
 ## Example: Azure Communication Services Email
@@ -108,7 +107,7 @@ The notice `reason` is `statusMessage` and `message_id` is `messageId`. `sending
 `sender` after the `@`. The notice `id` is the Event Grid event's `id` joined to the recipient, so a
 redelivery of the same event dedupes; each event names one recipient, so two notices never share an
 `id`. Microsoft does not say in these pages that a retry keeps the event `id`, but its dead-letter
-examples show the same `id` as the original event. With these events set `reports` to `["delivery"]`.
+examples show the same `id` as the original event. With these events tick only **Deliveries**.
 
 Create an Azure Function app on Node.js 24 (Node.js 22 is also supported) with the v4 programming
 model, which needs the `@azure/functions` and `standardwebhooks` packages from npm, and set two app
@@ -176,6 +175,6 @@ Create an Event Grid event subscription on the Communication Services resource, 
 redelivered one changes nothing, because `id` with `destination` dedupes it. The function posts one
 notice per request, well under the limit of 100.
 
-To check a notice before real mail flows, run a sample through the Preset with
-`sphericon preset test generic --payload ./notice.json` (add `--header` and `--param secret=…` for
-the signature, see [Presets](/docs/guide/presets#test-a-preset-before-using-it)).
+To check the forwarder before real mail flows, post one signed `delivery` notice for an address of your own to the
+hook URL. An answer of `2xx` means that the signature and the notice were accepted; a `4xx` means that
+one of them was refused.
