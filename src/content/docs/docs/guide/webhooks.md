@@ -58,6 +58,7 @@ recorded in the Audit log.
 | `contact.tagged`, `contact.untagged` | A tag was applied to or removed from a contact. |
 | `contact.field_changed` | A custom field of a contact changed.                |
 | `contact.consent_superseded` | A newer consent observation replaced an earlier one. |
+| `contact.opt_outs_carried` | A contact's email or phone changed, and its earlier opt-outs were recorded for the new one. Not an unsubscribe. |
 | `email.resubscribed`    | An address returned after an unsubscribe: `via` is `confirmation`, `page` or `api`; `topicId` names a Topic. |
 | `automation.enrolled`, `automation.completed`, `automation.goal_reached`, `automation.exited` | A contact's enrollment in an automation moved. |
 | `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.received`, `sms.clicked`, `sms.confirmed` | Text message events. |
