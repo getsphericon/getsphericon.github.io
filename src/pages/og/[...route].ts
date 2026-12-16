@@ -6,7 +6,7 @@ import { products } from '../../products'
 const posts = await getCollection('blog', ({ data }) => !data.draft)
 
 const pages = {
-  default: { title: 'Sphericon', description: 'Open-source marketing automation platform.' },
+  default: { title: 'Sphericon', description: 'Source-available marketing automation platform.' },
   ...Object.fromEntries(products.map((p) => [`product-${p.slug}`, { title: p.name, description: p.short }])),
   ...Object.fromEntries(posts.map((p) => [`blog-${p.id}`, { title: p.data.title, description: p.data.description }])),
 }

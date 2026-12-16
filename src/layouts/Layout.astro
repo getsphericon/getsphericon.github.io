@@ -19,7 +19,7 @@ interface Props {
 
 const {
   title,
-  description = 'Open-source marketing automation platform.',
+  description = 'Source-available marketing automation platform.',
   noindex = false,
   bare = false,
   image = '/og/default.png',
@@ -68,7 +68,7 @@ if (type === 'article') {
       noindex={noindex}
       openGraph={{
         basic: { title: fullTitle, type, image: imageUrl, url: canonical },
-        image: { width: 1200, height: 630, alt: 'Sphericon, open-source marketing automation platform' },
+        image: { width: 1200, height: 630, alt: 'Sphericon, source-available marketing automation platform' },
         optional: { description, siteName: 'Sphericon', locale: 'en_US' },
         article: type === 'article' ? { publishedTime: publishedTime?.toISOString() } : undefined,
       }}

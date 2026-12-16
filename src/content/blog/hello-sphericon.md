@@ -1,6 +1,6 @@
 ---
 title: Hello, Sphericon
-description: Why we are building an open-core marketing automation platform.
+description: Why we are building a source-available marketing automation platform.
 date: 2026-10-10
 draft: true
 ---
