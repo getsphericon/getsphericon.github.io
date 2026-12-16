@@ -12,8 +12,8 @@ back up, how, how to rehearse a restore, and what the instance does once it is r
 | Item                       | Where it lives                  | Why it matters                                                                                        |
 | -------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | The PostgreSQL database    | Your database server            | Contacts, events, Outbound messages, automations and the job queue, domain-event jobs included.       |
-| `SPHERICON_ENCRYPTION_KEY` | Your secret store / environment | Decrypts the provider credentials stored in the database. Without it a restored database cannot send. |
-| `SPHERICON_JWT_SECRET`     | Your secret store / environment | Signs session tokens and mailed links. Losing it signs every user out; it does not lose data.         |
+| `SPHERICON_ENCRYPTION_KEY` | Your secret store / environment | Decrypts stored credentials and opens unsubscribe and confirmation links already sent. |
+| `SPHERICON_JWT_SECRET`     | Your secret store / environment | Signs session tokens and open and click tracking links. Losing it signs every user out.         |
 | Uploaded pictures          | `SPHERICON_BLOB_URL` (a directory or an object store) | Only if upload is on. The database holds each picture's key, not the file; a restored database without its files shows broken images. |
 
 <a id="secrets"></a>
@@ -23,10 +23,11 @@ Back up `SPHERICON_ENCRYPTION_KEY` and `SPHERICON_JWT_SECRET` **separately from 
 manager or password vault, with its own access control. Do not store them next to the dump: a
 dump that travels with its key defeats the encryption of the stored provider credentials.
 
-- A restored database paired with a **different** `SPHERICON_ENCRYPTION_KEY` cannot decrypt the stored
-  SMTP or SES credentials. You would have to re-enter every provider credential.
-- A **different** `SPHERICON_JWT_SECRET` only invalidates existing sessions; users sign in again.
-  To avoid that, rotate it through `SPHERICON_JWT_SECRET_SECONDARY`
+- Restore a Tink keyset that contains the keys used to seal the stored credentials and mailed
+  links you still need. Credentials sealed with a missing key must be re-entered. Unsubscribe and
+  confirmation links sealed with that key stop working.
+- A **different** `SPHERICON_JWT_SECRET` invalidates existing sessions and signed tracking links.
+  To keep them working during rotation, use `SPHERICON_JWT_SECRET_SECONDARY`
   ([Security hardening](/docs/operations/security#rotating-the-jwt-secret)).
 
 <a id="rotating-the-encryption-key"></a>
@@ -39,7 +40,9 @@ before it is still under the old key**, and restoring it needs that key.
 - Before you retire an old key (`sphericon encryption-key retire`), keep the keyset that still has
   it in your secret store, next to the backups it can read, for as long as you keep those backups.
 - Take a fresh database backup after `reencrypt` reports nothing left to rewrite, and back up the
-  new keyset with it. Once the older backups have expired, so can the old keyset.
+  new keyset with it. Keep a backup of every key you still deploy so you can restore access to
+  links sealed with it. Once a key is retired and any database backups that need it have expired,
+  you can discard the old keyset.
 - Never delete the previous keyset before the new one is backed up and a restore of a recent dump
   has been rehearsed with it.
 

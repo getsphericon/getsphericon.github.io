@@ -78,8 +78,8 @@ Rotate on a schedule and whenever someone with access leaves or a secret may hav
   [Rotating the JWT secret](#rotating-the-jwt-secret).
 - **`SPHERICON_ENCRYPTION_KEY`.** Rotate it with the `sphericon encryption-key` commands; see
   [Rotating the encryption key](#rotating-the-encryption-key). Do not replace the keyset with a
-  freshly generated one: stored provider credentials could no longer be decrypted and would have
-  to be re-entered.
+  freshly generated one. Stored provider credentials would have to be re-entered, and
+  unsubscribe and confirmation links already sent would stop working.
 - **Database password.** Change it on the server, update `SPHERICON_DATABASE_URL`, and restart the
   replicas.
 - **API tokens and the collect key.** Create a new one, switch your callers, then revoke the old
@@ -95,15 +95,16 @@ After any rotation, record the new value in your secret store before you discard
 
 ### Rotating the encryption key
 `SPHERICON_ENCRYPTION_KEY` is a Tink keyset: it holds several keys, one of them primary. New
-secrets are encrypted under the primary key and every key in the keyset can still decrypt, so a
-rotation is a sequence you can stop after any step. The commands read the keyset from
-`SPHERICON_ENCRYPTION_KEY`; `rotate` and `retire` need no database and print the
-new keyset on stdout, so capture it:
+stored secrets and unsubscribe and confirmation links are sealed under the primary key. A
+replica can still open values and links sealed with any enabled key it retains. The commands read
+the keyset from `SPHERICON_ENCRYPTION_KEY`. The `rotate` and `retire` commands print the new keyset
+to standard output and run without a database. Capture their output.
 
 1. **Rotate.** `sphericon encryption-key rotate` adds a new primary key and prints the new keyset.
    The old keys stay in it.
 2. **Deploy the new keyset to every replica** (set `SPHERICON_ENCRYPTION_KEY` and restart). Do not
-   go on while a replica still runs the old keyset: it could not read what the next step writes.
+   go on while a replica still runs the old keyset. It cannot open links or stored secrets sealed
+   with the new primary key.
 3. **Re-encrypt.** `sphericon encryption-key reencrypt` seals every stored secret under the primary
    key: provider credentials and their parameters, webhook signing secrets, DKIM private keys, the
    secrets of HTTP automation steps and the TOTP secrets of Second factors. It prints, per column,
@@ -113,7 +114,10 @@ new keyset on stdout, so capture it:
    keyset.
 4. **Confirm.** Run `reencrypt` again until it reports no rewritten and no raced values.
 5. **Retire the old keys.** `sphericon encryption-key retire` prints the keyset with only the
-   primary key. Deploy it to every replica.
+   primary key. Deploy it to every replica when you are ready for links sealed with the old keys
+   to stop working. Re-encryption updates stored secrets only. Confirmation links normally expire
+   after seven days. Unsubscribe links have no time limit, so keep their keys in the deployed
+   keyset for as long as you want recipients to be able to follow them.
 
 Keep the keyset from before step 5 for as long as you keep a database backup taken before step 3:
 that backup holds ciphertext under the old key and needs it to be restored
@@ -122,11 +126,10 @@ that backup holds ciphertext under the old key and needs it to be restored
 <a id="rotating-the-jwt-secret"></a>
 
 ### Rotating the JWT secret
-`SPHERICON_JWT_SECRET` signs session cookies and the links in sent mail (unsubscribe, confirmation,
-open and click tracking). `SPHERICON_JWT_SECRET_SECONDARY` is a second secret that is only ever used
-to **verify**: a token that does not verify under the primary secret is checked against it. A
-rotation takes two deploys, so that sessions and links signed with the old secret keep working
-while replicas disagree about which secret is primary:
+`SPHERICON_JWT_SECRET` signs session cookies and open and click tracking links in sent mail.
+`SPHERICON_JWT_SECRET_SECONDARY` verifies tokens that fail verification with the primary secret.
+A rotation takes two deploys so sessions and links signed with the old secret keep working while
+replicas disagree about which secret is primary.
 
 1. Generate the new secret (`openssl rand -hex 32`). Set `SPHERICON_JWT_SECRET_SECONDARY` to it on
    every replica, keep `SPHERICON_JWT_SECRET` as it is, and restart. Every replica now accepts both.
@@ -135,14 +138,13 @@ while replicas disagree about which secret is primary:
    still verify.
 3. Wait out the transition window, then unset `SPHERICON_JWT_SECRET_SECONDARY` and restart.
    Sessions signed with the old secret stop working and their users sign in again. Wait at least
-   `SPHERICON_SESSION_TTL` (24 hours by default) so no one is signed out early. Unsubscribe links
-   in mail you already sent are signed with the old secret and never expire: keep the secondary
-   secret for as long as you want those links to work, and a recipient who clicks one after you
-   removed it sees a link that no longer works. Password reset and email verification links live for
-   hours; a user asks for a new one.
+   `SPHERICON_SESSION_TTL` (24 hours by default) so no one is signed out early. Open and click
+   tracking links signed with the old secret stop working when you remove it. Password reset
+   and email verification links live for hours. A user can ask for a new one.
 
 If the secret leaked, skip the window: set a new `SPHERICON_JWT_SECRET` and leave the secondary
-unset. Everyone signs in again, and links in sent mail stop working.
+unset. Everyone signs in again, and open and click tracking links signed with the leaked secret
+stop working.
 
 `SPHERICON_STAFF_JWT_SECRET` must differ from both secrets.
 
