@@ -91,6 +91,12 @@ export default defineConfig({
         {
           label: 'Integrations',
           items: [
+            { label: 'Connections and upgrades', link: '/docs/integrations/connections' },
+            { label: 'Vonage', link: '/docs/integrations/vonage' },
+            { label: 'Twilio', link: '/docs/integrations/twilio' },
+            { label: 'Telegram', link: '/docs/integrations/telegram' },
+            { label: 'SES', link: '/docs/integrations/ses' },
+            { label: 'Shopify', link: '/docs/integrations/shopify' },
             { label: 'Segment', link: '/docs/integrations/segment' },
             { label: 'RudderStack', link: '/docs/integrations/rudderstack' },
           ],
