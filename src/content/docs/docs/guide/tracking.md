@@ -248,19 +248,25 @@ curl https://sphericon.example.com/api/events \
 
 ## Event sources for customer data platforms
 
-If your events already flow through Segment or RudderStack, connect the platform to Sphericon
-instead of writing a transformation to the external API. Both send the same message format, the
-Segment spec, and Sphericon reads it as it is. An Event source is a door of its own, apart from an
-Integration: its messages create contacts and events.
+An **Event source** receives Contacts and Events from a customer data platform.
+Segment and RudderStack are included. Operators can register additional adapters.
+Only select a trusted executor. It receives the full message body, which can include personal
+data. Sphericon checks the bearer Key locally and keeps the Workspace and trust settings private.
 
-In **Settings**, on the Tracking page, the **Event sources** section (owners and admins) lists
-Segment and RudderStack. Choose **Connect** for a platform to get its **Key**, shown once, and the
+As an Owner or Admin, select the platform in the integrations catalog and follow its setup
+instructions. Choose **Connect** to get the **Key**, shown once, and the
 URL to paste into the platform: `https://sphericon.example.com/sources/segment` or
 `https://sphericon.example.com/sources/rudderstack`. Add that URL as a webhook destination in the
 platform and send the Key in an `Authorization: Bearer` header. A Workspace has one Event source per
 platform. **Regenerate Key** stops the old Key at once; **Disconnect** revokes the Key and refuses
 the platform's messages, while its people and settings stay, and connecting again gives a new Key.
-The URL is on the instance's host: a tracking domain does not serve it.
+Use the instance host for this URL. A tracking domain does not serve it.
+
+If a platform is unavailable, restore the selected executor or explicitly select a compatible
+replacement. There is no automatic fallback. An outage preserves the Key, history, Visitor
+namespace and trust setting. A previously revoked Key stays revoked.
+
+Segment and RudderStack use the following mapping.
 
 | Call of the platform            | What Sphericon records                                                                        |
 | ------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -282,9 +288,43 @@ The URL is on the instance's host: a tracking domain does not serve it.
 - An event older than the live window is recorded as history, as a backfill: segments see it and
   nothing triggers on it, instead of the refusal the external API gives.
 - Tracker consent does not apply: the platform filters by consent before it forwards.
-- The answer follows the platforms' retries: `200` when a message is stored or ignored, `401` for a
-  Key that does not match, `400` with a reason for a message that can never be valid, `429` over the
-  rate limit. Live Events shows every refusal.
+
+### Batch delivery and retries
+
+For Segment and RudderStack, send one message or a JSON object with a `batch` array.
+Send 1 to 100 items per batch. Larger batches return `400`. The whole request, including
+the JSON envelope, can contain up to 32,768 bytes by default
+(`SPHERICON_COLLECT_MAX_EVENT_BYTES`). A larger request returns `413`. Split it before retrying.
+
+Include a distinct, nonblank `messageId` on each `identify`, `track`, `page` and `screen`,
+even when sending just one message. Keep the original ID when retrying.
+
+```json
+{
+  "batch": [
+    {"type":"identify","messageId":"m1","userId":"u42","anonymousId":"v7"},
+    {"type":"track","messageId":"m2","anonymousId":"v7","event":"Article opened"}
+  ]
+}
+```
+
+Sphericon processes items in order within a request. Here the Event sees the Visitor binding
+from the Identify. Separate requests can arrive in any order.
+
+- **2xx** means processing finished. Check **Live Events** for individual refusals. Fix and
+  resend only refused items. A deliberately ignored message also counts as a success.
+- **400** means the request is malformed or every item was refused. Correct the reported
+  problem before resending. For a missing ID, check the destination mapping.
+- **401** means the Key failed authentication. Check the bearer header and the platform URL.
+- **429** means the rate limit was reached. Wait before retrying.
+- **5xx** stops processing. After a temporary failure or a lost response, retry the whole
+  request with the same IDs. If the selected adapter is unavailable (`503`), restore it.
+  The original URL and active Key still work when it returns.
+
+Each Event source deduplicates Events independently. For seven days after a successful Identify,
+a retry with the same ID skips both the Contact update and Visitor binding. After seven days it
+can apply again. Send a new ID for a correction. A distinct Identify can update the Contact
+even if its timestamp is older.
 
 ## Orders and revenue
 

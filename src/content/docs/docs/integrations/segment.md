@@ -8,12 +8,15 @@ external API would.
 
 ## Connect
 
-1. In Sphericon, open **Settings → Tracking → Sources** and click **Connect Segment**. Copy the Key
+1. In the integrations catalog, select **Segment** and connect the Event source. Copy the Key
    now: it is shown once.
 2. In Segment, add the **Webhooks (Actions)** destination and connect the sources it should receive. Set its URL
    to the one Sphericon shows beside **Segment** (`https://<your Sphericon>/sources/segment`), the
    method to `POST`, and a header `Authorization: Bearer <Key>`.
-3. Send a test event from Segment and watch it arrive in Sphericon's **Live Events**.
+3. Map the original, nonblank `messageId` on every `track`, `page`, `screen` and `identify`.
+   Keep it unchanged on retries. If Live Events reports a missing ID, fix the mapping and resend.
+   See [Batch delivery and retries](/docs/guide/tracking/#batch-delivery-and-retries).
+4. Send a test event from Segment and watch it arrive in Sphericon's **Live Events**.
 
 Segment's own guide to the destination: [Segment webhook destination](https://segment.com/docs/connections/destinations/catalog/actions-webhook/).
 
