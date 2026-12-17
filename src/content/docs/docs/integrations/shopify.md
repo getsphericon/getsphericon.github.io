@@ -2,7 +2,25 @@
 title: "Shopify"
 ---
 
-In a Workspace with the provider catalog, select Shopify and authorize the store. The Instance operator must configure the Shopify OAuth application first. Check the store domain before granting access. Connect a different store separately.
+Connect a Shopify store to import its customers and paid orders and to receive new orders.
+
+## Connect
+
+In **Settings → Connections**, open **Browse catalog** and choose **Connect** on the Shopify card.
+
+| Field                | What to enter                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shopify store domain | The address that ends with `.myshopify.com`, such as `example-store.myshopify.com`, without `https://`. A custom domain does not work here. |
+
+Every store has a `myshopify.com` address, even with a domain of its own. Find it in the Shopify admin under [**Settings → Domains**](https://admin.shopify.com/settings/domains).
+
+Choose **Continue to Shopify**, check the store and the permissions, and approve them. Sphericon asks to read customers and orders. Connect a different store separately.
+
+If Sphericon says the Shopify app is not configured, ask the Instance operator to set it up.
+
+### For the Instance operator
+
+Register a Shopify app with `<SPHERICON_APP_URL>/oauth/provider` as its redirect URL. Set its client ID and secret in `SPHERICON_SHOPIFY_CLIENT_ID` and `SPHERICON_SHOPIFY_CLIENT_SECRET`.
 
 ## Import history
 
