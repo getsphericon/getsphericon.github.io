@@ -75,6 +75,7 @@ export default defineConfig({
             { label: 'Quickstart', link: '/docs/guide/quickstart' },
             { label: 'The sphericon app', link: '/docs/guide/app' },
             { label: 'Tracking visitors and events', link: '/docs/guide/tracking' },
+            { label: 'Connect a consent banner', link: '/docs/guide/tracker-consent' },
             { label: 'Segments', link: '/docs/guide/segments' },
             { label: 'Sending email', link: '/docs/guide/sending' },
             { label: 'Deliverability and consent', link: '/docs/guide/deliverability' },

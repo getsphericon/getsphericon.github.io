@@ -7,28 +7,40 @@ browser, assigns each device a visitor id, and sends events to your Sphericon in
 
 ## Add the tracker
 
-Add the script to your pages. The collect key and a ready-made test request are in the tracking
-section of the workspace **Settings**.
+Copy the installation snippet from **Settings → Tracking** and add it to every page.
+The same snippet installs tracking and On-site forms. It uses the Workspace's collect key and
+two origins:
+
+- The **Form host** serves `/t.js`, public configuration and forms. It uses
+  `SPHERICON_FORM_URL` or falls back to `SPHERICON_APP_URL`.
+- The **tracking origin** receives events and Identify calls at `/collect`. It uses the Workspace's
+  serving [Tracking domain](/docs/guide/deliverability#tracking-domain) when set up. Otherwise it
+  uses `SPHERICON_TRACKER_URL` or falls back to `SPHERICON_APP_URL`.
+
+If you install the tracker with a plain tag, use the Form host in `src` and the tracking origin
+in `data-collect-url`:
 
 ```html
 <script
   async
-  src="https://sphericon.example.com/t.js"
+  src="https://forms.example.com/t.js"
   data-collect-key="YOUR_COLLECT_KEY"
-  data-collect-url="https://sphericon.example.com"
+  data-collect-url="https://t.example.com"
 ></script>
 ```
 
-To load the script and send events through a host of your own, such as `t.example.com`, set a
-[tracking domain](/docs/guide/deliverability#tracking-domain): once it serves, the snippet on the
-Tracking page uses it. A snippet already installed on the instance's host keeps working.
+For a Content Security Policy, allow the Form host in `script-src` and both origins in
+`connect-src`. Authorize the inline installation snippet using your site's CSP nonce or hash.
+A browser that blocks the tracking origin can still use non-personalized forms as long as it
+can reach the Form host.
 
 A site built with a bundler can import the tracker as a module instead, `@sphericon/analytics`:
 `initTracking`, `track`, `identify`, `reset` and the rest are in the
 [browser SDK reference](/docs/sdk/analytics/).
 
-The tracker stores a first-party `om_vid` cookie as the visitor id. It batches events and
+With Tracker consent, the tracker stores a first-party `om_vid` cookie as the visitor id. It batches events and
 flushes them shortly after they are queued and when the page is hidden.
+[Connect your consent banner](/docs/guide/tracker-consent) if the site asks visitors for consent.
 
 ## Send events and identify people
 
