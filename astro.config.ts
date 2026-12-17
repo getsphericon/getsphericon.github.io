@@ -94,8 +94,12 @@ export default defineConfig({
           items: [
             { label: 'Connections and upgrades', link: '/docs/integrations/connections' },
             { label: 'Vonage', link: '/docs/integrations/vonage' },
+            { label: 'Plivo', link: '/docs/integrations/plivo' },
             { label: 'Twilio', link: '/docs/integrations/twilio' },
             { label: 'Telegram', link: '/docs/integrations/telegram' },
+            { label: 'SMTP', link: '/docs/integrations/smtp' },
+            { label: 'Mailgun', link: '/docs/integrations/mailgun' },
+            { label: 'Postmark', link: '/docs/integrations/postmark' },
             { label: 'SES', link: '/docs/integrations/ses' },
             { label: 'Shopify', link: '/docs/integrations/shopify' },
             { label: 'Segment', link: '/docs/integrations/segment' },
