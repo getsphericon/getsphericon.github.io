@@ -20,7 +20,7 @@ In **Settings → Connections**, open **Browse catalog** and choose **Connect** 
 
 | Field     | What to enter                                                                                              |
 | --------- | ---------------------------------------------------------------------------------------------------------- |
-| SMTP host | `smtp.mailgun.org` for a domain in the US region, `smtp.eu.mailgun.org` for a domain in the EU region.     |
+| Region | The region your sending domain belongs to, **US** or **EU**. Sphericon picks the SMTP server from it. |
 | SMTP port | `587`. If your network blocks it, use `2525`, or `465` for TLS from the start.                              |
 | Username  | The full SMTP login, including the part after `@`.                                                         |
 | Password  | The SMTP password of that login.                                                                           |
@@ -36,5 +36,5 @@ Choose this Connection when setting up the email sender. Use a From address on t
 
 ## If something fails
 
-- **Authentication fails (535).** Check that the host matches the domain's region, and that the username and password belong to that domain.
+- **Authentication fails (535).** Check that **Region** matches the domain's region, and that the username and password belong to that domain.
 - **Mailgun shows a delivery and Sphericon does not.** Check that the webhook belongs to the same domain and that the signing key matches the account. The SMTP password and an API key do not work in its place.

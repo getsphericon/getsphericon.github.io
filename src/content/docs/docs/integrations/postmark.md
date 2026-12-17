@@ -22,7 +22,7 @@ In **Settings → Connections**, open **Browse catalog** and choose **Connect** 
 
 | Field     | What to enter                                                                                                   |
 | --------- | --------------------------------------------------------------------------------------------------------------- |
-| SMTP host | `smtp-broadcasts.postmarkapp.com` for a broadcast stream, `smtp.postmarkapp.com` for a transactional stream.    |
+| Message type | The type of the stream you send through: **Broadcast** or **Transactional**. Sphericon picks the SMTP server from it. |
 | SMTP port | `587`. If your network blocks it, use `2525`. Postmark does not support port `465`.                             |
 | Username  | The Access Key of the SMTP token.                                                                               |
 | Password  | The Secret Key of the same token.                                                                               |
