@@ -59,9 +59,8 @@ undo it.
   example a one-off transactional send). By `visitorId` it erases the contact the visitor is bound
   to, or, for an anonymous visitor that never identified, the visitor and its events. A visitor id
   belongs to a [namespace](/docs/guide/tracking#visitor-ids-and-their-namespace): add
-  `visitorNamespace` (`tracker`, `segment` or `rudderstack`) for an id a customer data platform
-  assigned; it defaults to `tracker`, and a platform with no Event source in the Workspace names
-  nothing. An identifier that matches nothing in the Workspace is reported as not found.
+  `visitorNamespace` with the permanent platform ID (for example, `segment` or `rudderstack`)
+  for an id a customer data platform assigned. The default is `tracker`. An identifier that matches nothing in the Workspace is reported as not found.
 
 Erasure is synchronous and atomic: it either completes or
 changes nothing, and it answers `204` with no body. A contact in another Workspace is reported as not
@@ -158,7 +157,7 @@ none. It exists only in the delivered payload and is never stored on the event. 
 carries the keys the Erasure matched on: `contactId` (`null` when no contact matched), `visitors`,
 and `emailHash` and `phoneHash` (lowercase hex SHA-256 of the lowercased address and of the phone
 number, `null` when there was none). `visitors` lists each erased anonymous device as
-`{visitorId, namespace}`, with the namespace of its id (`tracker`, `segment` or `rudderstack`); it
+`{visitorId, namespace}`, with the namespace of its id (`tracker` or the permanent platform ID). It
 replaces the `visitorIds` array of earlier releases, so read `visitors[].visitorId` and
 `visitors[].namespace`. A device is matched on both. The address and the phone themselves are
 never in the message.

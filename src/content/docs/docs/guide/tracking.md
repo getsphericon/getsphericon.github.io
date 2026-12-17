@@ -175,8 +175,9 @@ contact at ingest, never by email, so changing someone's email does not orphan t
 ### Visitor ids and their namespace
 
 An anonymous device is a visitor, and a visitor id belongs to a **namespace**: `tracker` for the
-ids the browser tracker and `/collect` assign, `segment` or `rudderstack` for the `anonymousId` of a
-call forwarded through an [Event source](#event-sources-for-customer-data-platforms). The same text
+ids the browser tracker and `/collect` assign. For an [Event source](#event-sources-for-customer-data-platforms),
+use its permanent platform ID, such as `segment` or `rudderstack`. This ID survives a display name
+change, reconnection or executor switch. The same text
 in two namespaces is two visitors, so stitching, erasure and the data export always match an id
 together with its namespace. Wherever a visitor id is shown it carries its namespace beside it:
 `visitorNamespace` on an event in the data export and in the customer event webhook, and `visitors[]` (`visitorId` and `namespace`) in the
