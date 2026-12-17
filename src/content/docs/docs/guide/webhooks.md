@@ -48,7 +48,7 @@ recorded in the Audit log.
 | `email.dropped`         | The provider dropped a message before sending it.   |
 | `email.opened`          | A recipient opened a message.                       |
 | `email.clicked`         | A recipient clicked a tracked link.                 |
-| `email.unsubscribed`    | A recipient unsubscribed.                           |
+| `email.unsubscribed`    | A recipient unsubscribed; `topicId` names the Topic when they left one. |
 | `sms.unsubscribed`      | A contact's number stopped receiving texts.         |
 | `telegram.unsubscribed` | A contact stopped Telegram messages.                |
 | `email.bounced`         | A message bounced; `bounceKind` says how.           |
@@ -58,7 +58,7 @@ recorded in the Audit log.
 | `contact.tagged`, `contact.untagged` | A tag was applied to or removed from a contact. |
 | `contact.field_changed` | A custom field of a contact changed.                |
 | `contact.consent_superseded` | A newer consent observation replaced an earlier one. |
-| `email.resubscribed`    | An address returned after an unsubscribe, by a confirmation. |
+| `email.resubscribed`    | An address returned after an unsubscribe: `via` is `confirmation`, `page` or `api`; `topicId` names a Topic. |
 | `automation.enrolled`, `automation.completed`, `automation.goal_reached`, `automation.exited` | A contact's enrollment in an automation moved. |
 | `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.received`, `sms.clicked`, `sms.confirmed` | Text message events. |
 | `telegram.sent`, `telegram.received`, `telegram.clicked`, `telegram.bound`, `telegram.unbound`, `telegram.resubscribed` | Telegram events. |

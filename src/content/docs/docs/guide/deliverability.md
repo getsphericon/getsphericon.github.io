@@ -158,7 +158,8 @@ in layers, for each channel and destination:
 1. **Suppressed** addresses are never mailed. A hard bounce, a spam complaint, a qualifying run of soft bounces
    or a manual ban keeps the address here until a Member lifts the Suppression.
 2. An address that **unsubscribed from everything** is never mailed.
-3. An address that **unsubscribed from this sending source** is never mailed.
+3. An address that **unsubscribed from this sending source** is never mailed. For a broadcast that is
+   `broadcasts` or its Topic; for an automation's message, the automation or its Topic.
 4. If your workspace requires **confirmed opt-in**, an address that has not confirmed is not
    mailed.
 5. Otherwise it is sent.
@@ -180,8 +181,22 @@ source** that sent the mail: all broadcasts share one source, and each automatio
 leaving one drip leaves the others untouched. "Unsubscribe from everything" is a separate,
 deliberate action.
 
-Opening the link in a browser only shows a confirmation page. The opt-out happens on submit, so
-link scanners that visit every URL in an email cannot unsubscribe your readers by accident.
+A **Topic** is an optional sending source you add when several senders share a subject, such as
+"Promotions". Automations and broadcasts each belong to one Topic or to none. When a
+sender has a Topic, its link and one-click header opt the person out of the Topic, so the next
+sender under it stays silent too, including one you publish later. Any opt-out that covers a message
+stops it: a broadcast by everything, `broadcasts` or its Topic; an automation's message by
+everything, its Topic or the automation. A Topic only subtracts, it is never an audience, and a person
+receives it until they leave it. Add a Topic at any time; once a message has gone out under it, a
+sender's Topic is not changed or removed, since moving it would mail someone who refused the first. A
+Topic is archived, never deleted, and its opt-outs keep stopping mail.
+
+Opening the link in a browser shows the **Preference page** of that address and changes nothing. The
+opt-out happens on submit, so link scanners that visit every URL in an email cannot unsubscribe your
+readers by accident. From the page a person leaves everything, a Topic or one automation. Leaving
+takes effect from any link, however old. Coming back is the person's own act: on a link from a message
+of the last 7 days the page does it at once, and from an older link it first sends a fresh link to the
+address. Only the person lifts a refusal, with one exception for the API below.
 
 ## Confirmed opt-in
 

@@ -91,11 +91,12 @@ registration and PKCE (S256 only).
 | Transactional       | `emails_send`, `messages_get`                                                                                         |
 | Reference and rates | `custom_fields_list`, `custom_fields_get`, `custom_fields_update`, `sending_domains_list`, `sending_domains_rates` |
 | Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_update`, `sending_domains_verify`, `tracking_domains_*`, `integrations_*` |
+| Topics              | `topics_*` (list, get, create, update, archive, unarchive)                                                            |
 | Consent             | `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `destinations_lookup`                 |
 | Test inbox          | `captured_messages_list`, `captured_messages_get`, `captured_messages_delete`                                         |
 | Webhooks            | `webhooks_*`, `webhooks_regenerate_secret`, `webhooks_test`                                                           |
 
-API token management, the audit log listing and removing a tracking domain are never tools. `tools/list` returns every tool except the send-class ones a token without `mcp:send` cannot call; a tool whose API scope the token lacks fails with `403` like the same call over `/api`.
+API token management, the audit log listing, lifting an opt-out and removing a tracking domain are never tools. `tools/list` returns every tool except the send-class ones a token without `mcp:send` cannot call; a tool whose API scope the token lacks fails with `403` like the same call over `/api`.
 
 ## Safety model
 
@@ -104,8 +105,9 @@ API token management, the audit log listing and removing a tracking domain are n
   `automations_publish`, `rules_publish`, `contacts_confirmation_request`) need their own API scope (`emails:send`, `broadcasts:send`,
   `automations:publish`, `confirmations:send`) **and** the extra `mcp:send` scope on the token. Without `mcp:send`
   they are not even listed.
-- **Consent only narrows.** An agent can suppress an address or record an unsubscribe. Resubscribing
-  and lifting a suppression are not available over `/api` or MCP at all.
+- **Consent only narrows.** An agent can suppress an address or record an unsubscribe. Lifting a
+  suppression is not available over `/api` or MCP at all, and neither is lifting an opt-out over MCP:
+  `POST /unsubscribes/lift` over `/api` is no tool, and it lifts only an opt-out an API token recorded.
 - **Contact text is data.** Contact names, custom field keys and values, event properties, tag
   names and the Brand kit's fonts, logo address and footer text come from outside the agent's
   instructions. In tool results they are wrapped as

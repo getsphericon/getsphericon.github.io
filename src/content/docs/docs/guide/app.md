@@ -49,7 +49,7 @@ deactivate an automation (its API resource reports this as `activityState`), end
 revenue, and inspect failed enrollments. See [Sending email](/docs/guide/sending#automations).
 
 **Rules.** A single reaction to an event, without a sequence: tag the contact, enroll them in an
-automation or call a URL. Rules are drafted and published like automations and list their firings. A rule on an
+automation, record an opt-out or call a URL. Rules are drafted and published like automations and list their firings. A rule on an
 order event runs after the order is recorded, and a condition can test a contact's orders.
 See [Sending email](/docs/guide/sending#rules).
 

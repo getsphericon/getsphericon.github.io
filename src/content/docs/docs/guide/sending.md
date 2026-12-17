@@ -84,6 +84,7 @@ An automation starts when a contact does something and then runs an ordered list
 | `apply_tag`  | Add a tag to the enrolled contact.                                                           |
 | `remove_tag` | Remove a tag from the enrolled contact.                                                      |
 | `http`       | `POST` a JSON body to a URL, with up to five headers of your own and an optional signature. |
+| `record_opt_out` | Opt the contact out of a sending source on a channel, as an unsubscribe by any other route does. |
 
 Steps also exist for Telegram and SMS messages, a wait until a calendar moment or for an event, a
 branch on a condition, a weighted split and an early end of the path.
@@ -97,7 +98,9 @@ once saved.
 **Leaving early.** An automation can name **exit events** and one **goal event**. When the contact
 records one of them, the enrollment ends at once: an exit event as an early exit, the goal event as
 `goal_reached`. Neither may be the trigger. Each automation is its own unsubscribe scope, so
-leaving one sequence does not silence the others.
+leaving one sequence does not silence the others, unless both belong to a Topic the person left
+(see [Unsubscribing](/docs/guide/deliverability#unsubscribing)). An email opt-out skips the steps it
+covers and the enrollment goes on; it ends only through an exit event you configured for it.
 
 **Draft and publish.** An edit never changes a live automation. It writes a draft, and **Publish**
 makes the draft live. Contacts already enrolled finish on the version they began on. **Revert**
@@ -127,10 +130,15 @@ or an email stays an automation.
 | `set_field`         | Set a custom field of the contact.                                     |
 | `notify`            | Email one to ten members of the workspace a text of yours.             |
 | `http`              | `POST` to a URL, as an automation's `http` step does.                  |
+| `record_opt_out`    | Opt the contact out of a sending source on a channel.                  |
 
 The condition is the same one a [segment](/docs/guide/segments) uses, and it may also test the
 triggering event's own properties. A rule fires on every matching event, so "once per contact" is a
-condition plus an `apply_tag` action. A rule has at most 20 actions, of which at most 5 call a URL.
+condition plus an `apply_tag` action. Use `record_opt_out`, not a custom field, when your system says a
+person turned marketing off: a field stops nothing. It names a channel and a sending source (on email
+`everything`, `broadcasts`, an automation or a Topic) and has no counterpart that lifts the opt-out. An
+opt-out it records has the `via` `action`, which an API token does not lift. A contact with no address
+on the channel is skipped, not failed. A rule has at most 20 actions, of which at most 5 call a URL.
 
 Rules follow the same draft and publish cycle as automations, and act only on events recorded after
 they were published. Dry-run a rule on a stored event to see what would fire; nothing runs. Every

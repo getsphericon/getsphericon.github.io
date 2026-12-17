@@ -84,7 +84,8 @@ whoever made them, are managed by owners and admins only.
 | Rules               | `/rules`, `…/publish`, `…/revert`, `…/deactivate`, `…/dry-run`, `/rules/{id}/firings`                |
 | Enrollments         | `/automations/{id}/enrollments`                                                                      |
 | Transactional       | `/emails`, `/emails/lint`, `/emails/schema`, `/messages/{id}`                                        |
-| Consent             | `/unsubscribes`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents`                  |
+| Consent             | `/unsubscribes`, `/unsubscribes/lift`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents` |
+| Topics              | `/topics`, `…/archive`, `…/unarchive` (scopes `topics:read`, `topics:write`)                         |
 | Sending domains     | `/sending-domains`, `/sending-domains/rates`                                                         |
 | Tracking domains    | `/tracking-domains`                                                                                  |
 | Test inbox          | `/captured-messages`                                                                                 |
@@ -288,6 +289,29 @@ defines them: `"default";q=100;w=60` is 100 requests in a window of 60 seconds, 
 `"default";a=94;w=41` is 94 left for 41 more seconds. A request over a limit is answered `429` with
 `Retry-After`, the seconds to wait; the problem body repeats it as `retryAfter`. There are no
 `X-RateLimit-*` headers.
+
+## Recording and lifting an opt-out
+
+An unsubscribe on email names its sending source, with no default: `broadcasts` is too little for a
+person who left all marketing and `everything` too much for one who left a newsletter. A request
+without `sendingSource` is refused. On SMS and Telegram only `everything` is accepted and it is the
+default.
+
+```sh
+curl https://sphericon.example.com/api/unsubscribes \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{"channel":"email","destination":"ada@example.com","sendingSource":{"kind":"broadcasts"}}'
+```
+
+A source is `broadcasts`, `everything`, an automation or a Topic (`{"kind":"topic","topicId":"…"}`).
+An opt-out your token records has the `via` `api`. When the person ticks the box again in your own
+account page, `POST /unsubscribes/lift` (same body, `contacts:write`) lifts it. It lifts only an
+email opt-out an API token recorded: any other (the person's link, a mailbox provider's button, a
+member, an import, a rule's `record_opt_out`) is a `409` `unsubscribe_not_liftable` whose `via` says
+how the person stopped, so your page can tell them how to come back. It lifts no suppression and
+records no confirmation, and it is no MCP tool.
 
 ## Personal data stays out of URLs
 
