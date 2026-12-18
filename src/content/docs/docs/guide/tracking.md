@@ -90,7 +90,8 @@ _omq.push(['identify', { identityToken: '<the token your server signed>', traits
 ```
 
 An identify that carries the token is **proven**: the contact's keys are the token's, it fills keys
-and replaces values, moves the visitor from another contact, and gives the contact the Telegram
+and replaces values, [changes the email and phone](#change-a-persons-email-or-phone) of the contact its
+`sub` finds, moves the visitor from another contact, and gives the contact the Telegram
 chats started in that browser. A token that does not verify, or a key sent beside it that differs
 from the token's, is refused with `422`. After a proven identify, `telegramStartLink()` asks for a
 link of the proven contact. Regenerating the secret replaces it at once.
@@ -172,6 +173,45 @@ A contact is anchored by an internal id. Email, phone and `subject_id` are alias
 unique within the workspace and any of them may be absent. Events attach to the resolved
 contact at ingest, never by email, so changing someone's email does not orphan their history.
 
+### Change a person's email or phone
+
+When a person changes their address on your site, send the new one as `email` (or `phone`) together
+with your user id for them. The contact that id finds takes the new address. It works in the writes
+your server vouches for:
+
+- the API's batch upsert, with the `subjectId`:
+
+  ```sh
+  curl https://sphericon.example.com/api/contacts/batch \
+    -H "Authorization: Bearer $SPHERICON_TOKEN" \
+    -H "Content-Type: application/json" \
+    -H "Idempotency-Key: $(uuidgen)" \
+    -d '{"contacts":[{"subjectId":"user_42","email":"ada.new@example.com"}]}'
+  ```
+
+- an `identify` through an [Event source](#event-sources-for-customer-data-platforms) declared to
+  receive only from server-side sources, with the `userId` and the new `email` among the traits;
+- a tracker `identify` whose [identity token](#prove-who-is-signed-in) names the `sub` and the new
+  `email`.
+
+Any other identify, a form and a CSV import never replace an address: they only fill one the contact
+lacks.
+
+- **Send the new address under its own name.** A trait such as `newEmail` is an ordinary custom field
+  and changes no address.
+- **An address another contact holds is left out.** The rest is written, both contacts keep their
+  addresses, and the item of a batch upsert carries the `keys_name_two_contacts` warning.
+- **`null` removes no address** in these writes. `PATCH /contacts/{id}` does.
+- **Opt-outs follow the person.** What they unsubscribed from at the old address stays unsubscribed at
+  the new one, whichever way the address changed, in the app included. This is no new unsubscribe: it
+  is recorded as `contact.opt_outs_carried`.
+- **A confirmation and a suppression stay with the old address.** Texts always need the consent of the
+  number they go to, so after a change of phone they stop until the new number has one. Marketing
+  email stops the same way only if your workspace requires confirmed opt-in. No confirmation email is
+  sent by itself: request one with `POST /contacts/{contactId}/confirmation-requests`. If the person
+  gave you their consent for the new address or number, send its evidence in the same batch upsert
+  item, as `emailConsent` or `smsConsent`.
+
 ### Visitor ids and their namespace
 
 An anonymous device is a visitor, and a visitor id belongs to a **namespace**: `tracker` for the
@@ -191,8 +231,9 @@ A trait named after a core attribute writes that attribute: `firstName`, `lastNa
 you assert overwrites the stored one, `null` clears it and a missing key keeps it; a claimed identify
 only fills an attribute the contact has none of. A value that is not valid for its attribute, such as
 an unknown time zone, `USA` as a country or a photo address that is not https, is dropped, and the
-rest of the identify still succeeds. `subjectId`, `email` and `phone` only fill a contact that has
-none, and a claimed identify fills none of an existing contact. The tracker also sends the browser's time zone and language, which fill the time zone and
+rest of the identify still succeeds. `subjectId` only fills a contact that has none; `email` and
+`phone` do too, unless the write [changes the person's address](#change-a-persons-email-or-phone). A
+claimed identify fills none of the three on an existing contact. The tracker also sends the browser's time zone and language, which fill the time zone and
 locale only while the contact has none.
 
 ## Custom fields

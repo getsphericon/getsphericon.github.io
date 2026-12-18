@@ -37,7 +37,8 @@ Segment sends an Identify's traits in `traits`. A message with only an `anonymou
 Contact's empty fields and overwrites nothing, as Segment also forwards calls made in browsers. If the
 destination receives only server-side sources, turn on **Only server-side sources are connected**
 in Sphericon: its identifies are then trusted, overwrite a person's details and declare the custom
-fields they name.
+fields they name. They also [change a person's email or phone](/docs/guide/tracking/#change-a-persons-email-or-phone):
+send the new `email` with the same `userId`.
 
 ## Disconnect
 

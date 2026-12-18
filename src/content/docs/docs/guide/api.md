@@ -218,7 +218,8 @@ load history: the events are recorded and segments see them, but no automation e
 and no webhook endpoint receives them.
 A request refused as a whole, such as a body that is not valid or more than 1000 items, is a `400`
 problem. Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
-safe to repeat. `POST /events` takes one event as a list of one.
+safe to repeat. An item whose `subjectId` finds a contact replaces its `email` and `phone`; see
+[Change a person's email or phone](/docs/guide/tracking/#change-a-persons-email-or-phone). `POST /events` takes one event as a list of one.
 
 ## Errors
 
