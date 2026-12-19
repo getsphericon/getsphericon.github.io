@@ -6,7 +6,7 @@ Connect a Shopify store to import its customers and paid orders and to receive n
 
 ## Connect
 
-In **Settings → Connections**, open **Browse catalog** and choose **Connect** on the Shopify card.
+Open **Settings → Data sources → Add source → Shopify**. Choose **Add connection**, give the store a name and enter its domain.
 
 | Field                | What to enter                                                                                                                                 |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,13 +14,22 @@ In **Settings → Connections**, open **Browse catalog** and choose **Connect** 
 
 Every store has a `myshopify.com` address, even with a domain of its own. Find it in the Shopify admin under [**Settings → Domains**](https://admin.shopify.com/settings/domains).
 
-Choose **Continue to Shopify**, check the store and the permissions, and approve them. Sphericon asks to read customers and orders. Connect a different store separately.
+Continue to Shopify, check the store and the permissions, and approve them. Sphericon asks to read customers and orders. To connect another store, open **Shopify** in **Data sources** and choose **Add connection** again. Each row opens the settings and history of one store.
 
 If Sphericon says the Shopify app is not configured, ask the Instance operator to set it up.
 
 ### For the Instance operator
 
-Register a Shopify app with `<SPHERICON_APP_URL>/oauth/provider` as its redirect URL. Set its client ID and secret in `SPHERICON_SHOPIFY_CLIENT_ID` and `SPHERICON_SHOPIFY_CLIENT_SECRET`.
+Register a Shopify app with `<SPHERICON_APP_URL>/oauth/provider` as its redirect URL. Add a `shopify` entry to the JSON object in `SPHERICON_PROVIDER_OAUTH_SECRETS`. Replace the placeholders below with the app credentials and keep any entries for other providers.
+
+```json
+{
+  "shopify": {
+    "clientId": "<client ID>",
+    "clientSecret": "<client secret>"
+  }
+}
+```
 
 ## Import history
 

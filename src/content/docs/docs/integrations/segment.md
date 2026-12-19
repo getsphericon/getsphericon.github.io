@@ -8,8 +8,8 @@ external API would.
 
 ## Connect
 
-1. In the integrations catalog, select **Segment** and connect the Event source. Copy the Key
-   now: it is shown once.
+1. Open **Settings → Data sources → Add source → Segment**. Choose **Add connection**,
+   name the input (for example, Website) and copy its Key. Sphericon shows the Key only once.
 2. In Segment, add the **Webhooks (Actions)** destination and connect the sources it should receive. Set its URL
    to the one Sphericon shows beside **Segment** (`https://<your Sphericon>/sources/segment`), the
    method to `POST`, and a header `Authorization: Bearer <Key>`.
@@ -40,7 +40,13 @@ in Sphericon: its identifies are then trusted, overwrite a person's details and 
 fields they name. They also [change a person's email or phone](/docs/guide/tracking/#change-a-persons-email-or-phone):
 send the new `email` with the same `userId`.
 
-## Disconnect
+## Manage separate inputs
 
-**Disconnect** revokes the Key: Segment's messages are refused from then on. The people and settings
-are kept, and connecting again gives a new Key.
+To send events from a second destination, open **Segment** in **Data sources** and choose
+**Add connection** again. Give the new input its own name and use its Key in that destination.
+Both inputs share visitor identity. Sphericon checks for duplicate message IDs separately for each input.
+
+Open an input to check its deliveries or rotate its Key. **Disable intake** refuses new deliveries
+and keeps the Keys. The sender may discard messages while intake is disabled. **Revoke access**
+invalidates all Keys for that input immediately. Issue a fresh Key to resume delivery.
+Other inputs keep receiving messages.
