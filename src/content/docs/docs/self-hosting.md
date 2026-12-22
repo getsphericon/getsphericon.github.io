@@ -324,7 +324,7 @@ and reachable, and warns when it differs from the origin in recently sent mail
 
 Caddy gets and renews certificates by itself:
 
-```caddyfile
+```txt
 mail.example.com {
   reverse_proxy 127.0.0.1:3000
 }
@@ -380,7 +380,7 @@ tracking domain section and none can be set.
 
 Caddy's on-demand TLS fits directly: it asks the endpoint before it requests a certificate.
 
-```caddyfile
+```txt
 {
   on_demand_tls {
     ask http://127.0.0.1:3400/tls/ask

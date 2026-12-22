@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "predev": "node scripts/fetch-spec.ts && node scripts/logo-frames.ts",
-    "prebuild": "node scripts/fetch-spec.ts && node scripts/logo-frames.ts",
+    "precheck": "node scripts/fetch-spec.ts && node scripts/logo-frames.ts",
     "check": "astro sync && node scripts/check-types.ts",
     "postbuild": "node scripts/check-docs-links.ts"
   },
