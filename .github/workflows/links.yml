@@ -18,11 +18,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # segment.com answers 403 to a script, whatever the page: its link is checked by hand.
+      # Only the links to other sites: the build validates the site's own (starlight-links-validator).
+      # A root-relative one resolves to a file under --root-dir, which --scheme then leaves out.
+      # segment.com, help.mailgun.com and admin.shopify.com answer 403 to a script, whatever the
+      # page: their links are checked by hand.
       - uses: lycheeverse/lychee-action@v2
         with:
           args: >-
             --no-progress --accept 200..=204,429 --max-retries 3 --timeout 30
-            --exclude '^https://getsphericon\.com/' --exclude '^https://segment\.com/' --exclude-path node_modules
+            --exclude '^https://getsphericon\.com/' --exclude '^https://segment\.com/'
+            --exclude '^https://help\.mailgun\.com/' --exclude '^https://admin\.shopify\.com/'
+            --root-dir "${{ github.workspace }}" --scheme https --scheme http --exclude-path node_modules
             'src/content/docs/docs/integrations/*.md'
           fail: true
