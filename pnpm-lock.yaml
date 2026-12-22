@@ -201,14 +201,14 @@ importers:
         specifier: ^3.7.8
         version: 3.7.8
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
       '@fontsource/inter':
         specifier: ^5.3.2
         version: 5.3.2
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       astro:
         specifier: ^7.5.2
         version: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
@@ -220,22 +220,22 @@ importers:
         version: 1.2.0
       astro-seo-schema:
         specifier: ^7.0.2
-        version: 7.0.2(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@2.1.0)
+        version: 7.0.2(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5)
       canvaskit-wasm:
         specifier: ^0.42.0
         version: 0.42.0
       schema-dts:
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^1.1.5
+        version: 1.1.5
       starlight-links-validator:
         specifier: ^0.27.2
-        version: 0.27.2(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
+        version: 0.27.2(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
       starlight-openapi:
         specifier: ^0.27.2
-        version: 0.27.2(@astrojs/markdown-satteri@0.5.0)(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(openapi-types@13.0.1)
+        version: 0.27.2(@astrojs/markdown-satteri@0.5.0)(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(openapi-types@13.1.1)
       starlight-typedoc:
         specifier: 0.23.3
-        version: 0.23.3(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20)
+        version: 0.23.3(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -364,8 +364,8 @@ packages:
   '@astrojs/sitemap@3.7.8':
     resolution: {integrity: sha512-lr8eMIai3zuuLKhDMFsiCyw7TzE4yZnoVD75Y8rXRCADeRepu+vVYFHCjFWLy0W2CYHoGALjgHHANCme/9QU0A==}
 
-  '@astrojs/starlight@0.43.3':
-    resolution: {integrity: sha512-/VsF4gyWoJeoVvjWe40xHrL6b7SOWX72UPbvaVb8jeMso9GVWn9zY2OxjLWZLHr899D2fy+l9szFGsti3mfFvA==}
+  '@astrojs/starlight@0.43.4':
+    resolution: {integrity: sha512-rykVQSfSuXYknY2rMJlNvFBtNEFDU8WJV1eZJC67k7MF3WmyfPc5CIj7GjW6+1J5CKQ3w+vLyStVJgWfor/ECQ==}
     peerDependencies:
       '@astrojs/markdown-remark': ^7.3.0
       astro: ^7.2.10
@@ -397,8 +397,8 @@ packages:
     resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/parser@7.29.20':
-    resolution: {integrity: sha512-hp/uLQa2Si2A8J2gOh0q6rWHuJq3krhqPS9NiTUKj4VNZrnvNd+Dicy+Ot0uJTVKc63XLZnny0Rg9KdUZLvHKQ==}
+  '@babel/parser@7.29.21':
+    resolution: {integrity: sha512-PBD4t1z/yythmTKxpfqMBzoILri96GfWiGk/oB9N6D9dRdX+8MRgv7SWuS2JKGMgqzPv8OmCRjQndxa0y9km7Q==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -1842,8 +1842,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  i18next@27.2.15:
-    resolution: {integrity: sha512-DugSlmNSb3gaEa7Hm+DZgAJGx8D6U35fadkAbVHTwxL6JGOPX3yS7QfkAFwxzThl2xOoVk1CSRdaLazQ7wm+Ww==}
+  i18next@27.2.16:
+    resolution: {integrity: sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -2000,15 +2000,15 @@ packages:
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
-  lru-cache@11.6.0:
-    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
+  lru-cache@11.6.4:
+    resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
     engines: {node: 20 || >=22}
 
   lunr@2.3.9:
     resolution: {integrity: sha512-zTU3DaZaF3Rt9rhN3uBMGQD3dD2/vFQqnvZCDv4dl5iOzq2IZQqTxu90r4E5J+nP70J3ilqVCrbho2eWaeW8Ow==}
 
-  magic-string@1.5.1:
-    resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
+  magic-string@1.5.2:
+    resolution: {integrity: sha512-2qRBu+k3e4ZLm5+37y3SCuyZTKnb0wu+yl31AHzCOS18Ys4KU4KRhcVb07LEGwiU7biGuHR1Bc6bWlovOUByaA==}
 
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
@@ -2190,8 +2190,8 @@ packages:
   oniguruma-to-es@4.3.6:
     resolution: {integrity: sha512-csuQ9x3Yr0cEIs/Zgx/OEt9iBw9vqIunAPQkx19R/fiMq2oGVTgcMqO/V3Ybqefr1TBvosI6jU539ksaBULJyA==}
 
-  openapi-types@13.0.1:
-    resolution: {integrity: sha512-xqfomsiHao371drPjCEmx+nTxDzPBHIlBqt/06LoO6VeSpc+910Caot8QQO3zhlLgcl1o/ghVn+ACqB40rgoUQ==}
+  openapi-types@13.1.1:
+    resolution: {integrity: sha512-t5nEPDFpCBY0Sz0MwZ+D8W0u/cOuYJ/xuN9RnUv76yFyKHE3b+dA//UMqJcc2wy4g+AEwcTOpdke5CLs20GddA==}
 
   p-limit@7.3.3:
     resolution: {integrity: sha512-SKgVvDU5TNIxQ4r30U75BNLC6a+6GOEjngrk/ysM5+Zu3oJuk1SC5ApzIzY/7PjCEjoVPMWJ0zho/4QUiEB7TQ==}
@@ -2320,12 +2320,8 @@ packages:
     resolution: {integrity: sha512-eeTfYeNqx5qwVmnVcjreqzKR0tI7o/eTIKSEUjD3Wwje1jnjM0tJSvt4uCgn3HuXbBe7gC58sGhMklF6uCSOpQ==}
     engines: {node: '>=11.0.0'}
 
-  schema-dts-lib@1.1.0:
-    resolution: {integrity: sha512-Nx00FDPHDimSENMznVpADeYUJDsqlMiO9wcs2S+giggNTm5+ruNkM4m9z9qCk6xUJT+ThDM3NxxpwfHfFk1G+Q==}
-    engines: {node: '>=14.0.0'}
-
-  schema-dts@2.1.0:
-    resolution: {integrity: sha512-Y/NvOvuJUZwrm+EmNqJF3M+bRufERJs1h5GJPLilUuK5D5b53ttU+XZgIjEFaAVRToh+ib+cQawFmxKC5Jt9ow==}
+  schema-dts@1.1.5:
+    resolution: {integrity: sha512-RJr9EaCmsLzBX2NDiO5Z3ux2BVosNZN5jo0gWgsyKvxKIUL5R3swNvoorulAeL9kLB0iTSX7V6aokhla2m7xbg==}
 
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
@@ -2445,8 +2441,8 @@ packages:
     resolution: {integrity: sha512-0ZOndeM1XbPFlRTxgJUImbmtGXBvd6sUjre1BjKQwHMBFh2RRNakMprCG11wS087vPmJAyDX62e23jJ1N3a7QQ==}
     engines: {node: ^16.14.0 || >= 17.3.0}
 
-  tinyexec@1.5.1:
-    resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
+  tinyexec@1.6.0:
+    resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -2612,8 +2608,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -2810,7 +2806,7 @@ snapshots:
       sitemap: 10.0.0
       zod: 4.6.7
 
-  '@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)':
+  '@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)':
     dependencies:
       '@astrojs/markdown-satteri': 0.5.0
       '@astrojs/mdx': 8.2.0(@astrojs/markdown-satteri@0.5.0)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2826,9 +2822,9 @@ snapshots:
       hast-util-to-html: 9.0.7
       hast-util-to-string: 3.0.1
       hastscript: 9.0.3
-      i18next: 27.2.15(typescript@7.1.2)
+      i18next: 27.2.16(typescript@7.1.2)
       klona: 2.0.6
-      magic-string: 1.5.1
+      magic-string: 1.5.2
       mdast-util-directive: 3.2.1(supports-color@10.2.2)
       mdast-util-to-markdown: 2.2.6
       mdast-util-to-string: 4.0.0
@@ -2855,17 +2851,17 @@ snapshots:
       '@astrojs/astro2tsx': 0.1.6
       vscode-jsonrpc: 10.0.2
 
-  '@astrojs/vite-plugin-astro@0.1.6(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.6(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
       '@astrojs/runtime': 0.1.4
       common-ancestor-path: 2.0.0
       devalue: 6.0.4
-      magic-string: 1.5.1
+      magic-string: 1.5.2
       rolldown: 1.4.0
       smol-toml: 1.9.1
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@typescript-eslint/types'
@@ -2880,7 +2876,7 @@ snapshots:
 
   '@babel/helper-validator-identifier@7.29.20': {}
 
-  '@babel/parser@7.29.20':
+  '@babel/parser@7.29.21':
     dependencies:
       '@babel/types': 7.29.20
 
@@ -3234,7 +3230,7 @@ snapshots:
       leven: 3.1.0
       picocolors: 1.1.1
 
-  '@readme/openapi-parser@4.1.2(openapi-types@13.0.1)':
+  '@readme/openapi-parser@4.1.2(openapi-types@13.1.1)':
     dependencies:
       '@apidevtools/json-schema-ref-parser': 13.0.5
       '@readme/better-ajv-errors': 2.4.0(ajv@8.20.0)
@@ -3242,7 +3238,7 @@ snapshots:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-draft-04: 1.0.0(ajv@8.20.0)
-      openapi-types: 13.0.1
+      openapi-types: 13.1.1
 
   '@readme/openapi-schemas@3.1.0': {}
 
@@ -3412,7 +3408,7 @@ snapshots:
       enhanced-resolve: 5.27.3
       jiti: 2.7.0
       lightningcss: 1.33.0
-      magic-string: 1.5.1
+      magic-string: 1.5.2
       source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
@@ -3467,12 +3463,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -3630,10 +3626,10 @@ snapshots:
       deterministic-object-hash: 2.0.2
       entities: 9.0.0
 
-  astro-seo-schema@7.0.2(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@2.1.0):
+  astro-seo-schema@7.0.2(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(schema-dts@1.1.5):
     dependencies:
       astro: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
-      schema-dts: 2.1.0
+      schema-dts: 1.1.5
 
   astro-seo@1.2.0: {}
 
@@ -3644,7 +3640,7 @@ snapshots:
       '@astrojs/markdown-satteri': 0.5.0
       '@astrojs/runtime': 0.1.4
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.6(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.6(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0
@@ -3664,7 +3660,7 @@ snapshots:
       html-escaper: 3.0.3
       http-cache-semantics: 4.3.0
       jsonc-parser: 3.3.1
-      magic-string: 1.5.1
+      magic-string: 1.5.2
       magicast: 0.5.5
       mri: 1.2.0
       mrmime: 2.0.1
@@ -3680,15 +3676,15 @@ snapshots:
       smol-toml: 1.9.1
       svgo: 4.1.0
       tinyclip: 1.0.4
-      tinyexec: 1.5.1
+      tinyexec: 1.6.0
       tinyglobby: 0.2.17
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.1.0
       unstorage: 1.17.6
       verkit: 0.5.0
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       xxhash-wasm: 1.1.0
       zod: 4.6.7
     optionalDependencies:
@@ -4197,7 +4193,7 @@ snapshots:
       stringify-object: 3.3.0
       yargs: 17.7.3
 
-  i18next@27.2.15(typescript@7.1.2):
+  i18next@27.2.16(typescript@7.1.2):
     optionalDependencies:
       typescript: 7.1.2
 
@@ -4299,17 +4295,17 @@ snapshots:
 
   longest-streak@3.1.0: {}
 
-  lru-cache@11.6.0: {}
+  lru-cache@11.6.4: {}
 
   lunr@2.3.9: {}
 
-  magic-string@1.5.1:
+  magic-string@1.5.2:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   magicast@0.5.5:
     dependencies:
-      '@babel/parser': 7.29.20
+      '@babel/parser': 7.29.21
       '@babel/types': 7.29.20
       source-map-js: 1.3.0
 
@@ -4617,7 +4613,7 @@ snapshots:
       regex: 6.1.0
       regex-recursion: 6.0.2
 
-  openapi-types@13.0.1: {}
+  openapi-types@13.1.1: {}
 
   p-limit@7.3.3:
     dependencies:
@@ -4809,11 +4805,7 @@ snapshots:
 
   sax@1.8.1: {}
 
-  schema-dts-lib@1.1.0: {}
-
-  schema-dts@2.1.0:
-    dependencies:
-      schema-dts-lib: 1.1.0
+  schema-dts@1.1.5: {}
 
   semver@7.8.6:
     optional: true
@@ -4881,10 +4873,10 @@ snapshots:
     dependencies:
       through: 2.3.8
 
-  starlight-links-validator@0.27.2(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2):
+  starlight-links-validator@0.27.2(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2):
     dependencies:
       '@astrojs/markdown-satteri': 0.5.0
-      '@astrojs/starlight': 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
+      '@astrojs/starlight': 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
       astro: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       github-slugger: 2.0.0
       hast-util-from-html: 2.1.0
@@ -4899,11 +4891,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  starlight-openapi@0.27.2(@astrojs/markdown-satteri@0.5.0)(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(openapi-types@13.0.1):
+  starlight-openapi@0.27.2(@astrojs/markdown-satteri@0.5.0)(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(openapi-types@13.1.1):
     dependencies:
       '@astrojs/markdown-satteri': 0.5.0
-      '@astrojs/starlight': 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
-      '@readme/openapi-parser': 4.1.2(openapi-types@13.0.1)
+      '@astrojs/starlight': 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
+      '@readme/openapi-parser': 4.1.2(openapi-types@13.1.1)
       astro: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       github-slugger: 2.0.0
       httpsnippet: 3.0.10
@@ -4911,9 +4903,9 @@ snapshots:
     transitivePeerDependencies:
       - openapi-types
 
-  starlight-typedoc@0.23.3(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20):
+  starlight-typedoc@0.23.3(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20):
     dependencies:
-      '@astrojs/starlight': 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
+      '@astrojs/starlight': 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2)
       astro: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       github-slugger: 2.0.0
       typedoc: 0.28.20
@@ -4981,7 +4973,7 @@ snapshots:
 
   tinyclip@1.0.4: {}
 
-  tinyexec@1.5.1: {}
+  tinyexec@1.6.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -5092,7 +5084,7 @@ snapshots:
       chokidar: 5.0.0
       destr: 2.0.5
       h3: 1.15.11
-      lru-cache: 11.6.0
+      lru-cache: 11.6.4
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
@@ -5120,7 +5112,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -5134,9 +5126,9 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitefu@1.1.4(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
+  vitefu@1.1.4(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   vscode-jsonrpc@10.0.2: {}
 
