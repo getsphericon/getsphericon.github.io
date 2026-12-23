@@ -55,7 +55,9 @@ filtered too. A value shorter than four characters is left alone.
 | `jwt secret`           | `SPHERICON_JWT_SECRET` is 32+ characters and not a documented placeholder.                             | Fails otherwise, in every environment, development too.                                                                                                |
 | `license key`          | None (the core), or valid.                                                                             | Warns when expired (the Instance runs the core); fails when invalid (the server refuses to start).                                                     |
 | `dkim <domain>`        | The DKIM TXT record of the Sending domain resolves and carries its key, through the real DNS resolver. | Fails when the record is missing, wrong or cannot be resolved.                                                                                         |
-| `app url in sent mail` | The newest 200 sent messages were built on the configured origin.                                      | Warns when some were built on another origin (below).                                                                                                  |
+| `link url`, `ingest url` | Checked like `app url`, each with its `https` and `reachable`, when `SPHERICON_LINK_URL` or `SPHERICON_INGEST_URL` is set apart from it. | As for `app url`. |
+| `link url abuse contact` | `SPHERICON_SUPPORT_EMAIL` is set, so the root page of the link host names it. | Warns when it is not. |
+| `link url in sent mail` | The links of the newest 200 sent messages are on an origin the Instance still has.                     | Warns when some are on another origin (below).                                                                                                  |
 
 ### TLS to the mail relay
 
@@ -64,15 +66,17 @@ relay does not offer it: STARTTLS, or on port 465 TLS from the first byte. A rel
 private address may go without. Up to 0.16.0 the check uses STARTTLS when the relay offers it and passes
 when it does not.
 
-### A changed `SPHERICON_APP_URL`
+### A changed address
 
 Every unsubscribe, confirm and tracking link already delivered points at the origin that was
-configured when the mail was sent ([ADR 0036](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0036-paths-embedded-in-sent-mail-and-customer-sites-outlive-a-major.md)).
-Each sent message records that origin; when recent mail carries a different one, `doctor` warns.
+configured when the mail was sent, `SPHERICON_LINK_URL` or else `SPHERICON_APP_URL` ([ADR 0036](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0036-paths-embedded-in-sent-mail-and-customer-sites-outlive-a-major.md)).
+Each sent message records that origin; when recent mail carries one the Instance no longer has, `doctor`
+warns. Setting `SPHERICON_LINK_URL` for the first time is no such case: the app's origin goes on serving.
 If you moved the Instance on purpose, have the reverse proxy go on passing the old origin's requests to
 the Instance, with the path unchanged. Do not redirect them: a redirect is enough for a link a person
 opens, but it loses the `POST` of a one-click unsubscribe and of the callbacks your providers send to
-the old address. The warning goes away as newer mail replaces the old in the last 200. Mail sent
+the old address. A provider that signs the whole address, such as Twilio, needs the new one entered in
+its settings all the same. The warning goes away as newer mail replaces the old in the last 200. Mail sent
 before this check existed records no origin and is not compared.
 
 Two Workspaces may add the same Sending domain; only one DKIM key can be published at a name, so

@@ -411,7 +411,7 @@ and `SPHERICON_TRACKING_HOST_HEADER=X-Forwarded-Host`. Point `edge.example.com` 
 A host goes `pending`, then `dns_verified` (CNAME correct, `ask` answers 200), then `serving`
 (Sphericon fetched its own well-known path over HTTPS). A job rechecks every `dns_verified` and
 `serving` host every 15 minutes. Until a workspace's current host is `serving`, and again if it
-regresses, its mail and snippet use `SPHERICON_APP_URL` and `SPHERICON_TRACKER_URL`. A host the
+regresses, its mail uses `SPHERICON_LINK_URL` and its snippet `SPHERICON_TRACKER_URL`, each `SPHERICON_APP_URL` when unset. A host the
 workspace replaced or removed after it served is retired: it keeps serving, and `ask` keeps answering
 200, until its CNAME no longer points at the edge or the workspace forgets it. Only then is it reported
 removed to the edge.
@@ -419,6 +419,36 @@ removed to the edge.
 The external API can also live on its own host, such as `api.example.com`, if the proxy rewrites
 `/*` to `/api/*` (`rewrite ^/(.*)$ /api/$1 break;` in nginx, `rewrite * /api{uri}` in Caddy). The
 binary itself stays path-based.
+
+### Hosts for links and for inbound addresses
+
+Links in delivered mail and addresses pasted into a provider cannot be edited later. By default they are
+on `SPHERICON_APP_URL`, the host your team signs in on. Two optional settings move them:
+
+| Setting                | What is on it                                                                                       | Example                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `SPHERICON_LINK_URL`   | Links and uploaded pictures in messages of a workspace whose own tracking domain is not `serving`   | `https://links.example.net`  |
+| `SPHERICON_INGEST_URL` | `/hooks/` and `/sources/`, the addresses you give to providers, stores and data platforms           | `https://ingest.example.com` |
+
+Choose them before the first real message. If other people send through your instance, put links on
+another domain than the app's, not on a subdomain: a registrar can suspend a whole domain over one
+sender's links, and every name under it stops.
+
+Point both hosts at the same proxy and pass the `Host` header on, as for the app:
+
+```
+links.example.net, ingest.example.com {
+  reverse_proxy 127.0.0.1:3000
+}
+```
+
+- Each host serves its own paths and the health checks. The console is not served there.
+- The root of the link host says what the address is and shows `SPHERICON_SUPPORT_EMAIL` for abuse
+  reports, so set it too.
+- Unsubscribe and confirmation pages still open on `SPHERICON_APP_URL`, so recipients must reach it.
+- Addresses given out earlier on `SPHERICON_APP_URL` keep working.
+- A host once used has to go on serving: see
+  [a changed address](/docs/operations/doctor#a-changed-address).
 
 ## Backups and upgrades
 

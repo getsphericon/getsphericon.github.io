@@ -334,7 +334,7 @@ data. Sphericon checks the bearer Key locally and keeps the Workspace and trust 
 As an Owner or Admin, select the platform in the integrations catalog and follow its setup
 instructions. Choose **Connect** to get the **Key**, shown once, and the
 URL to paste into the platform: `https://sphericon.example.com/sources/segment` or
-`https://sphericon.example.com/sources/rudderstack`. Add that URL as a webhook destination in the
+`https://sphericon.example.com/sources/rudderstack` (on `SPHERICON_INGEST_URL` when the instance sets it). Add that URL as a webhook destination in the
 platform and send the Key in an `Authorization: Bearer` header. A Workspace has one Event source per
 platform. **Regenerate Key** stops the old Key at once; **Disconnect** revokes the Key and refuses
 the platform's messages, while its people and settings stay, and connecting again gives a new Key.
