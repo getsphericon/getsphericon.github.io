@@ -152,9 +152,7 @@ reused on every retry.
 
 - Resend the same batch after a lost response. An identical retry is accepted (`204`) and
   each event with a `clientEventId` counts once. Two workspaces may use the same ID.
-  Without a `clientEventId`, each submission normally counts as a separate event. Order
-  completions and named refunds have additional identifiers and reject conflicting retries.
-  See [Orders and revenue](#orders-and-revenue).
+  Without a `clientEventId`, each submission counts as a separate event.
 - When the database cannot be reached, `/collect` answers `503` with a `Retry-After` header (in
   seconds) and the request changes nothing. Wait that long, then send the same batch with the same
   ids; back off exponentially if it keeps answering `503`. A restart of a single-host instance
@@ -372,9 +370,14 @@ even if its timestamp is older.
 
 Sphericon reports what your email earned from the orders your shop sends as events, in the shape
 of the [RudderStack E-Commerce Events spec](https://www.rudderstack.com/docs/event-spec/ecommerce-events-spec/ordering/):
-`Order Completed`, `Order Updated`, `Order Refunded` and `Order Cancelled`. Send them like any
-other event, from the tracker, `/collect` or the API. Sphericon reads `order_id`, `total`,
+`Order Completed`, `Order Updated`, `Order Refunded` and `Order Cancelled`. Send them from your
+server: through the API or an event source. Sphericon reads `order_id`, `total`,
 `currency` and a refund's optional `refund_id`; every other property is kept as sent.
+
+The collect key is public, so an order event sent from the tracker or `/collect` is an ordinary
+event. It can start an automation or match a segment, but it creates no order and adds no revenue.
+If you send the same purchase from both places, give the browser's event another name, such as
+`checkout_finished`, so that an automation on `Order Completed` starts once.
 
 ```json
 {
