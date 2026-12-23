@@ -2,8 +2,8 @@
 title: "Quickstart"
 ---
 
-This walks you from a new account to your first broadcast. The first two steps below, connecting a channel and
-adding a contact, are the **Setup checklist** on the Overview of a new workspace.
+This walks you from a new account to your first broadcast. The **Set up your workspace** checklist on the Overview
+of a new workspace keeps track of the way there.
 
 :::tip[Need an instance?]
 Use [Sphericon Cloud](/docs/guide/cloud), the hosted edition, or [run Sphericon yourself](/docs/self-hosting).
@@ -18,8 +18,15 @@ On a self-hosted Instance, sign-up is open only until the first account exists: 
 new people join by invitation. A Staff member can open it again in the Staff console, see
 [Signing up](/docs/guide/app#signing-up).
 
-The Overview of a new workspace shows the **Setup checklist**: connect a channel and add a contact. A step turns done
-by itself when the thing exists, so you can take them in either order. The checklist goes away once both are done.
+The Overview of a new workspace shows the **Set up your workspace** checklist, with two steps:
+
+- **Set up sending** turns done by itself once a sender for email, SMS or Telegram is ready to send. Until then the
+  checklist says what each sender waits for, such as DNS verification.
+- **Send your first message** starts a broadcast or an automation, or opens API access for transactional email. You can
+  draft while the sender is still being set up.
+
+The checklist goes away for everyone once a provider accepts the workspace's first real message, on any channel. A test
+send does not count. You can also dismiss it, for yourself only.
 
 ## See an email before DNS
 
@@ -39,16 +46,16 @@ your Integration and your domain, to any address you name.
 
 ## The four steps
 
-### 1. Connect an Integration
+### 1. Add a sending provider
 
-In **Settings → Channels → Email** choose **Add integration** and add an SMTP server or an SES-compatible service.
-(**SMS** and **Telegram** have their own pages under **Channels**.) Credentials are stored
-encrypted with your `SPHERICON_ENCRYPTION_KEY`.
+In **Settings → Sending providers** choose **Add provider** and pick the service your mail goes through, such as Amazon
+SES, Postmark or any SMTP server. Providers of SMS and Telegram are on the same page. One form takes the account's
+credentials and its first sender. Credentials are stored encrypted with your `SPHERICON_ENCRYPTION_KEY`.
 
 ### 2. Verify a sending domain
 
 In **Settings → Domains** add a **sending domain** and publish the DKIM record Sphericon
-shows you. Mail to contacts can only be sent from a verified domain: you can save an Integration first, but a broadcast
+shows you. Mail to contacts can only be sent from a verified domain: you can save a sender first, but a broadcast
 will not send or schedule, nor an automation publish, until its sender is on a verified domain. See
 [Deliverability and consent](/docs/guide/deliverability).
 
@@ -58,7 +65,7 @@ shows as waiting for DNS, and you can go on with the next steps and prepare your
 ### 3. Bring in contacts
 
 Either [track your site or product](/docs/guide/tracking) so contacts appear as people identify
-themselves, or create and import them through the [API](/docs/guide/api). One contact completes this step.
+themselves, or create and import them through the [API](/docs/guide/api).
 
 ### 4. Send your first email
 
@@ -66,7 +73,7 @@ themselves, or create and import them through the [API](/docs/guide/api). One co
 2. Create a broadcast, set the sender and subject, and choose an audience. Optionally define a
    [segment](/docs/guide/segments) first and use it as the audience.
 3. Send a test to yourself, then send it or schedule it. Sending to contacts needs a verified
-   sending domain.
+   sending domain and a postal address, which you set in **Settings → General**.
 
 The broadcast report shows sent, opened, clicked and unsubscribed counts. Details are in
 [Sending email](/docs/guide/sending).

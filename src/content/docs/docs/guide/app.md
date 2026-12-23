@@ -9,7 +9,7 @@ the header moves you between workspaces, and **Docs** in the header opens this d
 
 ## Sections
 
-**Overview.** The landing page of a workspace: the setup checklist while the workspace is new,
+**Overview.** The landing page of a workspace: the setup checklist until the workspace sends its first message,
 recent sends, the period's sending and audience, and revenue once the first order arrives.
 
 **Needs attention.** Open this page from the sidebar footer to see what needs action, such as a sending
