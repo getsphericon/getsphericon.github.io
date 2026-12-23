@@ -104,6 +104,7 @@ export default defineConfig({
             { label: 'Shopify', link: '/docs/integrations/shopify' },
             { label: 'HubSpot', link: '/docs/integrations/hubspot' },
             { label: 'Pipedrive', link: '/docs/integrations/pipedrive' },
+            { label: 'Salesforce', link: '/docs/integrations/salesforce' },
             { label: 'Segment', link: '/docs/integrations/segment' },
             { label: 'RudderStack', link: '/docs/integrations/rudderstack' },
           ],
