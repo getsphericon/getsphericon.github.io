@@ -65,7 +65,7 @@ recorded in the Audit log.
 | `telegram.sent`, `telegram.received`, `telegram.clicked`, `telegram.bound`, `telegram.unbound`, `telegram.resubscribed` | Telegram events. |
 | `email.`, `sms.` and `telegram.engagement_tracking_granted` / `_denied` | A contact granted or denied engagement tracking on a channel. |
 | `audit.entry`           | An entry of the Audit log (only when named).        |
-| `needs_attention.opened`, `needs_attention.resolved` | A workspace item started or stopped needing attention (only when named). |
+| `needs_attention.opened`, `needs_attention.resolved` | A **Needs attention** item that blocks sending was opened or resolved (only when named). `data.kind` says what is wrong and `data.object` where: a broadcast or a sending domain, for example, or the workspace itself (`type` is `workspace`), as when its postal address is missing. |
 | _your own actions_      | Every event you record, under the action name used. |
 
 Events you send through `/api/events` or the tracker are delivered under their own action name,

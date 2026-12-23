@@ -9,12 +9,14 @@ the header moves you between workspaces, and **Docs** in the header opens this d
 
 ## Sections
 
-**Overview.** The landing page of a workspace. When something needs attention, the overview shows
-how many items are open and links to **Needs attention**. Below it come the setup checklist while
-the workspace is new (connect a channel and add a contact), recent sends, the period's sending and audience, and revenue once the first order arrives.
+**Overview.** The landing page of a workspace: the setup checklist while the workspace is new,
+recent sends, the period's sending and audience, and revenue once the first order arrives.
 
 **Needs attention.** Open this page from the sidebar footer to see what needs action, such as a sending
-domain that lost its DKIM record, a broadcast on hold or a disabled webhook. The most urgent item
+domain that lost its DKIM record, a workspace that sends email but has no postal address, a broadcast on
+hold or a disabled webhook. Without a postal address no marketing email goes out until you set one in
+**Settings → General**. A badge on the sidebar entry counts the items open on the page; with nothing open
+there is no badge. The most urgent item
 comes first and opens when you enter the page. Select another title to open its details and close
 the previous item. The details explain what happened, list the affected objects and link to where
 you can fix the problem when an action is available.
@@ -89,7 +91,8 @@ a GDPR request. See [Answering a GDPR request](/docs/guide/gdpr).
 **Domains.** The sending domains with the DKIM and DMARC records to publish and, when the Instance has them switched
 on, the tracking domain. Mail to contacts is sent only from a verified sending domain: sending or scheduling a
 broadcast and publishing an automation are refused while the sender's domain is not verified, though an integration
-can be saved first. See [Deliverability and consent](/docs/guide/deliverability).
+can be saved first. A verified domain without a [DMARC record](/docs/guide/deliverability#dmarc) still sends, and
+**Needs attention** lists it as a degraded item. See [Deliverability and consent](/docs/guide/deliverability).
 
 **Tracking.** The snippet to paste into the `<head>` of your site, a way to send a test event from
 your terminal, the installation status that flips once the first event arrives, and the event sources (such as Segment and

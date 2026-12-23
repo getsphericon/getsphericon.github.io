@@ -48,8 +48,9 @@ message with a DKIM key on your sending domain, so alignment comes from DKIM.
 ### DMARC
 
 Sphericon suggests a starting record at `_dmarc.<your domain>`: `v=DMARC1; p=none;`. It only needs
-to exist for the domain to be in good standing with Gmail, Yahoo and Microsoft, and **Needs
-attention** flags a verified domain that has none. Sphericon finds a policy by the
+to exist for the domain to be in good standing with Gmail, Yahoo and Microsoft. **Needs attention**
+lists a verified domain that has none as a degraded item: its mail still goes out, but Gmail and Yahoo
+may reject its bulk mail or put it in spam. Sphericon finds a policy by the
 [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989) tree walk, so a record on a parent domain counts. Past that starting
 record:
 
