@@ -69,8 +69,10 @@ when it does not.
 Every unsubscribe, confirm and tracking link already delivered points at the origin that was
 configured when the mail was sent ([ADR 0036](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0036-paths-embedded-in-sent-mail-and-customer-sites-outlive-a-major.md)).
 Each sent message records that origin; when recent mail carries a different one, `doctor` warns.
-If you moved the Instance on purpose, keep a redirect from the old origin to the new one at the
-reverse proxy; the warning goes away as newer mail replaces the old in the last 200. Mail sent
+If you moved the Instance on purpose, have the reverse proxy go on passing the old origin's requests to
+the Instance, with the path unchanged. Do not redirect them: a redirect is enough for a link a person
+opens, but it loses the `POST` of a one-click unsubscribe and of the callbacks your providers send to
+the old address. The warning goes away as newer mail replaces the old in the last 200. Mail sent
 before this check existed records no origin and is not compared.
 
 Two Workspaces may add the same Sending domain; only one DKIM key can be published at a name, so

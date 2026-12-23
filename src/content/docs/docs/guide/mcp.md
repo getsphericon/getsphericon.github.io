@@ -57,7 +57,8 @@ Sphericon app. Sphericon serves the discovery metadata (RFC 9728 and RFC 8414), 
 registration and PKCE (S256 only).
 
 - Only a workspace **owner or admin** can approve, because approval mints a token.
-- The result is an ordinary API token named `<client> (MCP)`. Its access token lasts one hour and
+- The result is a token named `<client> (MCP)` that works at `/mcp` only: `/api` refuses it with `403`.
+  A script that calls `/api` takes an API token or a personal token. Its access token lasts one hour and
   the connector renews it with a rotating refresh token (30 days, single use; replaying a used one
   revokes the connector). The row stays the same in the workspace settings; revoke it there like
   any other token and both tokens stop working.
