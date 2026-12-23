@@ -38,26 +38,27 @@ A site built with a bundler can import the tracker as a module instead, `@spheri
 `initTracking`, `track`, `identify`, `reset` and the rest are in the
 [browser SDK reference](/docs/sdk/analytics/).
 
-With Tracker consent, the tracker stores a first-party `om_vid` cookie as the visitor id. It batches events and
+With Tracker consent, the tracker stores a first-party `sph_vid_<collect key>` cookie as the visitor id. It batches events and
 flushes them shortly after they are queued and when the page is hidden.
 [Connect your consent banner](/docs/guide/tracker-consent) if the site asks visitors for consent.
 
 ## Send events and identify people
 
-Commands queue on `window._omq`, so you can call them before the script has loaded.
+Commands queue on `window._spq`, so you can call them before the script has loaded.
 
 ```js
-window._omq = window._omq || []
+window._spq = window._spq || []
 
 // Record something a visitor did
-_omq.push(['track', 'viewed_pricing', { plan: 'team' }])
+_spq.push(['track', 'viewed_pricing', { plan: 'team' }])
 
 // Tell sphericon who this visitor is
-_omq.push(['identify', { email: 'ada@example.com', subjectId: 'user_42' }])
+_spq.push(['identify', { email: 'ada@example.com', subjectId: 'user_42' }])
 ```
 
 `identify` binds the visitor to a contact and names its alias keys: `subjectId`, `email` and
-`phone`. Everything that visitor did earlier, while anonymous, is stitched onto the contact, so
+`phone`. A phone that cannot be read as a number is left out when the call names another key.
+Everything that visitor did earlier, while anonymous, is stitched onto the contact, so
 pre-signup behavior becomes visible to segments.
 
 The collect key sits in your page, so anyone can call `identify` with any address. On its own an
@@ -86,7 +87,7 @@ required. `exp` is required and may be at most a day ahead. Pass the token to th
 with the identify:
 
 ```js
-_omq.push(['identify', { identityToken: '<the token your server signed>', traits: { firstName: 'Ada' } }])
+_spq.push(['identify', { identityToken: '<the token your server signed>', traits: { firstName: 'Ada' } }])
 ```
 
 An identify that carries the token is **proven**: the contact's keys are the token's, it fills keys
@@ -100,7 +101,7 @@ When the person signs out, tell the tracker, so the next person on the same brow
 for them:
 
 ```js
-_omq.push(['reset'])
+_spq.push(['reset'])
 ```
 
 `reset` forgets the identity token and starts a new visitor id; events already queued keep the
@@ -136,34 +137,40 @@ the collect key in an `x-collect-key` header:
 
 `/collect` is safe to retry. Give every event in `POST /collect/events` a `clientEventId`: an
 id you choose, unique within the workspace (a UUID), generated once when the event happens and
-reused on every retry.
+reused on every retry. Give the batch the time you send it as `sentAt`, set again on every attempt.
 
 ```json
 {
+  "sentAt": "2026-03-14T09:30:05Z",
   "events": [
     {
       "visitorId": "v_1",
       "action": "viewed_pricing",
+      "occurredAt": "2026-03-14T09:30:00Z",
       "clientEventId": "0b0a3c2e-6f0e-4d0e-9a41-5d0c2f8f6f11"
     }
   ]
 }
 ```
 
-- Resend the same batch after a lost response. An identical retry is accepted (`204`) and
-  each event with a `clientEventId` counts once. Two workspaces may use the same ID.
-  Without a `clientEventId`, each submission counts as a separate event.
+- The answer is `200` with a result per event, in order. An event that is refused (a reserved action,
+  an action over 255 characters, an event over 32 KB) is `failed` with its `error` and does not affect
+  the others. Do not send it again.
+- An event is dated by its age, `sentAt` less `occurredAt`, counted back from the moment it is received,
+  so a client clock that is wrong moves nothing. Without `occurredAt` it happened when it was received.
+- Resend the same events after a lost response: each `clientEventId` counts once. Two workspaces may
+  use the same ID.
 - When the database cannot be reached, `/collect` answers `503` with a `Retry-After` header (in
-  seconds) and the request changes nothing. Wait that long, then send the same batch with the same
+  seconds). Wait that long, then send the same batch with the same
   ids; back off exponentially if it keeps answering `503`. A restart of a single-host instance
   takes seconds, so a few retries cover it.
-- `429` also carries `Retry-After`; retry it the same way. Other `4xx` answers are not retryable:
-  fix the request.
+- `429` also carries `Retry-After`; retry it the same way. Other `4xx` answers refuse the whole batch
+  and are not retryable: fix the request, or split it when it is over the size cap (`413`).
 
 The browser tracker (`t.js`) does this for you: it gives every event a `clientEventId`, keeps
 events it could not send (network error, `429`, `5xx`) in a bounded `localStorage` queue of 100
 events (the oldest is dropped first), retries them with backoff (honouring `Retry-After`) and sends
-what is left on the next page load.
+what is left on the next page load. It retries an `identify` for up to half a minute.
 
 ## Contacts and identity
 

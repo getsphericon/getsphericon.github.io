@@ -33,15 +33,15 @@ visitor is on at that moment. If your site already records that page view when c
 effect, omit the helper's page-view call to avoid counting it twice.
 
 ```js
-window._omq = window._omq || []
+window._spq = window._spq || []
 
 let lastTrackerChoice
 
 function reportTrackerChoice(choice) {
-  window._omq.push(['setTrackerConsent', choice])
+  window._spq.push(['setTrackerConsent', choice])
 
   if (choice === 'granted' && lastTrackerChoice !== 'granted') {
-    window._omq.push(['track', 'page.view', {
+    window._spq.push(['track', 'page.view', {
       path: location.pathname,
       url: location.href,
       title: document.title,
