@@ -102,6 +102,8 @@ export default defineConfig({
             { label: 'Postmark', link: '/docs/integrations/postmark' },
             { label: 'SES', link: '/docs/integrations/ses' },
             { label: 'Shopify', link: '/docs/integrations/shopify' },
+            { label: 'HubSpot', link: '/docs/integrations/hubspot' },
+            { label: 'Pipedrive', link: '/docs/integrations/pipedrive' },
             { label: 'Segment', link: '/docs/integrations/segment' },
             { label: 'RudderStack', link: '/docs/integrations/rudderstack' },
           ],
