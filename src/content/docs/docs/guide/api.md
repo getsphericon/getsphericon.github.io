@@ -213,9 +213,9 @@ result per item, in request order, with its zero-based `index`:
 Contact items have the status `created`, `updated` or `failed`; event items `accepted` or
 `failed`. A failed item carries its `error` shaped like a [problem](#errors) (`code`, `status`,
 `detail` and `errors`, whose pointers are into the request, such as `/contacts/1/email` or
-`/events/1/action`); `error` is `null` on a success. `POST /events` also takes `backfill: true` to
-load history: the events are recorded and segments see them, but no automation enrolls on them
-and no webhook endpoint receives them.
+`/events/1/action`); `error` is `null` on a success. Both also take `backfill: true` to load
+history: it is recorded and segments see it, but no automation enrolls on it and no webhook endpoint
+receives it. See [Loading history into a new setup](/docs/guide/tracking#loading-history-into-a-new-setup).
 A request refused as a whole, such as a body that is not valid or more than 1000 items, is a `400`
 problem. Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
 safe to repeat. An item whose `subjectId` finds a contact replaces its `email` and `phone`; see

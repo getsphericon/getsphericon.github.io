@@ -262,29 +262,59 @@ curl https://sphericon.example.com/api/events \
 
 ### Loading history into a new setup
 
-To bring the events of an earlier system into a new Workspace, send them to `POST /events`
-in chunks of up to 1000 with `"backfill": true`, each with its original `occurredAt` and a
-`clientEventId` of your own (a UUID, or your system's event id):
+Bring the people and the events of an earlier system in this order. `"backfill": true` marks both as
+history: segments see them, but no Automation enrolls on them and no webhook endpoint receives them,
+so loading history never sends mail.
 
-```sh
-curl https://sphericon.example.com/api/events \
-  -H "Authorization: Bearer $SPHERICON_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"backfill":true,"events":[{"action":"order_paid","subjectId":"user_42","occurredAt":"2024-03-01T10:00:00Z","clientEventId":"order-1001"}]}'
-```
+1. **Contacts**, to `POST /contacts/batch` with `"backfill": true`:
 
-- A backfilled event is recorded and segments see it, but no Automation enrolls on it and no
-  webhook endpoint receives it, so loading history never sends mail.
+   ```sh
+   curl https://sphericon.example.com/api/contacts/batch \
+     -H "Authorization: Bearer $SPHERICON_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"backfill":true,"contacts":[{"subjectId":"user_42","email":"ada@example.com","firstName":"Ada","tags":["student"]}]}'
+   ```
+
+   Give each one the `subjectId` its events will name. Without `backfill` every new contact is a live
+   `contact.created`, which starts a welcome Automation. A Member can load a CSV file in the app
+   instead; it is history unless they choose to treat its contacts as new sign-ups.
+
+2. **Opt-outs**, to [`POST /unsubscribes`](/docs/guide/api#recording-and-lifting-an-opt-out), one
+   address per request, before the first broadcast. A CSV import can carry them in a column.
+
+3. **Events**, to `POST /events` with `"backfill": true`, each with its original `occurredAt` and a
+   `clientEventId` of your own (a UUID, or your system's event id):
+
+   ```sh
+   curl https://sphericon.example.com/api/events \
+     -H "Authorization: Bearer $SPHERICON_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"backfill":true,"events":[{"action":"order_paid","subjectId":"user_42","occurredAt":"2024-03-01T10:00:00Z","clientEventId":"order-1001"}]}'
+   ```
+
+   Load the contacts first: an event whose subject matches no contact is stored anonymously and is
+   not linked afterwards.
+
+Size and retry the requests like this:
+
+- **Start with 200 items a request, one request at a time.** The limit is 1000, but each item is
+  written in a transaction of its own and a request may run for 30 seconds, so a small database may
+  not finish a full one. Raise the size while the answers stay within a few seconds. A body is at
+  most 1 MiB by default (`SPHERICON_MAX_BODY_BYTES`).
+- **Read `results`.** The answer is `200` even when some items failed. Send the failed ones again,
+  under a new `Idempotency-Key` if you use one: the old key replays the first answer.
+- **An interrupted load is safe to repeat.** Contacts are matched by their keys, and an event by its
+  `clientEventId`, which is unique within the Workspace. For order events, the financial details of a
+  retry must agree with the original.
+
+What the events of a load must hold:
+
 - Every backfilled event needs an `occurredAt` that has already passed.
 - Without `backfill`, an event whose `occurredAt` is more than 72 hours old is refused with a
   message that names `backfill` (the window is `SPHERICON_EVENT_LIVE_WINDOW`). `/collect` is
   not limited.
-- Reuse each event's `clientEventId` when resending an interrupted load. The id is unique within
-  the Workspace. For order events, the financial details of a retry must agree with the original.
 - Actions starting with `email.`, `marketing.` or `contact.` belong to sphericon and are refused
   from every event you send.
-- Load the Contacts first: an event whose subject matches no Contact is stored anonymously and is
-  not linked afterwards.
 
 ## Event sources for customer data platforms
 
