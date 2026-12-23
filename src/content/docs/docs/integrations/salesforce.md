@@ -25,8 +25,8 @@ You need a Salesforce administrator and an edition with API access.
 
 ## What is imported
 
-Contacts and leads are separate imports: open the one you need, or both. A converted lead is imported
-as the contact it became.
+Contacts and leads are separate imports. A converted lead goes on as a contact, so import both: with
+leads alone, Sphericon does not learn that a person opted out after the lead was converted.
 
 | In Salesforce                          | In Sphericon                                                      |
 | -------------------------------------- | ----------------------------------------------------------------- |
@@ -37,8 +37,8 @@ as the contact it became.
 | A lead's company, industry and status  | `custom.Company`, `custom.Industry`, `custom.Status`              |
 | Your own fields                        | `custom.<API name>`, such as `custom.Score__c`                    |
 
-A phone number that Sphericon cannot read is left out, and so is a text longer than 512 bytes and a
-field whose API name is longer than 40 characters.
+A phone number that Sphericon cannot read is left out, and so are long text areas, texts
+longer than 512 bytes and fields whose API name is longer than 40 characters.
 
 Choose the fields before the first import. After it, Sphericon reads the changed records every hour.
 
@@ -48,8 +48,12 @@ A contact or a lead in Salesforce is not a subscriber by itself. Sphericon impor
 use them in segments, and sends marketing email only to people whose consent is recorded.
 
 If a checkbox on the record says that the person agreed to marketing email, enter its API name, such as
-`Marketing_Consent__c`. People with the box checked are imported as subscribed. An unchecked box is not
-an answer and changes nothing.
+`Marketing_Consent__c`. People with the box checked are imported as subscribed. It has to be a checkbox of
+your own that is unchecked by default and is not a formula, since a box that checks itself is nobody's
+consent.
+
+An unchecked box is not an answer and changes nothing, even if it was checked before. When a person
+withdraws their consent, check **Email Opt Out**.
 
 A person with **Email Opt Out** is unsubscribed in Sphericon too, whatever that checkbox says. Changes
 made in Sphericon are not written back to Salesforce.
@@ -60,4 +64,5 @@ made in Sphericon are not written back to Salesforce.
   organization you connected first.
 - **Permission denied**: the user the app runs as cannot read contacts or leads.
 - **Setup required**: the client credentials flow is not enabled in the policies of the app or has no
-  user, the user cannot read **Email Opt Out**, or the consent field is not a checkbox of that record.
+  user, the user cannot read **Email Opt Out**, or the consent field is not a checkbox that can
+  record consent.
