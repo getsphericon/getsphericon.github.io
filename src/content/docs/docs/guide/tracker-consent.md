@@ -17,7 +17,7 @@ SDK. If your banner blocks the script or the Form host, the forms cannot load.
 | --- | --- |
 | `pending` | The choice is unknown. The tracker leaves any existing Visitor cookie and saved events untouched and unread. |
 | `granted` | The tracker can use the Visitor cookie and send events and Identify calls. |
-| `denied` | Tracking stops. The tracker clears its Visitor cookie and unsent events and tells other open tabs on this site for the same Workspace. If the visitor grants again, tracking starts with a new Visitor. Events already sent stay in the Workspace. |
+| `denied` | Tracking stops. The tracker clears its Visitor cookie, for every subdomain of the site, and this address's unsent events, and tells other open tabs on this address for the same Workspace. If the visitor grants again, tracking starts with a new Visitor. Events already sent stay in the Workspace. |
 
 With the switch on, the Workspace defaults to `pending`. With it off, the default is `granted`.
 An explicit choice from the site takes precedence. Your site or banner must persist the visitor's

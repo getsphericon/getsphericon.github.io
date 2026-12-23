@@ -38,8 +38,9 @@ A site built with a bundler can import the tracker as a module instead, `@spheri
 `initTracking`, `track`, `identify`, `reset` and the rest are in the
 [browser SDK reference](/docs/sdk/analytics/).
 
-With Tracker consent, the tracker stores a first-party `sph_vid_<collect key>` cookie as the visitor id. It batches events and
-flushes them shortly after they are queued and when the page is hidden.
+With Tracker consent, the tracker stores a first-party `sph_vid_<collect key>` cookie as the visitor id. The cookie is
+set on your site's main domain, so `www.example.com` and `shop.example.com` share one visitor. The
+tracker batches events and flushes them shortly after they are queued and when the page is hidden.
 [Connect your consent banner](/docs/guide/tracker-consent) if the site asks visitors for consent.
 
 ## Send events and identify people
@@ -415,6 +416,10 @@ The collect key is public, so an order event sent from the tracker or `/collect`
 event. It can start an automation or match a segment, but it creates no order and adds no revenue.
 If you send the same purchase from both places, give the browser's event another name, such as
 `checkout_finished`, so that an automation on `Order Completed` starts once.
+
+A customer data platform can forward order events too, and sphericon records orders from them.
+Send those from the platform's server source as well: a browser can lose an event or send one that is
+not true.
 
 ```json
 {
