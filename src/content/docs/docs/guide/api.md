@@ -41,8 +41,8 @@ everywhere: in a body and in a webhook payload.
 Create an API token under **Settings → API access**. Each token carries scopes, so you can hand an
 integration only what it needs, for example:
 
-- `contacts:read`, `contacts:write`, and the separate `contacts:erase` to erase a contact (`DELETE /contacts/{id}` and `POST /contacts/erasures`)
-- `contacts:export` to export one contact's data (`POST /contacts/exports`)
+- `contacts:read`, `contacts:write`, and the separate `contacts:erase` to erase a contact (`DELETE /contacts/{id}`), an address (`POST /privacy-erasures`) or an anonymous visitor (`DELETE /visitors/{visitorId}`)
+- `contacts:export` to export one contact's data (`POST /contacts/{id}/data-exports`, or `POST /privacy-data-exports` by email)
 - `suppressions:write` to add a suppression (`POST /suppressions`)
 - `events:write`
 - `segments:read`, `segments:write`; `POST /segments/preview` counts contacts, so it takes `contacts:read` too
@@ -52,7 +52,7 @@ integration only what it needs, for example:
 - `emails:send` for transactional mail, and `messages:read` to read a sent message back (`GET /messages/{id}`)
 - `confirmations:send` to ask a Contact to confirm a double opt-in (`POST /contacts/{id}/confirmation-requests`)
 - `templates:read`, `templates:write`; `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
-- `webhooks:read`, `webhooks:write`, and the separate `webhooks:regenerate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event); an endpoint that selects `audit.entry` also takes `audit:read`
+- `webhooks:read`, `webhooks:write`, and the separate `webhooks:rotate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event); an endpoint that selects `audit.entry` also takes `audit:read`
 - `integrations:read`, `integrations:write` for sending providers (credentials are write-only: no response ever contains a password or secret key)
 - `sending_domains:read`, `sending_domains:write` for sending domains: create one, publish the returned DKIM record, then `POST /sending-domains/{id}/verify` and read the domain to see whether it verified (the DKIM private key is never returned)
 - `tracking_domains:read`, `tracking_domains:write` for the workspace's [tracking domain](/docs/guide/deliverability#tracking-domain): `POST /tracking-domains` sets a host, publish the returned CNAME, then `POST /tracking-domains/{id}/verify`; `tracking_domains:write` needs an Owner or an Admin
@@ -76,23 +76,23 @@ whoever made them, are managed by owners and admins only.
 | Area                | Endpoints                                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
 | Contacts            | `/contacts`, `/contacts/batch`, `/contacts/{id}/tags`, `/contacts/{id}/consent`, `/contacts/{id}/confirmation-requests`, `/contacts/{id}/telegram-start-links` |
-| Privacy             | `/contacts/erasures`, `/contacts/exports`, `/destinations/lookup`                                    |
+| Privacy             | `/privacy-erasures`, `/privacy-data-exports`, `/contacts/{id}/data-exports`, `/visitors/{visitorId}`, `/destination-lookups` |
 | Custom fields, tags | `/custom-fields`, `/tags`                                                                            |
 | Events              | `/events`, `/events/actions`                                                                         |
 | Segments            | `/segments`, `/segments/preview`                                                                     |
 | Templates           | `/templates`                                                                                         |
-| Broadcasts          | `/broadcasts` (one resource for every channel), `…/segment`, `…/schedule`, `…/test-send`, `…/report` |
+| Broadcasts          | `/broadcasts` lists every channel; `/email-broadcasts`, `/sms-broadcasts` and `/telegram-broadcasts` create, read and update, with `…/segment`, `…/schedule`, `…/report` and, for email and SMS, `…/test-send` |
 | Automations         | `/automations`, `…/publish`, `…/revert`, `…/deactivate`, `…/report`                                  |
-| Rules               | `/rules`, `…/publish`, `…/revert`, `…/deactivate`, `…/dry-run`, `/rules/{id}/firings`                |
+| Rules               | `/rules`, `…/publish`, `…/revert`, `…/deactivate`, `…/firing-previews`, `/rules/{id}/firings`        |
 | Enrollments         | `/automations/{id}/enrollments`                                                                      |
-| Transactional       | `/emails`, `/emails/lint`, `/emails/schema`, `/messages/{id}`                                        |
-| Consent             | `/unsubscribes`, `/unsubscribes/lift`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents` |
+| Transactional       | `/emails`, `/email-lint-reports`, `/emails/schema`, `/messages/{id}`                                 |
+| Consent             | `/unsubscribes`, `/unsubscribe-lifts`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents` |
 | Topics              | `/topics`, `…/archive`, `…/unarchive` (scopes `topics:read`, `topics:write`)                         |
 | Sending domains     | `/sending-domains`, `/sending-domains/rates`                                                         |
 | Tracking domains    | `/tracking-domains`                                                                                  |
 | Test inbox          | `/captured-messages`                                                                                 |
-| Integrations        | `/integrations`, `/integrations/{id}/regenerate-key`                                                 |
-| Webhooks            | `/webhooks`, `…/regenerate-secret`, `…/test`                                                         |
+| Integrations        | `/integrations`, `/integrations/{id}/key-rotations`                                                  |
+| Webhooks            | `/webhooks`, `…/secret-rotations`, `…/test-deliveries`, `…/attempts`, `…/redeliveries`               |
 | Workspace           | `/workspace`, `/workspace/sending-rules`, `/workspace/control-group-report`, `/attention`, `/brand-kit`, `/audit-entries` |
 
 ### Example: upsert contacts
@@ -140,24 +140,25 @@ curl -X PATCH https://sphericon.example.com/api/contacts/57 \
   -d '{"firstName":"Ada","city":null}'
 ```
 
-An action that is not an update is `POST /{id}/<verb>`, for example `POST /broadcasts/{id}/cancel`.
+An action that is not an update is `POST /{id}/<verb>`, for example
+`POST /email-broadcasts/{id}/cancel`.
 A resource's state is read-only: you move it by an action. A Broadcast's `sendState`, an Automation's and a Rule's `activityState`, an Enrollment's `progressState`, a Message's `deliveryState` and a Tracking domain's `rotationState` and `servingState` are fields you read and filter by, never ones you write.
 
 ### Scheduling a broadcast
 
-From version 0.15.0, `POST /broadcasts/{id}/schedule` takes a `schedule` of one of two kinds, in place
-of `scheduledAt`. It needs the `broadcasts:send` scope and the broadcast's revision in `If-Match`:
+`POST /email-broadcasts/{id}/schedule`, and the same under `/sms-broadcasts` and
+`/telegram-broadcasts`, takes a `schedule` of one of two kinds. It needs the `broadcasts:send` scope and the broadcast's revision in `If-Match`:
 
 ```sh
 # One moment
-curl https://sphericon.example.com/api/broadcasts/57/schedule \
+curl https://sphericon.example.com/api/email-broadcasts/57/schedule \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -H 'If-Match: "3"' \
   -d '{"schedule":{"kind":"moment","at":"2027-04-01T08:00:00Z"}}'
 
 # 10:00 in each recipient's time zone
-curl https://sphericon.example.com/api/broadcasts/57/schedule \
+curl https://sphericon.example.com/api/email-broadcasts/57/schedule \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -H 'If-Match: "3"' \
@@ -171,19 +172,20 @@ code `local_time_passed`. How such a send behaves is in
 
 ## Pagination
 
-A list takes `limit` (25 by default, at most 100) and `cursor`, and returns the newest first:
+A list takes `page` (from 1, the default) and `pageSize` (25 by default, at most 100), and answers the
+exact totals beside the items:
 
 ```json
-{ "items": [], "nextCursor": null }
+{ "items": [], "totalItems": 0, "totalPages": 0 }
 ```
 
-`nextCursor` is an opaque string, `null` on the last page: pass it as `cursor` to read the next
-page. A list has no total, no `sort` and no field selection; it filters by named parameters of its
-own, such as `channel` or `archived` on Broadcasts and `progressState` on an automation's Enrollments. A set that does not grow with a Workspace's data, such as a
-Sending domain's rates, answers `{ "items": [] }` in one response with no cursor.
+Read pages up to `totalPages`; a page past the last one is empty. History, such as Audit entries and
+Enrollments, comes newest first, and the other lists by ascending id. A list has no `sort` and no
+field selection; it filters by named parameters of its own, such as `channel` or `archived` on Broadcasts and `progressState` on an automation's Enrollments. A set that does not grow with a Workspace's data, such as a
+Sending domain's rates, answers `{ "items": [] }` in one response with no pages.
 
 ```sh
-curl "https://sphericon.example.com/api/contacts?limit=100&cursor=$NEXT_CURSOR" \
+curl "https://sphericon.example.com/api/contacts?page=2&pageSize=100" \
   -H "Authorization: Bearer $SPHERICON_TOKEN"
 ```
 
@@ -273,7 +275,7 @@ when it has no value.
 ## Idempotency
 
 Every `POST` that creates or acts accepts an optional `Idempotency-Key` header (a read-only `POST`
-such as `/contacts/exports`, `/destinations/lookup` or `/segments/preview` does not): a value you
+such as `/privacy-data-exports`, `/destination-lookups` or `/segments/preview` does not): a value you
 choose, such as a UUID, at most 255 characters. The key is held whatever the case of the `Bearer`
 scheme in `Authorization`. Repeating a request with the same key replays the stored
 response without doing the work again, so a retry after a timeout is safe, for example for
@@ -310,7 +312,7 @@ curl https://sphericon.example.com/api/unsubscribes \
 
 A source is `broadcasts`, `everything`, an automation or a Topic (`{"kind":"topic","topicId":"…"}`).
 An opt-out your token records has the `via` `api`. When the person ticks the box again in your own
-account page, `POST /unsubscribes/lift` (same body, `contacts:write`) lifts it. It lifts only an
+account page, `POST /unsubscribe-lifts` (same body, `contacts:write`) lifts it. It lifts only an
 email opt-out an API token recorded: any other (the person's link, a mailbox provider's button, a
 member, an import, a rule's `record_opt_out`) is a `409` `unsubscribe_not_liftable` whose `via` says
 how the person stopped, so your page can tell them how to come back. It lifts no suppression and
@@ -318,11 +320,11 @@ records no confirmation, and it is no MCP tool.
 
 ## Personal data stays out of URLs
 
-An address or a visitor id never travels in a path or a query string, where proxies and traces log
+An email address or a phone number never travels in a path or a query string, where proxies and traces log
 it. To erase or export a contact by email, name it in the body:
-`POST /contacts/erasures` and `POST /contacts/exports` (see
+`POST /privacy-erasures` and `POST /privacy-data-exports` (see
 [Answering a GDPR request](/docs/guide/gdpr)), and to read the state of an address with no Contact,
-`POST /destinations/lookup`. A Contact's own consent is `GET /contacts/{id}/consent`, and the
+`POST /destination-lookups`. A Contact's own consent is `GET /contacts/{id}/consent`, and the
 records themselves are read by id (`GET /suppressions/{id}`, `GET /unsubscribes/{id}`).
 
 ## Operating Sphericon with an agent

@@ -14,23 +14,31 @@ curl https://sphericon.example.com/api/webhooks \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
-  -d '{"url":"https://app.example.com/hooks/sphericon","eventTypes":["email.bounced","email.complained"]}'
+  -d '{"url":"https://app.example.com/hooks/sphericon","eventTypes":[{"kind":"system","action":"email.bounced"},{"kind":"system","action":"email.complained"}]}'
 ```
 
-`eventTypes` filters by event name; leave it empty to receive every event of the workspace.
-`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named, and a token names `audit.entry` only with the `audit:read` scope. `enabled: false` pauses
+`eventTypes` selects events, each by its `kind` and `action`; leave it empty to receive every ordinary
+event of the workspace. The `kind` is `system` for an event Sphericon records, `customer` for an
+action of your own, such as `{"kind":"customer","action":"signed_up"}`, and `operational` for
+`audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, `suppression.added` and
+`suppression.lifted`. The operational ones are delivered only when named: a token names `audit.entry`
+only with the `audit:read` scope, and the suppression ones only with `suppressions:write`. `enabled: false` pauses
 an endpoint without deleting it. The URL must be an absolute `http` or `https` address.
 
-The signing secret is never returned by the API. Read it in the app, where the endpoint is shown.
+Creating or reading an endpoint does not return its signing secret. Read it in the app, where the
+endpoint is shown.
 
 ## Replace the secret and send a test event
 
-If a secret leaks, replace it: `POST /api/webhooks/{id}/regenerate-secret` (token scope
-`webhooks:regenerate`) or **Regenerate secret** in the app. The old secret stops verifying at
-once, so update your receiver with the new one (shown in the app) first or right after.
+If a secret leaks, replace it: `POST /api/webhooks/{id}/secret-rotations` (token scope
+`webhooks:rotate`) or **Rotate secret** in the app. The answer shows the new secret once. It signs at
+once, and the old one signs beside it for 24 hours, with both signatures in one `webhook-signature`
+header, so your receiver verifies with either while you update it. A second rotation in those
+24 hours is refused with `409`.
 
 To check a URL and your signature verification before a real event, send a sample:
-`POST /api/webhooks/{id}/test` with `{"eventType":"contact.created"}` (token scope
+`POST /api/webhooks/{id}/test-deliveries` with
+`{"eventType":{"kind":"system","action":"contact.created"}}` (token scope
 `webhooks:test`), or **Send test event** in the app. The sample is signed like a real delivery and
 sent at once, even to a disabled endpoint. The response says whether the receiver answered 2xx
 (`delivered`), its `status`, and otherwise the error `kind` (`timeout`, `blocked_address`,

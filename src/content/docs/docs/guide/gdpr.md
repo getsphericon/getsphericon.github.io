@@ -14,12 +14,15 @@ Export produces one JSON file with everything held about a single contact. It is
 download, so a contact with many events is fine.
 
 - **Site UI:** open the contact and choose **Export**. Owners and admins can do it.
-- **External API:** `POST /api/contacts/exports` with a body that names the contact by exactly one
-  of `id` or `email`, so no address is ever put in a URL. The token needs the `contacts:export`
-  scope. MCP exposes the same operation.
+- **External API, by email:** `POST /api/privacy-data-exports` with the `email` in the body, so no
+  address is ever put in a URL. It answers `404` when no contact holds the address.
+- **External API, by id:** `POST /api/contacts/{id}/data-exports`, with no body.
+
+Both need the `contacts:export` scope, and MCP exposes both (`privacy_data_exports_create` and
+`contact_data_exports_create`).
 
 ```sh
-curl https://sphericon.example.com/api/contacts/exports \
+curl https://sphericon.example.com/api/privacy-data-exports \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"email":"ada@example.com"}' \
@@ -39,7 +42,7 @@ To show a person the proof of their consent without a full export, read it from 
 /api/contacts/{id}/consent` gives, per channel, the confirmation (when and how the address
 consented, with the wording, source and brand kept), the standing suppression and opt-outs, the
 engagement tracking consent and the history of every address the contact held. For an address that
-holds no contact, `POST /api/destinations/lookup` takes the address in the body and answers its
+holds no contact, `POST /api/destination-lookups` takes the address in the body, as `destination`, and answers its
 suppression, confirmation, unsubscribes and engagement tracking consent. Both need `contacts:read`.
 
 ## Erasure request: erase one contact
@@ -52,19 +55,20 @@ undo it.
 - **Site UI, from an address:** use the Privacy requests section (below).
 - **External API, by id:** `DELETE /api/contacts/{id}` with a token that has the `contacts:erase`
   scope. A token with only `contacts:write` is refused. MCP inherits the scope (`contacts_delete`).
-- **External API, by email or visitor id:** `POST /api/contacts/erasures` with a body that names
-  exactly one of `id`, `email` or `visitorId`, under the same `contacts:erase` scope (MCP:
-  `privacy_erasures_create`). The address travels in the body, never in a URL. By email it erases the contact with that
+- **External API, by email:** `POST /api/privacy-erasures` with the `email` in the body, under the
+  same `contacts:erase` scope (MCP: `privacy_erasures_create`). The address travels in the body, never in a URL. By email it erases the contact with that
   address and also anonymizes the delivery records of an address that never had a contact (for
-  example a one-off transactional send). By `visitorId` it erases the contact the visitor is bound
-  to, or, for an anonymous visitor that never identified, the visitor and its events. A visitor id
+  example a one-off transactional send). It succeeds also when nothing holds the address.
+- **External API, by visitor id:** `DELETE /api/visitors/{visitorId}`, under the same scope (MCP:
+  `visitors_delete`). It erases the contact the visitor is bound to, or, for an anonymous visitor that
+  never identified, the visitor and its events, and succeeds also when nothing is found. A visitor id
   belongs to a [namespace](/docs/guide/tracking#visitor-ids-and-their-namespace): add
-  `visitorNamespace` with the permanent platform ID (for example, `segment` or `rudderstack`)
-  for an id a customer data platform assigned. The default is `tracker`. An identifier that matches nothing in the Workspace is reported as not found.
+  the query parameter `visitorNamespace` with the permanent platform ID (for example, `segment` or `rudderstack`)
+  for an id a customer data platform assigned. The default is `tracker`.
 
 Erasure is synchronous and atomic: it either completes or
-changes nothing, and it answers `204` with no body. A contact in another Workspace is reported as not
-found.
+changes nothing, and it answers `204` with no body. A contact id that names no contact of the Workspace is
+reported as not found.
 
 ### Privacy requests: start from an address
 
