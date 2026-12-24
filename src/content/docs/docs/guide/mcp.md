@@ -91,7 +91,7 @@ captured messages.
 | Contacts             | `contacts_*`, `contact_lookups_create` (find one by email, phone or your own id), `tags_*`, `custom_fields_*`                           |
 | Consent              | `contact_consents_get`, `destination_lookups_create`, `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `topics_*` |
 | Privacy requests     | `contact_data_exports_create`, `privacy_data_exports_create`, `privacy_erasures_create`, `visitors_delete`                              |
-| Events               | `events_record`, `events_actions_list`                                                                                                  |
+| Events               | `events_record`, `events_list`, `events_get`, `events_actions_list`, `events_properties_list`                                           |
 | Segments             | `segments_*`, `segment_versions_*`, `segment_uses_list`                                                                                 |
 | Writing mail         | `templates_*`, `brand_get`, `email_schema`, `email_lint_reports_create`                                                                 |
 | Broadcasts           | `broadcasts_list` for every channel, then `email_broadcasts_*`, `sms_broadcasts_*` and `telegram_broadcasts_*`                          |
@@ -104,6 +104,11 @@ captured messages.
 | Connected services   | `providers_list`, `connections_*`, `stream_imports_*`, `business_event_deliveries_*`                                                    |
 | Webhooks             | `webhooks_*`, `webhook_attempts_*`, `webhook_redeliveries_create`                                                                       |
 | Test inbox           | `captured_messages_*`                                                                                                                   |
+
+The event tools let an agent check that your server's events arrive (`events_list`, then `events_get` for one
+event with its properties), and see what an action's properties hold before it writes a condition over them
+(`events_properties_list`). One scope, `events:read`, opens all these reads. An event can hold personal
+data, such as an address or an order: leave the scope out for an agent that should not see it.
 
 A client is shown only the tools its token may call: a tool whose scope the token lacks is not listed,
 and a call of it fails with `403` like the same call over `/api`.

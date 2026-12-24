@@ -111,9 +111,9 @@ would send from a From on no verified sending domain: a step has no From of its 
 Integration's. A step through a Test inbox is never refused. The `activityState` of an automation (and
 of a rule) is `active` or `inactive`.
 
-**Results.** The automation's report shows its emails' engagement and, over a period of 7, 14, 30
-or 90 days, how many enrollments began, completed, reached the goal, left early or failed, and the
-revenue credited to it (see [Orders and revenue](/docs/guide/tracking#orders-and-revenue)).
+**Results.** The automation's report shows its emails' engagement and, over the last 7, 30
+or 90 days or any dates you pick, up to 366 days, how many enrollments began, completed, reached the
+goal, left early or failed, and the revenue credited to it (see [Orders and revenue](/docs/guide/tracking#orders-and-revenue)).
 
 ## Rules
 

@@ -185,6 +185,7 @@ it ages out under your backup rotation. Two obligations follow:
    this is your own policy) and say so in your privacy policy.
 2. **A restore must re-apply erasures.** After restoring a backup, erase again every contact erased
    since that backup was taken, before the data is used. The ledger is the `contact.erased` events
-   recorded in the Workspace's event log (action `contact.erased`; the external API only writes events, so read them from the database or the Site app) together with your own request
+   recorded in the Workspace's event log (list them with `GET /events?action=contact.erased` and the
+   `events:read` scope, or in the app under **Live Events**) together with your own request
    records. Because the stored events deliberately carry no identifier, map each one back to the
    person through your request records, or through the `subjectId` your webhook receivers logged.

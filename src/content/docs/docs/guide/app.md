@@ -61,9 +61,10 @@ See [Sending email](/docs/guide/sending#rules).
 **Transactional emails.** The log of single emails your app triggered over the
 [API](/docs/guide/api): recipient, status, send time and the error when delivery failed.
 
-**Analytics.** A group of reports over the last 7, 30 or 90 days, counted by calendar day in the workspace time
-zone: email metrics, clicks by link, opens by hour, new people, subscribed people, events and recent
-activity.
+**Analytics.** A group of reports over the last 7, 30 or 90 days or any dates you pick, up to 366 days, each
+compared with as many days just before. Days are counted in the workspace time zone, and a chart of more than
+92 days has a point per week. The reports: email metrics, clicks by link, opens by hour, new people,
+subscribed people, events and recent activity.
 
 **Live Events.** The live feed of events arriving in the workspace, from the tracker, the API and
 Sphericon's own delivery events. Filter by action and open an event to see its properties.

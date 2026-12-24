@@ -78,7 +78,7 @@ whoever made them, are managed by owners and admins only.
 | Contacts            | `/contacts`, `/contacts/batch`, `/contacts/{id}/tags`, `/contacts/{id}/consent`, `/contacts/{id}/confirmation-requests`, `/contacts/{id}/telegram-start-links` |
 | Privacy             | `/privacy-erasures`, `/privacy-data-exports`, `/contacts/{id}/data-exports`, `/visitors/{visitorId}`, `/destination-lookups` |
 | Custom fields, tags | `/custom-fields`, `/tags`                                                                            |
-| Events              | `/events`, `/events/actions`                                                                         |
+| Events              | `/events`, `/events/{eventId}`, `/events/actions`, `/events/properties`                              |
 | Segments            | `/segments`, `/segments/preview`                                                                     |
 | Templates           | `/templates`                                                                                         |
 | Broadcasts          | `/broadcasts` lists every channel; `/email-broadcasts`, `/sms-broadcasts` and `/telegram-broadcasts` create, read and update, with `…/segment`, `…/schedule`, `…/report` and, for email and SMS, `…/test-send` |
