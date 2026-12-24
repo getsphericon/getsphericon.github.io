@@ -41,7 +41,8 @@ To try it, send a test lead with Meta's
 ## What a lead becomes
 
 A lead creates a Contact, or finds the one with the same email address and fills in what it lacks: first
-name, last name and phone. A lead without an email address records nothing.
+name, last name and phone. A work email counts when the form asks for no other. A lead without an email
+address records nothing.
 
 The Contact gets the event `Lead Form Submitted`:
 
@@ -76,3 +77,5 @@ before that keep no consent.
 
 - Only leads submitted after you turn on **Leads** are received. Import earlier ones from a CSV file.
 - If Sphericon cannot be reached, Meta repeats a delivery for up to 36 hours.
+- A lead that Meta does not let Sphericon read is retried, then kept as failed in the Page's deliveries,
+  where you can retry it.
