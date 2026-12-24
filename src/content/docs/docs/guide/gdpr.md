@@ -120,9 +120,10 @@ Erasure also stops what was about to happen to the person, in the same transacti
 | The contact, its tags and custom field values            | Deleted                                                                                            |
 | Visitors (anonymous devices) bound to the contact        | Deleted                                                                                            |
 | Events you tracked for the contact                       | Deleted                                                                                            |
-| `marketing.confirmed` events and the confirmation record | Deleted (a new confirmation is needed if the person returns)                                       |
+| `email.confirmed` and `sms.confirmed` events and the confirmation record | Deleted (a new confirmation is needed if the person returns)                                       |
 | Automation runs                                          | Deleted                                                                                            |
-| System events: `email.*` and `contact.created`           | Kept as anonymous rows: identity cleared, properties reduced to the sending domain and bounce kind |
+| System events of messages and opt-outs (`message.sent`, `email.opened`, `email.bounced`, `email.unsubscribed` and the like) and `contact.created` | Kept as anonymous rows: identity cleared, properties reduced to facts such as the channel, the sending domain, the reason and the bounce kind |
+| Other system events: tags and fields, automations, on-site forms, messages the person sent, tracking consent they gave | Deleted |
 | Outbound messages and broadcast recipients               | Kept as anonymous rows: address and contact reference cleared                                      |
 | Unsubscribes and suppressions                            | Kept with the plain address, contact reference cleared                                             |
 

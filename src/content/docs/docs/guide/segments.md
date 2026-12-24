@@ -18,7 +18,7 @@ look at:
 - **Tags**: whether the contact has a tag or not. A tag name matches across Unicode forms and
   case: `VIP` and `vip`, or a composed and a decomposed accent, are one tag.
 - **Events**: whether the contact did, or did not do, something, or did it at least or at most
-  N times, optionally within the last N days. Because delivery facts are events, you can target on `email.opened` or `email.clicked`
+  N times, optionally within the last N days. Because delivery facts are events, you can target on `email.opened` or `message.clicked`
   the same way.
 - **Orders**: what the contact bought, read from their Orders rather than counted from order
   events (see [Orders and revenue](/docs/guide/tracking#orders-and-revenue)). Choose **Number of

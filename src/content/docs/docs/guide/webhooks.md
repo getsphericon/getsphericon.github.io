@@ -47,32 +47,43 @@ recorded in the Audit log.
 
 ## Events
 
-| Event                   | When                                                |
-| ----------------------- | --------------------------------------------------- |
-| `contact.created`       | A new contact is created.                           |
-| `email.sent`            | A message was handed to the transport.              |
-| `email.delivered`       | The provider reported a message delivered.          |
-| `email.delayed`         | The provider reported a delivery as delayed.        |
-| `email.dropped`         | The provider dropped a message before sending it.   |
-| `email.opened`          | A recipient opened a message.                       |
-| `email.clicked`         | A recipient clicked a tracked link.                 |
-| `email.unsubscribed`    | A recipient unsubscribed; `topicId` names the Topic when they left one. |
-| `sms.unsubscribed`      | A contact's number stopped receiving texts.         |
-| `telegram.unsubscribed` | A contact stopped Telegram messages.                |
-| `email.bounced`         | A message bounced; `bounceKind` says how.           |
-| `email.complained`      | A recipient reported a message as spam.             |
-| `marketing.confirmed`   | A contact confirmed their double opt-in.            |
-| `contact.erased`        | A contact was erased.                               |
+A `message.` event is recorded for every channel that reports it, and its `data.channel` says which one:
+`email`, `sms` or `telegram`. To receive it for some channels only, name them:
+`{"kind":"system","action":"message.sent","channels":["email"]}`.
+
+| Event | When |
+| ----- | ---- |
+| `contact.created` | A new contact is created. |
+| `contact.erased` | A contact was erased. |
 | `contact.tagged`, `contact.untagged` | A tag was applied to or removed from a contact. |
-| `contact.field_changed` | A custom field of a contact changed.                |
-| `contact.consent_superseded` | A newer consent observation replaced an earlier one. |
+| `contact.field_changed` | A field of a contact changed. |
+| `contact.consent_superseded` | A consent observation arrived that is older than the standing one. It changed nothing. |
 | `contact.opt_outs_carried` | A contact's email or phone changed, and its earlier opt-outs were recorded for the new one. Not an unsubscribe. |
-| `email.resubscribed`    | An address returned after an unsubscribe: `via` is `confirmation`, `page` or `api`; `topicId` names a Topic. |
-| `automation.enrolled`, `automation.completed`, `automation.goal_reached`, `automation.exited` | A contact's enrollment in an automation moved. |
-| `sms.sent`, `sms.delivered`, `sms.undelivered`, `sms.received`, `sms.clicked`, `sms.confirmed` | Text message events. |
-| `telegram.sent`, `telegram.received`, `telegram.clicked`, `telegram.bound`, `telegram.unbound`, `telegram.resubscribed` | Telegram events. |
+| `message.sent` | The provider accepted a message. |
+| `message.skipped` | A message was not sent, on purpose; `reason` says why, such as `suppressed` or `frequency_cap`. |
+| `message.failed` | A message failed for good; `reason` says why, such as `provider_refused`. |
+| `message.unconfirmed` | The provider may have accepted a message, but its answer is unknown. |
+| `message.delivered` | The provider reported an email or a text delivered. |
+| `message.undelivered` | The provider reported that a text did not reach the person; `errorCode` is its code. |
+| `message.clicked` | A tracked link in a message was clicked; `url` is the link. |
+| `email.opened` | A recipient opened an email. |
+| `email.delayed` | The recipient's server deferred an email. |
+| `email.dropped` | The provider dropped an email without sending it. |
+| `email.bounced` | An email bounced; `bounceKind` says how. |
+| `email.complained` | A recipient reported an email as spam. |
+| `email.confirmed`, `sms.confirmed` | A contact confirmed their address or number for marketing. |
+| `email.unsubscribed` | A recipient unsubscribed; `topicId` names the Topic when they left one. |
+| `sms.unsubscribed` | A contact's number stopped receiving marketing texts. |
+| `telegram.unsubscribed` | A contact stopped Telegram marketing. |
+| `email.resubscribed` | An address returned after an unsubscribe: `via` is `confirmation`, `page` or `api`; `topicId` names a Topic. |
+| `telegram.resubscribed` | A contact returned to Telegram messages; `via` says how. |
+| `sms.received`, `telegram.received` | A contact sent you a message; `text` is what they wrote. |
+| `telegram.bound`, `telegram.unbound` | A Telegram chat was bound to a contact or moved away from it. |
 | `email.`, `sms.` and `telegram.engagement_tracking_granted` / `_denied` | A contact granted or denied engagement tracking on a channel. |
-| `audit.entry`           | An entry of the Audit log (only when named).        |
+| `automation.enrolled`, `automation.completed`, `automation.goal_reached`, `automation.exited`, `automation.failed` | A contact's enrollment in an automation moved or ended. |
+| `onsite_form.shown`, `onsite_form.closed`, `onsite_form.clicked`, `onsite_form.submitted` | A visitor saw an on-site form or acted on it. |
+| `suppression.added`, `suppression.lifted` | An address or a number was suppressed, or its suppression was lifted (only when named). |
+| `audit.entry` | An entry of the Audit log (only when named). |
 | `needs_attention.opened`, `needs_attention.resolved` | A **Needs attention** item that blocks sending was opened or resolved (only when named). `data.kind` says what is wrong and `data.object` where: a broadcast or a sending domain, for example, or the workspace itself (`type` is `workspace`), as when its postal address is missing. |
 | _your own actions_      | Every event you record, under the action name used. |
 
@@ -86,7 +97,7 @@ Each delivery is a `POST` with a JSON body:
 ```json
 {
   "id": "0b6f3f0e-…",
-  "type": "email.clicked",
+  "type": "message.clicked",
   "occurredAt": "2026-10-09T12:30:00Z",
   "workspaceId": "7",
   "subject": "ada@example.com",
@@ -104,8 +115,9 @@ The `data` of `email.bounced` has a `bounceKind`: `hard`, `soft`, or `sender` fo
 [Sender rejection](/docs/guide/deliverability#sender-rejections). With `sender` the address is fine, so do
 not delete it on your side. `statusCode` is the enhanced status code, when the provider gave one.
 
-A custom event's `data` has `contactId`, `visitorId`, `visitorNamespace` (`tracker`, `segment` or
+The `data` of a custom event and of an `onsite_form.` one has `contactId`, `visitorId`, `visitorNamespace` (`tracker`, `segment` or
 `rudderstack`; `null` without a visitor), `subjectId`, `email`, `phone` and `properties`.
+The `data` of a `suppression.` event has `suppressionId`, `channel`, `reason` and `origin`.
 `contact.erased` carries the erased person's keys so you can erase your own copies: `subjectId`,
 `identifierKind`, `requesterKind`, `requesterId`, `contactId`, `emailHash`, `phoneHash` and
 `visitors`, a list of `{ "visitorId": "…", "namespace": "tracker" }` for each anonymous device

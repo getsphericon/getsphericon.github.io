@@ -203,7 +203,7 @@ address. Only the person lifts a refusal, with one exception for the API below.
 
 Confirmed opt-in is a workspace policy, off by default. When it is on, an address has to confirm
 before marketing mail reaches it. The confirmation is recorded as an immutable
-`marketing.confirmed` event, which gives you proof of consent and can also trigger a welcome
+`email.confirmed` event, which gives you proof of consent and can also trigger a welcome
 automation.
 
 Only a double opt-in confirmation (the person clicked the link you sent to their address) shows that the
