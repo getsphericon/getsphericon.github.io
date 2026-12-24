@@ -3,16 +3,19 @@ title: "The Sphericon app"
 ---
 
 Everything in the app happens inside a [workspace](/docs/guide/introduction#the-model-in-five-ideas).
-The sidebar lists its sections, some of them grouped (**People**, **Emails**, **Analytics**), with **Needs attention**
-and **Settings** at its foot; **Settings** has a sidebar of its own. The workspace switcher in
-the header moves you between workspaces, and **Docs** in the header opens this documentation.
+The sidebar reads from the top. The workspace's menu shows which workspace you are in: switch to another
+one, create one, restore a deleted one or open **Team** from it. Below it are the sections, some of them
+grouped (**People**, **Emails**, **Analytics**), and the navigation ends with **Needs attention** and
+**Settings**; **Settings** has a sidebar of its own. At the foot is your own menu, with **Profile**,
+**Security**, **Docs**, which opens this documentation, and **Sign out**. The header shows the path to the
+page you are on.
 
 ## Sections
 
 **Overview.** The landing page of a workspace: the setup checklist until the workspace sends its first message,
 recent sends, the period's sending and audience, and revenue once the first order arrives.
 
-**Needs attention.** Open this page from the sidebar footer to see what needs action, such as a sending
+**Needs attention.** Open this page from the sidebar, above **Settings**, to see what needs action, such as a sending
 domain that lost its DKIM record, a workspace that sends email but has no postal address, a broadcast on
 hold or a disabled webhook. Without a postal address no marketing email goes out until you set one in
 **Settings → General**. A badge on the sidebar entry counts the items open on the page; with nothing open
