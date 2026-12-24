@@ -223,8 +223,8 @@ docker run --rm \
 # then recreate the container
 ```
 
-With the [Compose file](/docs/self-hosting#docker-compose-recommended), set the new `SPHERICON_VERSION` in `.env`, then
-`docker compose pull` and `docker compose up -d`: its `migrate` service runs before the app is replaced.
+With the [Compose file](/docs/self-hosting#docker-compose-recommended), download the `compose.yaml` of the new release
+over the old one and run `docker compose up -d`: its `migrate` service runs before the app is replaced.
 
 Use an explicit version tag in production, never `latest`, so a restart does not upgrade you by
 accident. With several replicas leave `SPHERICON_DB_AUTO_MIGRATE` off, so a heavy migration never

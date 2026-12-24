@@ -4,8 +4,8 @@ title: "Self-hosting Sphericon"
 
 Sphericon is **one program and one database**: a Go binary (or Docker image) with the web app, the
 tracker snippet and the migrations built in, and PostgreSQL. There is no Redis and no separate worker;
-only the pictures Members upload need somewhere to live besides the database (a directory or an
-object store, `SPHERICON_BLOB_URL`), and upload is off until you set it.
+its keys and the pictures Members upload need somewhere to live besides the database: one directory, or an
+object store for the pictures.
 
 > Would rather not run it? [Sphericon Cloud](/docs/guide/cloud) is the hosted edition.
 
@@ -18,105 +18,106 @@ You need:
 
 ## Quick start
 
-Pick one way. Each takes about five minutes and ends with the same running Instance. Three settings
-are needed everywhere (the whole list is in the [Configuration reference](/docs/configuration), but you will
-not need most of it):
+### Try it on your machine
 
-| Setting                    | What to put there                                                            |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| `SPHERICON_DATABASE_URL`   | The PostgreSQL connection string.                                            |
-| `SPHERICON_JWT_SECRET`     | A random value: `openssl rand -hex 32`.                                      |
-| `SPHERICON_ENCRYPTION_KEY` | A key you create once: `sphericon genkey` (see [below](#generate-the-keys)). |
+With Docker Compose, which runs PostgreSQL, the migrations and the app together:
 
-and `SPHERICON_APP_URL`, the public `https://` origin, so links in your mail point at the right place.
+```sh
+curl -fsSLO https://github.com/getsphericon/sphericon/releases/latest/download/compose.yaml
+docker compose up -d
+```
 
-### Docker Compose (recommended)
+Open `http://localhost:3000` and create your account. Nothing has to be set: the first start makes the
+encryption key and the session secret. `docker compose down --volumes` removes it all, the data included.
 
-Runs PostgreSQL, the migrations and the app together.
+<a id="docker-compose-recommended"></a>
 
-1. Download the Compose file and the example environment:
+### Install on a server with Docker Compose
 
-   ```sh
-   curl -fsSLO https://raw.githubusercontent.com/getsphericon/sphericon/main/compose.yaml
-   curl -fsSL https://raw.githubusercontent.com/getsphericon/sphericon/main/compose.env.example -o .env
-   ```
-
-2. Fill in `.env`: `POSTGRES_PASSWORD`, `SPHERICON_JWT_SECRET` (`openssl rand -hex 32`) and
-   `SPHERICON_ENCRYPTION_KEY` (`docker run --rm ghcr.io/getsphericon/sphericon:latest genkey`). Back the
-   encryption key up with your database.
-3. Start it:
+1. Point your domain, such as `mail.example.com`, at the server and open ports 80 and 443.
+2. Download the file, as above, and put two lines into a file named `.env` beside it:
 
    ```sh
-   docker compose up -d
-   ```
-
-4. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000. The Compose file publishes
-   it on `127.0.0.1` only, for a proxy on the same host; for one elsewhere, see
-   [a proxy in another container or on another host](#a-proxy-in-another-container-or-on-another-host).
-5. Go to [First run](#first-run) to create your account.
-
-### Docker
-
-You already have PostgreSQL somewhere.
-
-1. Generate the secrets:
-
-   ```sh
-   openssl rand -hex 32                                              # SPHERICON_JWT_SECRET
-   docker run --rm ghcr.io/getsphericon/sphericon:latest genkey      # SPHERICON_ENCRYPTION_KEY
-   ```
-
-2. Run the image, which migrates the database on start:
-
-   ```sh
-   docker run -d --name sphericon -p 127.0.0.1:3000:3000 --stop-timeout 40 \
-     -e SPHERICON_ENV=production \
-     -e SPHERICON_DATABASE_URL="postgres://user:pass@db:5432/sphericon?sslmode=require" \
-     -e SPHERICON_JWT_SECRET="<from step 1>" \
-     -e SPHERICON_ENCRYPTION_KEY="<from step 1>" \
-     -e SPHERICON_APP_URL="https://mail.example.com" \
-     -e SPHERICON_DB_AUTO_MIGRATE=true \
-     ghcr.io/getsphericon/sphericon:latest
-   ```
-
-   `--stop-timeout 40` gives sphericon time to hand its running jobs back to the queue on a stop:
-   Docker kills a container 10 seconds after the stop signal by default, and a shutdown takes up to
-   30. The `compose.yaml` above and the Helm chart set the same 40 seconds.
-
-3. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000. The command publishes it
-   on `127.0.0.1` only, for a proxy on the same host; for one elsewhere, see
-   [a proxy in another container or on another host](#a-proxy-in-another-container-or-on-another-host).
-4. Go to [First run](#first-run).
-
-### Binary with systemd
-
-1. Download the release for your platform from the
-   [releases page](https://github.com/getsphericon/sphericon/releases) and install it as
-   `/usr/local/bin/sphericon`.
-2. Put the settings in a file only root can read, `/etc/sphericon/env`:
-
-   ```sh
-   sudo install -m 600 -o root /dev/null /etc/sphericon/env
-   ```
-
-   ```ini
-   SPHERICON_ENV=production
-   SPHERICON_DATABASE_URL=postgres://user:pass@host:5432/sphericon?sslmode=require
-   SPHERICON_JWT_SECRET=<openssl rand -hex 32>
-   SPHERICON_ENCRYPTION_KEY=<sphericon genkey>
    SPHERICON_APP_URL=https://mail.example.com
+   COMPOSE_PROFILES=https
    ```
 
-3. Install the [systemd unit](#systemd) and start it:
+   The second line runs [Caddy](https://caddyserver.com), which gets and renews the certificate. Leave it out when
+   the server has a proxy already, and [point that proxy at port 3000](#https-and-reverse-proxy).
+3. Start it: `docker compose up -d`.
+4. Open your address and create your account right away: until then anyone who finds it can
+   ([First run](#first-run)).
+5. Back up the keys, apart from the database:
+
+   ```sh
+   docker compose exec sphericon sphericon keys
+   ```
+
+### Install on a server without Docker
+
+A `.deb` for Debian and Ubuntu and an `.rpm` for RHEL and its relatives, for `amd64` and `arm64`, carry the program
+and its systemd service. These steps use a PostgreSQL on the same server.
+
+1. Install PostgreSQL and the package:
+
+   ```sh
+   sudo apt install postgresql
+   curl -fsSLO https://github.com/getsphericon/sphericon/releases/latest/download/sphericon_linux_amd64.deb
+   sudo dpkg -i sphericon_linux_amd64.deb
+   ```
+
+2. Make the database. The service reaches it over the local socket, so there is no password:
+
+   ```sh
+   sudo -u postgres createuser sphericon
+   sudo -u postgres createdb -O sphericon sphericon
+   ```
+
+3. Set `SPHERICON_APP_URL=https://mail.example.com` in `/etc/sphericon/env`, and `SPHERICON_DATABASE_URL` there when
+   the database is somewhere else. Then start the service:
 
    ```sh
    sudo systemctl enable --now sphericon
    ```
 
-4. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000.
-5. Go to [First run](#first-run).
+4. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000 and create your account
+   ([First run](#first-run)). [systemd](#systemd) has the backup of the keys and the upgrades.
 
-To try it without systemd, export the same variables and run `./sphericon migrate`, then `./sphericon`.
+### One binary
+
+The [release archives](https://github.com/getsphericon/sphericon/releases) hold one program, for Linux and macOS. It needs
+a database and a directory for its own files:
+
+```sh
+SPHERICON_DATABASE_URL=postgres://user:pass@localhost:5432/sphericon SPHERICON_DATA_DIR=./data ./sphericon
+```
+
+It makes the directory, its keys and the tables, and serves `http://localhost:3000`.
+
+### Docker
+
+You already have PostgreSQL somewhere.
+
+1. Run the image. The `sphericon` volume holds the keys and the uploaded pictures, and the database is
+   migrated on start:
+
+   ```sh
+   docker run -d --name sphericon -p 127.0.0.1:3000:3000 --stop-timeout 40 \
+     -v sphericon:/var/lib/sphericon -e SPHERICON_DATA_DIR=/var/lib/sphericon \
+     -e SPHERICON_DATABASE_URL="postgres://user:pass@db:5432/sphericon?sslmode=require" \
+     -e SPHERICON_APP_URL="https://mail.example.com" \
+     ghcr.io/getsphericon/sphericon:latest
+   ```
+
+   `--stop-timeout 40` gives sphericon time to hand its running jobs back to the queue on a stop:
+   Docker kills a container 10 seconds after the stop signal by default, and a shutdown takes up to
+   30. The Compose file, the packages and the Helm chart set the same 40 seconds.
+
+2. Back up the keys: `docker exec sphericon sphericon keys`.
+3. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000. The command publishes it
+   on `127.0.0.1` only, for a proxy on the same host; for one elsewhere, see
+   [a proxy in another container or on another host](#a-proxy-in-another-container-or-on-another-host).
+4. Go to [First run](#first-run).
 
 ### Kubernetes
 
@@ -133,7 +134,7 @@ To try it without systemd, export the same variables and run `./sphericon migrat
 
    ```sh
    helm install sphericon oci://ghcr.io/getsphericon/charts/sphericon \
-     --version 0.12.0 --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
+     --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
    ```
 
 3. Expose the Service through your ingress with TLS, then go to [First run](#first-run). The
@@ -207,7 +208,12 @@ default).
 
 ## Generate the keys
 
-Both secrets are random values you create once and keep:
+With `SPHERICON_DATA_DIR`, which the Compose file and the packages set, the first start makes both keys and
+keeps them in `keys/` there; `sphericon keys` prints them for a backup. It makes them for a new database only. When the
+directory is lost, the server refuses to start instead of making others: put the directory back, or set the
+two variables from your backup.
+
+Everywhere else, on Kubernetes above all, they are random values you create once and set:
 
 ```sh
 openssl rand -hex 32          # SPHERICON_JWT_SECRET
@@ -222,7 +228,8 @@ with another one ([when the key does not fit](/docs/operations/security#wrong-en
 
 Migrations are embedded in the binary. You apply them one of two ways:
 
-- **Single replica:** set `SPHERICON_DB_AUTO_MIGRATE=true` and the binary migrates on startup.
+- **Single replica:** set `SPHERICON_DB_AUTO_MIGRATE=true` and the binary migrates on startup. It is on by itself
+  with `SPHERICON_DATA_DIR`.
 - **Multiple replicas:** leave `SPHERICON_DB_AUTO_MIGRATE` off, so a heavy migration never runs
   under an orchestrator's liveness probe. Run the migration step once before rolling out the new
   version:
@@ -252,20 +259,40 @@ once the process is serving.
 
 The `compose.yaml` from the quick start runs Postgres (18, in a named volume), a one-shot `migrate` service
 (`sphericon migrate`, exits 0) and the app, which starts only after Postgres is healthy and `migrate`
-has succeeded. The app keeps the image's `HEALTHCHECK`. Uploaded pictures go to an `uploads` volume
-(`SPHERICON_BLOB_URL`) that you back up with the database. Mailpit is not included: configure an SMTP or
+has succeeded. The app keeps the image's `HEALTHCHECK`. The keys and the uploaded pictures are on the volumes
+`keys` and `uploads`, which you back up with the database. Mailpit is not included: configure an SMTP or
 SES provider in the app.
 
-`.env` lists the required variables only; any other variable from the [Configuration reference](/docs/configuration) goes into the
-`environment` block of the `x-sphericon` anchor in `compose.yaml`. `SPHERICON_VERSION` in `.env` picks the
-image tag (pin a release). To upgrade, back up, set the new tag, then `docker compose pull` and
-`docker compose up -d`: `up` re-runs `migrate` first, and the app is recreated once it succeeds. See
-[Upgrading](/docs/operations/upgrading#docker) for the Majors and refusals.
+Every setting of the [Configuration reference](/docs/configuration) goes into `.env`; the app reads the file as a
+whole, and `compose.yaml` stays as you downloaded it. Put a value that contains `$` in single quotes. PostgreSQL
+publishes no port and has a default password; to use your own, set `POSTGRES_PASSWORD` (letters and digits) before the first start.
+
+Each release has its own `compose.yaml`, with its version inside. To upgrade, back up, download the new file
+over the old one and run `docker compose up -d`: `migrate` runs first, and the app is recreated once it
+succeeds. See [Upgrading](/docs/operations/upgrading#docker) for the Majors and refusals.
+
+An installation made with an older file, which had `SPHERICON_VERSION` and both keys in `.env`: keep the keys and the
+password there, remove `SPHERICON_VERSION`, and move what you added to the `environment` block into `.env`.
 
 ## systemd
 
-For the bare binary, a unit keeps it running and restarts it on failure. Put the environment in a
-file only root can read:
+The packages install a unit, a system user `sphericon`, the settings in `/etc/sphericon/env` and the data directory
+`/var/lib/sphericon`. After a change of the settings run `sudo systemctl restart sphericon`; change the unit itself with
+`sudo systemctl edit sphericon`.
+
+A command of the program needs the same user and settings as the service:
+
+```sh
+sudo systemd-run --pipe --wait --quiet -p User=sphericon -p EnvironmentFile=/etc/sphericon/env sphericon keys
+```
+
+`keys` prints the keys for a backup; `doctor` and the other commands run the same way.
+
+To upgrade a package, back up, download the new one and install it over the old (`sudo dpkg -i`, or `sudo rpm -U`). It keeps
+your settings and restarts the service, which migrates the database on start. Removing the package keeps the settings
+you changed and the data.
+
+For the binary of a release archive, write the unit yourself, with a user and a settings file of your own:
 
 ```ini
 # /etc/systemd/system/sphericon.service
@@ -277,22 +304,22 @@ Wants=network-online.target
 [Service]
 User=sphericon
 EnvironmentFile=/etc/sphericon/env
-ExecStartPre=/usr/local/bin/sphericon migrate
 ExecStart=/usr/local/bin/sphericon
+StateDirectory=sphericon
 Restart=on-failure
+TimeoutStopSec=40
 NoNewPrivileges=true
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-```sh
-sudo install -m 600 -o root /dev/null /etc/sphericon/env   # then add KEY=value lines
-sudo systemctl enable --now sphericon
+```ini
+# /etc/sphericon/env, readable by root only
+SPHERICON_DATABASE_URL=postgres://user:pass@host:5432/sphericon?sslmode=require
+SPHERICON_DATA_DIR=/var/lib/sphericon
+SPHERICON_APP_URL=https://mail.example.com
 ```
-
-`ExecStartPre` runs the migrations before every start, so leave `SPHERICON_DB_AUTO_MIGRATE` unset.
-After `sphericon upgrade` has migrated, it finds nothing left to do.
 
 To upgrade this unit, run one command; there is no second unit file to install:
 
@@ -379,7 +406,7 @@ A proxy in another container needs no published port. Attach it to the app's Doc
 For a proxy on another host, publish the port on the interface the proxy connects to, such as
 `10.0.0.5:3000:3000` in place of `127.0.0.1:3000:3000`, and let only the proxy reach it with a firewall in
 front of the host (Docker's published ports bypass `ufw`). Set `SPHERICON_TRUSTED_PROXY_CIDRS` to the proxy's
-address, such as `10.0.0.2/32`: in the `environment` block of `compose.yaml`, or with `-e` on `docker run`.
+address, such as `10.0.0.2/32`: in `.env` with Compose, or with `-e` on `docker run`.
 This needs a runtime that shows the app the proxy's own address, as Docker Engine on Linux does; where the app
 sees the runtime's gateway address instead, the proxy is not recognized and every client looks like the gateway.
 
@@ -532,9 +559,11 @@ it too.
 
 ```sh
 helm install sphericon oci://ghcr.io/getsphericon/charts/sphericon \
-  --version 0.12.0 --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
-helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --version 0.12.0 --reuse-values
+  --set existingSecret=sphericon-secrets --set appUrl=https://mail.example.com
+helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --reuse-values
 ```
+
+Without `--version` Helm takes the latest release; name one to pin it.
 
 The chart runs `sphericon migrate` as a pre-install and pre-upgrade hook Job and keeps
 `SPHERICON_DB_AUTO_MIGRATE=false` on the Deployment, so a failed migration fails the release before a
