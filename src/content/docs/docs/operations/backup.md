@@ -110,7 +110,7 @@ a schedule (for example monthly) and after any change to the backup setup.
    ```
 
    The port is published on `127.0.0.1` only. To open it from another machine, tunnel to it
-   (`ssh -L 3000:127.0.0.1:3000 <scratch host>`).
+   (`ssh -L 3000:127.0.0.1:3000 <host running the container>`).
 
 3. Check that `GET /readyz` returns `200`, sign in, and open a workspace. Confirm the contact
    and event counts match what you expect.

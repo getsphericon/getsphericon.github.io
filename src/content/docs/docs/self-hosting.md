@@ -361,9 +361,10 @@ Sphericon reads a client's address (for the rate limits and the proof kept with 
 host, in a Docker network or in a cluster needs nothing. A proxy that connects from a public address
 must be listed there, or every client looks like the proxy. A client with a public address that reaches port
 3000 directly is never believed about its address. One that connects from a trusted range is believed, so let
-nothing but the proxy reach that port. A container runtime can show the app its own private gateway address in
-place of a client's (Docker Desktop, rootless Docker), which is why the Compose file and the `docker run`
-command publish the port on `127.0.0.1` only.
+nothing but the proxy reach that port. Such a client is one on your private network, or any client when the
+container runtime shows the app its own private gateway address in place of the client's (Docker Desktop,
+rootless Docker), which is why the Compose file and the `docker run` command publish the port on `127.0.0.1`
+only. Use Docker Engine 28 or newer: an older one lets hosts on the same network segment reach such a port.
 
 ### A proxy in another container or on another host
 
@@ -379,6 +380,8 @@ For a proxy on another host, publish the port on the interface the proxy connect
 `10.0.0.5:3000:3000` in place of `127.0.0.1:3000:3000`, and let only the proxy reach it with a firewall in
 front of the host (Docker's published ports bypass `ufw`). Set `SPHERICON_TRUSTED_PROXY_CIDRS` to the proxy's
 address, such as `10.0.0.2/32`: in the `environment` block of `compose.yaml`, or with `-e` on `docker run`.
+This needs a runtime that shows the app the proxy's own address, as Docker Engine on Linux does; where the app
+sees the runtime's gateway address instead, the proxy is not recognized and every client looks like the gateway.
 
 ### Tracking domains
 
