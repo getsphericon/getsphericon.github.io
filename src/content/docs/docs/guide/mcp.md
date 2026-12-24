@@ -99,6 +99,7 @@ captured messages.
 | Rules                | `rules_*`, `rule_firings_list`, `firing_previews_create`                                                                                |
 | Single messages      | `emails_send`, `contacts_confirmation_request`, `telegram_start_links_issue`                                                            |
 | What a contact got   | `messages_list_for_contact` (what was sent, and why a message was not), `messages_get`                                                  |
+| Results              | `analytics_overview_get` (the whole workspace by channel, over dates you name), `*_broadcasts_report`, `automations_report`             |
 | Sending setup        | `sending_domains_*`, `tracking_domains_*`, `integrations_*`                                                                             |
 | Connected services   | `providers_list`, `connections_*`, `stream_imports_*`, `business_event_deliveries_*`                                                    |
 | Webhooks             | `webhooks_*`, `webhook_attempts_*`, `webhook_redeliveries_create`                                                                       |
