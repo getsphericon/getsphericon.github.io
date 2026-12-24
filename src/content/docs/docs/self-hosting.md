@@ -50,7 +50,9 @@ Runs PostgreSQL, the migrations and the app together.
    docker compose up -d
    ```
 
-4. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000.
+4. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000. The Compose file publishes
+   it on `127.0.0.1` only, for a proxy on the same host; for one elsewhere, see
+   [a proxy in another container or on another host](#a-proxy-in-another-container-or-on-another-host).
 5. Go to [First run](#first-run) to create your account.
 
 ### Docker
@@ -67,7 +69,7 @@ You already have PostgreSQL somewhere.
 2. Run the image, which migrates the database on start:
 
    ```sh
-   docker run -d --name sphericon -p 3000:3000 --stop-timeout 40 \
+   docker run -d --name sphericon -p 127.0.0.1:3000:3000 --stop-timeout 40 \
      -e SPHERICON_ENV=production \
      -e SPHERICON_DATABASE_URL="postgres://user:pass@db:5432/sphericon?sslmode=require" \
      -e SPHERICON_JWT_SECRET="<from step 1>" \
@@ -81,7 +83,9 @@ You already have PostgreSQL somewhere.
    Docker kills a container 10 seconds after the stop signal by default, and a shutdown takes up to
    30. The `compose.yaml` above and the Helm chart set the same 40 seconds.
 
-3. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000.
+3. Put a [reverse proxy with HTTPS](#https-and-reverse-proxy) in front of port 3000. The command publishes it
+   on `127.0.0.1` only, for a proxy on the same host; for one elsewhere, see
+   [a proxy in another container or on another host](#a-proxy-in-another-container-or-on-another-host).
 4. Go to [First run](#first-run).
 
 ### Binary with systemd
@@ -355,8 +359,26 @@ Sphericon reads a client's address (for the rate limits and the proof kept with 
 `X-Forwarded-For` only when the connection comes from a trusted proxy,
 `SPHERICON_TRUSTED_PROXY_CIDRS`: loopback and the private networks by default, so a proxy on the same
 host, in a Docker network or in a cluster needs nothing. A proxy that connects from a public address
-must be listed there, or every client looks like the proxy. A client that reaches port 3000 directly is
-never believed about its address.
+must be listed there, or every client looks like the proxy. A client with a public address that reaches port
+3000 directly is never believed about its address. One that connects from a trusted range is believed, so let
+nothing but the proxy reach that port. A container runtime can show the app its own private gateway address in
+place of a client's (Docker Desktop, rootless Docker), which is why the Compose file and the `docker run`
+command publish the port on `127.0.0.1` only.
+
+### A proxy in another container or on another host
+
+A proxy in another container needs no published port. Attach it to the app's Docker network and point it at
+`sphericon:3000`, then remove `ports` from `compose.yaml` (or `-p` from `docker run`):
+
+- With the Compose file the network is `sphericon_default`; declare it as an external network in the proxy's
+  Compose file.
+- With `docker run`, create a network (`docker network create web`) and start both containers with
+  `--network web`.
+
+For a proxy on another host, publish the port on the interface the proxy connects to, such as
+`10.0.0.5:3000:3000` in place of `127.0.0.1:3000:3000`, and let only the proxy reach it with a firewall in
+front of the host (Docker's published ports bypass `ufw`). Set `SPHERICON_TRUSTED_PROXY_CIDRS` to the proxy's
+address, such as `10.0.0.2/32`: in the `environment` block of `compose.yaml`, or with `-e` on `docker run`.
 
 ### Tracking domains
 

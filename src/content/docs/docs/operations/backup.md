@@ -99,7 +99,7 @@ a schedule (for example monthly) and after any change to the backup setup.
    `SPHERICON_DB_AUTO_MIGRATE` off.
 
    ```sh
-   docker run --rm -p 3000:3000 \
+   docker run --rm -p 127.0.0.1:3000:3000 \
      -e SPHERICON_ENV=production \
      -e SPHERICON_DATABASE_URL="postgres://app@scratch.example.com:5432/sphericon_restore?sslmode=require" \
      -e SPHERICON_JWT_SECRET="$SPHERICON_JWT_SECRET" \
@@ -108,6 +108,9 @@ a schedule (for example monthly) and after any change to the backup setup.
      -e SPHERICON_SMTP_HOST=mailpit.internal -e SPHERICON_SMTP_PORT=1025 \
      ghcr.io/getsphericon/sphericon:<version>
    ```
+
+   The port is published on `127.0.0.1` only. To open it from another machine, tunnel to it
+   (`ssh -L 3000:127.0.0.1:3000 <scratch host>`).
 
 3. Check that `GET /readyz` returns `200`, sign in, and open a workspace. Confirm the contact
    and event counts match what you expect.
