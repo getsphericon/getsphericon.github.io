@@ -73,6 +73,8 @@ A `test` is told apart by its own `kind`: `text` (`operator` `eq`, `neq`, `conta
 them as `conditionTests`. "Did it" is `atLeast` 1 and "did not do it" is `atMost` 0. A date counts
 only with a UTC offset, and a missing value makes a test false.
 
+The preview takes a token with `segments:read` and `contacts:read`:
+
 ```sh
 curl https://sphericon.example.com/api/segments/preview \
   -H "Authorization: Bearer $SPHERICON_TOKEN" \

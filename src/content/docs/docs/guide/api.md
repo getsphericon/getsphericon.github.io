@@ -45,18 +45,20 @@ integration only what it needs, for example:
 - `contacts:export` to export one contact's data (`POST /contacts/exports`)
 - `suppressions:write` to add a suppression (`POST /suppressions`)
 - `events:write`
-- `segments:read`, `segments:write`
+- `segments:read`, `segments:write`; `POST /segments/preview` counts contacts, so it takes `contacts:read` too
 - `broadcasts:write`, and the separate `broadcasts:send` to actually send
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
 - `enrollments:read` to read where each Contact is in an automation, and why a failed one failed
 - `emails:send` for transactional mail, and `messages:read` to read a sent message back (`GET /messages/{id}`)
 - `confirmations:send` to ask a Contact to confirm a double opt-in (`POST /contacts/{id}/confirmation-requests`)
 - `templates:read`, `templates:write`; `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
-- `webhooks:read`, `webhooks:write`, and the separate `webhooks:regenerate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event)
+- `webhooks:read`, `webhooks:write`, and the separate `webhooks:regenerate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event); an endpoint that selects `audit.entry` also takes `audit:read`
 - `integrations:read`, `integrations:write` for sending providers (credentials are write-only: no response ever contains a password or secret key)
 - `sending_domains:read`, `sending_domains:write` for sending domains: create one, publish the returned DKIM record, then `POST /sending-domains/{id}/verify` and read the domain to see whether it verified (the DKIM private key is never returned)
 - `tracking_domains:read`, `tracking_domains:write` for the workspace's [tracking domain](/docs/guide/deliverability#tracking-domain): `POST /tracking-domains` sets a host, publish the returned CNAME, then `POST /tracking-domains/{id}/verify`; `tracking_domains:write` needs an Owner or an Admin
 - `captured_messages:read`, `captured_messages:write` for the [Test inbox](/docs/guide/sending#test-inbox): list and read what it kept, delete one or all
+
+A token that expires can create only tokens that expire no later than it does.
 
 Sending, publishing, erasing, exporting and suppressing have their own scopes, so a token that can edit drafts cannot send mail and a token that can write contacts cannot erase, export or suppress them.
 
