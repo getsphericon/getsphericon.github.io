@@ -105,6 +105,7 @@ export default defineConfig({
             { label: 'HubSpot', link: '/docs/integrations/hubspot' },
             { label: 'Pipedrive', link: '/docs/integrations/pipedrive' },
             { label: 'Salesforce', link: '/docs/integrations/salesforce' },
+            { label: 'Meta Lead Ads', link: '/docs/integrations/meta-lead-ads' },
             { label: 'Segment', link: '/docs/integrations/segment' },
             { label: 'RudderStack', link: '/docs/integrations/rudderstack' },
           ],
