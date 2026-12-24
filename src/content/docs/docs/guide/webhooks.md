@@ -18,7 +18,7 @@ curl https://sphericon.example.com/api/webhooks \
 ```
 
 `eventTypes` filters by event name; leave it empty to receive every event of the workspace.
-`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. `enabled: false` pauses
+`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named, and a token names `audit.entry` only with the `audit:read` scope. `enabled: false` pauses
 an endpoint without deleting it. The URL must be an absolute `http` or `https` address.
 
 The signing secret is never returned by the API. Read it in the app, where the endpoint is shown.
