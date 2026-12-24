@@ -97,7 +97,8 @@ captured messages.
 | Broadcasts           | `broadcasts_list` for every channel, then `email_broadcasts_*`, `sms_broadcasts_*` and `telegram_broadcasts_*`                          |
 | Automations          | `automations_*`, `enrollments_*`, `http_step_previews_create`                                                                           |
 | Rules                | `rules_*`, `rule_firings_list`, `firing_previews_create`                                                                                |
-| Single messages      | `emails_send`, `contacts_confirmation_request`, `messages_get`, `telegram_start_links_issue`                                            |
+| Single messages      | `emails_send`, `contacts_confirmation_request`, `telegram_start_links_issue`                                                            |
+| What a contact got   | `messages_list_for_contact` (what was sent, and why a message was not), `messages_get`                                                  |
 | Sending setup        | `sending_domains_*`, `tracking_domains_*`, `integrations_*`                                                                             |
 | Connected services   | `providers_list`, `connections_*`, `stream_imports_*`, `business_event_deliveries_*`                                                    |
 | Webhooks             | `webhooks_*`, `webhook_attempts_*`, `webhook_redeliveries_create`                                                                       |
