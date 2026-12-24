@@ -215,7 +215,8 @@ docker run --rm ghcr.io/getsphericon/sphericon:latest genkey   # SPHERICON_ENCRY
 ```
 
 Back up `SPHERICON_ENCRYPTION_KEY` with your database. It encrypts the stored SMTP and SES-compatible credentials, and
-without it they cannot be read again. Rotate it and `SPHERICON_JWT_SECRET` as described in [Security hardening](/docs/operations/security#rotating-secrets).
+without it they cannot be read again. The first start ties the database to its key, and the server refuses to start
+with another one ([when the key does not fit](/docs/operations/security#wrong-encryption-key)). Rotate it and `SPHERICON_JWT_SECRET` as described in [Security hardening](/docs/operations/security#rotating-secrets).
 
 ## Database migrations
 

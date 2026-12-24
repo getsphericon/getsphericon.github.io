@@ -24,8 +24,8 @@ manager or password vault, with its own access control. Do not store them next t
 dump that travels with its key defeats the encryption of the stored provider credentials.
 
 - Restore a Tink keyset that contains the keys used to seal the stored credentials and mailed
-  links you still need. Credentials sealed with a missing key must be re-entered. Unsubscribe and
-  confirmation links sealed with that key stop working.
+  links you still need. The server refuses to start on a database whose key is missing
+  ([When the encryption key does not fit](/docs/operations/security#wrong-encryption-key)).
 - A **different** `SPHERICON_JWT_SECRET` invalidates existing sessions and signed tracking links.
   To keep them working during rotation, use `SPHERICON_JWT_SECRET_SECONDARY`
   ([Security hardening](/docs/operations/security#rotating-the-jwt-secret)).
