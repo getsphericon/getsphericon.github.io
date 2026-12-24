@@ -455,8 +455,11 @@ not true.
 - The first `Order Completed` a workspace sends sets its **reporting currency**; an owner or admin
   can choose another in **Settings → General**. Revenue is summed in that currency only: an
   order in another currency is kept but counted in no sum, and no exchange rate is applied.
-- An order is credited to the broadcast or automation whose email the contact clicked last, within
-  the **attribution window** (5 days unless changed in **Settings → General**). Opens do not count.
-- Order history loads as a backfill, like any other event.
+- An order is credited to the broadcast or automation whose message the contact clicked last, within
+  the **attribution window** (5 days unless changed in **Settings → General**). Opens do not count,
+  and neither does a click made by software, such as a mail scanner's.
+- Order history loads as a backfill, like any other event. A backfilled order is credited by the same
+  rule, by a click in the window before its own `occurredAt`, however long ago that was. With no such
+  click it counts in revenue alone.
 
 See [API](/docs/guide/api) for tokens and the other endpoints.
