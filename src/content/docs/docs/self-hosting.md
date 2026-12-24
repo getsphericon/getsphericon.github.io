@@ -271,9 +271,6 @@ Each release has its own `compose.yaml`, with its version inside. To upgrade, ba
 over the old one and run `docker compose up -d`: `migrate` runs first, and the app is recreated once it
 succeeds. See [Upgrading](/docs/operations/upgrading#docker) for the Majors and refusals.
 
-An installation made with an older file, which had `SPHERICON_VERSION` and both keys in `.env`: keep the keys and the
-password there, remove `SPHERICON_VERSION`, and move what you added to the `environment` block into `.env`.
-
 ## systemd
 
 The packages install a unit, a system user `sphericon`, the settings in `/etc/sphericon/env` and the data directory
@@ -517,36 +514,6 @@ recreate for the image. None of them stops a running Instance; see
 [Upgrading](/docs/operations/upgrading) for each, the offline path and the refusals. Pin a version tag
 rather than `latest` in production. Migrations only move forward, so to roll back restore the
 backup taken before the upgrade.
-
-Going to 0.11.0 or 0.12.0 has steps of its own: see
-[Upgrade notes for 0.11.0 and 0.12.0](/docs/operations/upgrading#upgrade-notes-0110-0120).
-
-### Upgrading to 0.8.0: plain ids
-
-Every id is now the row's number: a Workspace is at `/workspaces/7/...` and a Broadcast at
-`/workspaces/7/broadcasts/57`, and the API writes each id as a decimal string (`"57"`). The
-8-character Workspace ids and the 22-character ids of other resources are refused. After the
-upgrade:
-
-- Bookmarks and links that carry an old id stop working; replace any stored id with the one the
-  API now returns (list the resources again).
-- `sphericon workspace suspend <id> <reason...>`, `sphericon workspace unsuspend <id>` and
-  `sphericon events --workspace <id>` take the number.
-- A link in a message sent before the upgrade (unsubscribe, confirmation, click tracking) carries
-  the old ids and no longer resolves.
-
-### Upgrading to the Workspace id release
-
-Workspace slugs are gone (ADR 0043): every Workspace has an 8-character id, such as `k3Fz9aQ1`, and
-it is the only address. The migration refuses to run until every Workspace has one, so upgrade
-through the release that backfills the ids first if you skipped it. After the upgrade:
-
-- Bookmarks and links that carry a slug stop working: a Workspace is now at `/workspaces/{id}/...`.
-  The id never changes, not even when the Workspace is renamed.
-- `sphericon workspace suspend <id> <reason...>` and `sphericon workspace unsuspend <id>` take the
-  Workspace id, not the slug.
-- A deleted Workspace stays restorable by its Owners for 30 days, then its data is erased and only a
-  tombstone row remains.
 
 ## Kubernetes details
 

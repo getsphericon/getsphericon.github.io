@@ -61,10 +61,9 @@ filtered too. A value shorter than four characters is left alone.
 
 ### TLS to the mail relay
 
-From 0.17.0 mail to a relay on a public address is always sent over TLS, and `system mail` fails when the
+Mail to a relay on a public address is always sent over TLS, and `system mail` fails when the
 relay does not offer it: STARTTLS, or on port 465 TLS from the first byte. A relay on a loopback or
-private address may go without. Up to 0.16.0 the check uses STARTTLS when the relay offers it and passes
-when it does not.
+private address may go without.
 
 ### A changed address
 
