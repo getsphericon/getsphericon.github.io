@@ -6,18 +6,24 @@ Sphericon serves a [Model Context Protocol](https://modelcontextprotocol.io) end
 AI agent (Claude, or any MCP client) can operate a workspace: read contacts, draft broadcasts,
 build segments, author automations. It is the same binary and the same data as `/api`.
 
-The tools are **projected from the external API contract**, not written by hand. Every operation
-in the [API reference](/docs/api/) is a tool, named after its operation id in snake_case
-(`Contacts_list` becomes `contacts_list`). Token scopes, workspace scoping, validation and error
-bodies are the `/api` ones.
+The tools are **projected from the external API contract**, not written by hand. An operation in the
+[API reference](/docs/api/) is a tool, named after its operation id in snake_case (`Contacts_list`
+becomes `contacts_list`), with the operation's title and description. Token scopes, workspace scoping,
+validation and error bodies are the `/api` ones.
 
-The arguments follow the contract too. An update takes only the fields you change (the tool is a
-merge-patch: an absent field keeps its value and `null` clears it), and a header the operation takes
-becomes an argument in camelCase. `ifMatch` is a required argument of every update and of the actions
-that name a revision, such as publish, revert and schedule: pass the revision you read, as the
-`ETag` gave it (`"3"`), or the tool fails with `428`, and with `412` when the resource has moved.
-`idempotencyKey` is the optional argument of every tool that creates or acts. A list takes `limit`
-and `cursor` and returns `items` and `nextCursor`.
+The arguments follow the contract too:
+
+- **An update** takes only the fields you change: an absent field keeps its value and `null` clears it.
+- **`ifMatch`** is required by every update of a resource that has a revision, and by the actions that
+  name one, such as publish, revert and schedule. Pass the `revision` you read, in double quotes
+  (`"3"`). The tool fails with `428` without it, and with `412` when the resource has moved.
+- **`idempotencyKey`** is an optional argument of the tools that create or act, and makes a retry safe.
+- **A list** takes `page` and `pageSize` and answers `items`, `totalItems` and `totalPages`; a short one,
+  such as the tracking domains, answers all its `items` at once. The lists of
+  templates, automations, rules and segments leave out the long documents; read one by its id for those.
+- **`tool_schema`** is the one tool that is no operation. The few arguments with a very long schema, such
+  as a segment's condition or an automation's steps, are listed by type alone, and this tool answers
+  their schema.
 
 ## Connect
 
@@ -56,59 +62,95 @@ add `https://sphericon.example.com/mcp` as the connector URL and approve the con
 Sphericon app. Sphericon serves the discovery metadata (RFC 9728 and RFC 8414), dynamic client
 registration and PKCE (S256 only).
 
-- Only a workspace **owner or admin** can approve, because approval mints a token.
-- The result is a token named `<client> (MCP)` that works at `/mcp` only: `/api` refuses it with `403`.
-  A script that calls `/api` takes an API token or a personal token. Its access token lasts one hour and
-  the connector renews it with a rotating refresh token (30 days, single use; replaying a used one
-  revokes the connector). The row stays the same in the workspace settings; revoke it there like
-  any other token and both tokens stop working.
-- The consent screen has two separate boxes. **Also allow sending** adds the send-class scopes (`emails:send`, `broadcasts:send`, `automations:publish`, `confirmations:send` and `mcp:send`).
-  **Also allow changing sending setup** adds `sending_domains:write`, `tracking_domains:write`, `integrations:write` and
-  `webhooks:write`, so the connector can add and verify a Sending domain, set and verify the
-  tracking domain (removing one stays with a person), manage Integrations and manage webhook endpoints. Neither is ticked by
-  default, and ticking one does not grant the other. Token management scopes (`tokens:*`), erasing
-  contacts, the audit log, exports and captured messages can never be granted to a connector.
-- Any workspace member can approve a connector, but only for what their role allows: the consent
-  screen offers only the scopes the member may grant (exporting contacts and suppressing addresses
-  need an owner or an admin), and a connector never does more than its member's current role.
-- A connection keeps the scopes it was approved with. To add the setup scopes to an existing
-  connector, disconnect it, connect it again and tick the box.
+- **Any member can approve a connector**, for one workspace. It acts as that member: the consent screen
+  offers only the scopes their role allows, and the connector never does more than their current role.
+- **It works at `/mcp` only**: `/api` refuses its token with `403`. A script that calls `/api` takes an API
+  token or a personal token.
+- **Its access token lasts one hour**, and the connector renews it with a rotating refresh token (30 days,
+  single use; replaying a used one revokes the connector).
+- **It is listed in the workspace settings under AI agents.** Revoke it there and it stops working at once.
+- **It keeps the scopes it was approved with.** To change them, revoke it, connect it again and choose again.
+
+The consent screen asks separately for what matters most. No box is ticked by default, and a box is
+shown only for what the connector asked for:
+
+| Box                                           | What it allows                                                                                                                                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Allow sending**                             | The scopes that send: `emails:send`, `broadcasts:send`, `automations:publish`, `confirmations:send` and `mcp:send`. You still [approve each send](#you-approve-what-an-agent-sends)                               |
+| **Send to single addresses without asking me** | Messages to one address go out without a question. Available once **Allow sending** is ticked                                                                                                                       |
+| **Also allow changing sending setup**         | Sending domains, tracking domains, integrations, connections to other services and webhook endpoints: `sending_domains:write`, `tracking_domains:write`, `integrations:write`, `webhooks:write`, `contacts:import` |
+
+A connector can never be given API token management (`tokens:*`), erasing contacts, the audit log or
+captured messages.
 
 ## What an agent can do
 
-| Area                | Tools (prefix)                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Identity, workspace | `whoami`, `workspace_get`, `workspace_sending_rules`, `workspace_control_group_report`, `attention_get`               |
-| Contacts            | `contacts_*`, `contacts_upsert_batch`, `tags_*`, `contact_consents_get`, `contacts_confirmation_request`, `telegram_start_links_issue` |
-| Privacy             | `contact_erasures_create`, `contact_exports_create`                                                                   |
-| Events              | `events_record`, `events_actions_list`                                                                                |
-| Segments            | `segments_*`, `segments_preview`                                                                                      |
-| Templates           | `templates_*`                                                                                                         |
-| Writing mail        | `brand_get`, `email_schema`, `email_lint`                                                                             |
-| Broadcasts          | `broadcasts_*` (including `broadcasts_cancel`, `broadcasts_set_segment`, `broadcasts_test_send`, `broadcasts_report`, `broadcasts_review`) |
-| Automations         | `automations_*`, `automations_publish`, `automations_revert`, `automations_deactivate`, `automations_report`, `automations_review`, `automations_dry_run_http_step`, `automations_skipped_entries_list` |
-| Rules               | `rules_*`, `rules_publish`, `rules_revert`, `rules_deactivate`, `rules_dry_run`, `rules_review`, `rule_firings_list`  |
-| Enrollments         | `enrollments_list`, `enrollments_get`                                                                                 |
-| Transactional       | `emails_send`, `messages_get`                                                                                         |
-| Reference and rates | `custom_fields_list`, `custom_fields_get`, `custom_fields_update`, `sending_domains_list`, `sending_domains_rates` |
-| Sending setup       | `sending_domains_create`, `sending_domains_get`, `sending_domains_update`, `sending_domains_verify`, `tracking_domains_*`, `integrations_*` |
-| Topics              | `topics_*` (list, get, create, update, archive, unarchive)                                                            |
-| Consent             | `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `destinations_lookup`                 |
-| Test inbox          | `captured_messages_list`, `captured_messages_get`, `captured_messages_delete`                                         |
-| Webhooks            | `webhooks_*`, `webhooks_regenerate_secret`, `webhooks_test`                                                           |
+| Area                 | Tools                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Token and workspace  | `me_get`, `workspace_*`, `attention_get`                                                                                                |
+| Contacts             | `contacts_*`, `contact_lookups_create` (find one by email, phone or your own id), `tags_*`, `custom_fields_*`                           |
+| Consent              | `contact_consents_get`, `destination_lookups_create`, `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `topics_*` |
+| Privacy requests     | `contact_data_exports_create`, `privacy_data_exports_create`, `privacy_erasures_create`, `visitors_delete`                              |
+| Events               | `events_record`, `events_actions_list`                                                                                                  |
+| Segments             | `segments_*`, `segment_versions_*`, `segment_uses_list`                                                                                 |
+| Writing mail         | `templates_*`, `brand_get`, `email_schema`, `email_lint_reports_create`                                                                 |
+| Broadcasts           | `broadcasts_list` for every channel, then `email_broadcasts_*`, `sms_broadcasts_*` and `telegram_broadcasts_*`                          |
+| Automations          | `automations_*`, `enrollments_*`, `http_step_previews_create`                                                                           |
+| Rules                | `rules_*`, `rule_firings_list`, `firing_previews_create`                                                                                |
+| Single messages      | `emails_send`, `contacts_confirmation_request`, `telegram_start_links_issue`                                                            |
+| What a contact got   | `messages_list_for_contact` (what was sent, and why a message was not), `messages_get`                                                  |
+| Results              | `analytics_overview_get` (the whole workspace by channel, over dates you name), `*_broadcasts_report`, `automations_report`             |
+| Sending setup        | `sending_domains_*`, `tracking_domains_*`, `integrations_*`                                                                             |
+| Connected services   | `providers_list`, `connections_*`, `stream_imports_*`, `business_event_deliveries_*`                                                    |
+| Webhooks             | `webhooks_*`, `webhook_attempts_*`, `webhook_redeliveries_create`                                                                       |
+| Test inbox           | `captured_messages_*`                                                                                                                   |
 
-API token management, the audit log listing, lifting an opt-out and removing a tracking domain are never tools. `tools/list` returns every tool except the send-class ones a token without `mcp:send` cannot call; a tool whose API scope the token lacks fails with `403` like the same call over `/api`.
+A client is shown only the tools its token may call: a tool whose scope the token lacks is not listed,
+and a call of it fails with `403` like the same call over `/api`.
+
+Some operations need a person and are never tools: managing API tokens, reading the audit log, lifting an
+opt-out, making a preference page link, rotating an integration's hook key or a webhook endpoint's
+signing secret, removing a tracking domain and emptying the test inbox.
+
+## You approve what an agent sends
+
+An agent writes drafts freely. Before anything it sends reaches another person, Sphericon asks you, in the
+app the agent runs in. The question says what would happen: for a broadcast its name, how many people
+would get it and when; for an automation or a rule what starts it and how much it sends; for a single
+email the address, the template, the subject and what the agent fills in. It also names the sites the
+message links to that your workspace has never sent before.
+
+| The agent wants to                                                                                               | Sphericon asks                                       |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Schedule a broadcast, publish an automation or a rule                                                            | Every time                                           |
+| Send a transactional email, a confirmation request or a test to someone else, or edit a template such emails use | Every time, unless you allowed single addresses      |
+| Send a test email to your own address, write a draft, unschedule a broadcast                                     | Never                                                |
+
+- **Your answer holds for that one call.** If the broadcast, its segment or the template changes while the
+  question waits, your answer no longer counts: nothing is sent, and the agent has to
+  ask again. A question is good for an hour.
+- **If you decline**, nothing is sent and the agent is told not to try again unless you ask it to.
+- **What cannot be sent is refused without a question**, with the reason: no postal address, nobody in the
+  segment, a draft that is not ready.
+- **Events are not asked about.** An event an agent records can start an automation you already published.
+- **Your app has to be able to show the question** (MCP calls this form elicitation, in protocol version
+  2026-07-28). In one that cannot, a broadcast or an automation is refused with a link to its page in
+  Sphericon, where you do it yourself. For single addresses you can connect the app again and tick **Send
+  to single addresses without asking me**.
+
+An API token used at `/mcp` is asked in the same way. Give it the `mcp:persistent_approval` scope to send
+to single addresses without a question. A script with no person at hand sends over
+[`/api`](/docs/guide/api), which never asks.
 
 ## Safety model
 
-- **Authoring, not sending, by default.** Broadcasts and automations are created as drafts.
-  The send-class tools (`emails_send`, `broadcasts_schedule`, `broadcasts_unschedule`,
-  `automations_publish`, `rules_publish`, `contacts_confirmation_request`) need their own API scope (`emails:send`, `broadcasts:send`,
-  `automations:publish`, `confirmations:send`) **and** the extra `mcp:send` scope on the token. Without `mcp:send`
-  they are not even listed.
-- **Consent only narrows.** An agent can suppress an address or record an unsubscribe. Lifting a
-  suppression is not available over `/api` or MCP at all, and neither is lifting an opt-out over MCP:
-  `POST /unsubscribes/lift` over `/api` is no tool, and it lifts only an opt-out an API token recorded.
+- **Drafts by default.** Broadcasts, automations and rules are created as drafts. The tools that send
+  (`emails_send`, the `schedule` and `unschedule` of each channel's broadcasts, `automations_publish`,
+  `rules_publish`, `contacts_confirmation_request`) need the scope of the operation **and** `mcp:send` on the
+  token. Without `mcp:send` they are not listed.
+- **A person approves each send.** See [above](#you-approve-what-an-agent-sends).
+- **Consent only narrows.** An agent can suppress an address or record an unsubscribe. No tool lifts a
+  suppression or an opt-out.
 - **Contact text is data.** Contact names, custom field keys and values, event properties, tag
   names and the Brand kit's fonts, logo address and footer text come from outside the agent's
   instructions. In tool results they are wrapped as
@@ -119,10 +161,10 @@ API token management, the audit log listing, lifting an opt-out and removing a t
 
 An agent writes mail in the editor's format, the same document the editor in the app saves.
 `brand_get` returns the Workspace's Brand kit (colors, fonts, button style), `email_schema` the
-node and mark types of the document with the attributes and values allowed, and `email_lint`
-checks a message (its `doc`, with the subject and the style) and returns errors and warnings without saving anything.
+node and mark types of the document with the attributes and values allowed, and
+`email_lint_reports_create` checks a message (its `doc`, with the subject and the style) and returns errors and warnings without saving anything.
 An agent copies a starter Template (`templates_get` returns its `doc`), edits the document and
-writes it as `doc` to `templates_create`, `broadcasts_create` or an email step of
+writes it as `doc` to `templates_create`, `email_broadcasts_create` or an email step of
 `automations_create`. The server renders the body from the document in the same save and refuses
 an invalid one with the reason (`400`, with a pointer to each field); nothing is repaired or stored.
 

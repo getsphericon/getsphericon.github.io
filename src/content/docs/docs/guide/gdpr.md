@@ -54,7 +54,7 @@ undo it.
   scope. A token with only `contacts:write` is refused. MCP inherits the scope (`contacts_delete`).
 - **External API, by email or visitor id:** `POST /api/contacts/erasures` with a body that names
   exactly one of `id`, `email` or `visitorId`, under the same `contacts:erase` scope (MCP:
-  `contact_erasures_create`). The address travels in the body, never in a URL. By email it erases the contact with that
+  `privacy_erasures_create`). The address travels in the body, never in a URL. By email it erases the contact with that
   address and also anonymizes the delivery records of an address that never had a contact (for
   example a one-off transactional send). By `visitorId` it erases the contact the visitor is bound
   to, or, for an anonymous visitor that never identified, the visitor and its events. A visitor id
