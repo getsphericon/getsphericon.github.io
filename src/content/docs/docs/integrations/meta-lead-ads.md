@@ -29,7 +29,8 @@ Leave **Require app secret** off in the app's advanced settings.
 1. In Sphericon, open **Settings → Data sources → Add source → Meta Lead Ads**. Choose **Add
    connection**, give the Page a name, and enter its Page ID and the access token.
 2. Under event reception, enter the **App ID** and **App secret** from the app's **App settings →
-   Basic**.
+   Basic**. If the form has a consent checkbox, choose it here too ([Marketing
+   consent](#marketing-consent)): leads received before that keep no consent.
 3. Turn on **Leads**. Sphericon registers the webhook in your Meta app and installs the app on the Page.
 
 If turning on Leads asks you to finish the setup, check the App ID, and check that the app does not
