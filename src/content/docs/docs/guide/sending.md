@@ -185,25 +185,25 @@ messages are also available over the [API](/docs/guide/api).
 
 ## Transports
 
-Add one or more integrations in **Settings → Channels → Email**:
+Connect one or more providers in **Settings → Sending providers** with **Add provider**. A provider
+holds your accounts with it, and each account holds its senders, the From addresses it sends with
+(**Add sender** on the account's page adds another). For email:
 
-- **SMTP**: any server that accepts SMTP.
-- **SES-compatible API**: Amazon SES, or any service that implements the same API, as long as it
-  does. Set the integration's **endpoint** to the service's URL; leave it empty for
-  Amazon SES itself. An SES-compatible service (`sesCompatible` in the API) is a kind of its own: its
-  endpoint and its provider limit are required, and an Integration cannot be switched between it and
-  Amazon SES.
+- **SMTP**: any server that accepts SMTP. **Mailgun** and **Postmark** are providers of their own, which
+  also report bounces and complaints.
+- **Amazon SES**: Amazon SES, or any service that implements the same API, as long as it does. For such a
+  service, set **Compatible API endpoint** under **Advanced settings** to its URL; leave it blank for
+  Amazon SES itself.
 
-A create asks for everything an update may leave blank: the secret, the region and the host. The form
-shows every missing field on Submit, and the API refuses a create without them with a 400. On an
-update a blank secret keeps the stored one.
+A saved secret is never shown again: **Replace credentials** on the account's page enters new ones.
 
-An email Integration may be saved with a From on no verified sending domain, so you can connect the
+A sender may be saved with a From on no verified sending domain, so you can connect the
 provider first and add the domain after. The check comes when a send starts, as above.
 
-Bounces and complaints become suppressions only through the integration's hook, set up under
-**Inbound** with an inbound adapter (Amazon SES, Postmark, Mailgun or generic). Plain SMTP gets none, and an Integration may be saved with no adapter at all, in which case
-**Needs attention** says that no bounce or complaint of its mail comes back: see
+Bounces and complaints become suppressions only through the sender's hook, set up under **Delivery
+notifications** on the account's page with an inbound adapter (Amazon SES, Postmark or Mailgun). An SMTP
+sender takes any of them, for a relay that reports in that form. A sender may be saved with no adapter at
+all, in which case **Needs attention** says that no bounce or complaint of its mail comes back: see
 [Bounces and complaints](/docs/guide/deliverability#bounces-and-complaints).
 
 Credentials are encrypted at rest. Because DKIM signing happens in Sphericon itself, switching

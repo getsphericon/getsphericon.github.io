@@ -22,7 +22,7 @@ comments: the [browser SDK reference](/docs/sdk/analytics/) and the
 [Node SDK reference](/docs/sdk/node/reference/). The Go module's is on
 [pkg.go.dev](https://pkg.go.dev/github.com/getsphericon/sphericon/sdks/go/generated).
 
-Every server SDK calls the API with a workspace API token from **Settings → Developers** and the
+Every server SDK calls the API with a workspace API token from **Settings → API access** and the
 instance's HTTPS API URL, including `/api`; keep the token on the server. Every request carries
 `Sphericon-Version`, the API version the SDK was generated against, so an instance that upgrades
 does not change what your code is answered ([Versions](/docs/guide/api#versions)).

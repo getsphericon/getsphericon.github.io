@@ -52,7 +52,7 @@ undo it.
 
 - **Site UI, from the contact:** open the contact and choose **Erase**, then confirm. Only Workspace
   owners and admins see the action; anyone else is refused. The Contacts list has no delete action.
-- **Site UI, from an address:** use the Privacy requests section (below).
+- **Site UI, from an address:** use Privacy requests (below).
 - **External API, by id:** `DELETE /api/contacts/{id}` with a token that has the `contacts:erase`
   scope. A token with only `contacts:write` is refused. MCP inherits the scope (`contacts_delete`).
 - **External API, by email:** `POST /api/privacy-erasures` with the `email` in the body, under the
@@ -73,10 +73,10 @@ reported as not found.
 ### Privacy requests: start from an address
 
 A request usually arrives as an email address, and your Workspace may hold no contact for it any
-more. The **Privacy requests** section of the Workspace settings starts from the address instead of
+more. **Privacy requests**, under **Settings → Privacy and consent**, start from the address instead of
 a contact. Only Workspace owners and admins see it; anyone else is refused.
 
-1. Type the address the person wrote from and choose **Look up**.
+1. Choose **Look up an address**, type the address the person wrote from and choose **Look up**.
 2. The result shows counts only, never content: whether a contact is held, and how many events,
    delivery records, unsubscribes and suppressions the Workspace holds for the address. Nothing
    held is a valid answer: the lookup shows that nothing is held, not an error.

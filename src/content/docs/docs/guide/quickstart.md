@@ -12,7 +12,7 @@ Use [Sphericon Cloud](/docs/guide/cloud), the hosted edition, or [run Sphericon 
 ## Create an account and a workspace
 
 Open the app, register, and create a workspace. A workspace is where everything else lives.
-You can invite teammates later from **Settings**.
+You can invite teammates later from **Settings → Team**.
 
 On a self-hosted Instance, sign-up is open only until the first account exists: after that it is closed by default, and
 new people join by invitation. A Staff member can open it again in the Staff console, see

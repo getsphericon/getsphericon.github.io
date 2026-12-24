@@ -21,8 +21,8 @@ comes first and opens when you enter the page. Select another title to open its 
 the previous item. The details explain what happened, list the affected objects and link to where
 you can fix the problem when an action is available.
 
-**People.** A group of the pages that describe or select the people a workspace talks to: Contacts, Segments, Tags,
-Custom fields and the Suppression list.
+**People.** A group of the pages that describe or select the people a workspace talks to: Contacts, Segments, Topics,
+Tags, Custom fields and the Suppression list.
 
 **Contacts.** Every person the workspace knows, identified or anonymous. Filter by status, open a
 contact to see its fields, tags and event history, edit custom fields, export its data or erase it
@@ -69,7 +69,7 @@ Sphericon's own delivery events. Filter by action and open an event to see its p
 
 ## Settings
 
-**General.** Set the workspace name and the postal address that recipients see in every marketing
+**General.** Set the workspace name, its time zone and the postal address that recipients see in every marketing
 email footer. Choose the country first. The form shows the fields that country uses and marks the
 required ones. Enter your street address, registered PO box or registered private mailbox on the
 first line. If a postal code looks unusual, the form saves the address and shows a warning so you
@@ -78,41 +78,47 @@ can double-check it.
 You can update the address at any time. You can clear it once no email broadcast is scheduled
 or sending and no active automation has an email send step.
 
-**Team.** Members and their [roles](#roles), and pending invitations.
+The same page holds the reporting currency and attribution window, the control group, the consent
+statement, the engagement tracking default, the sending rules and the send cap, and lets you leave or
+delete the workspace.
 
-**Security.** The requirement that every member uses two-factor authentication (a sign-in with a Passkey meets it, a
-password sign-in needs an authenticator app), and the join domains that admit people who prove an address on them.
+**Team.** Three tabs: **Members** and their [roles](#roles), **Pending invitations**, and **Access**, with
+the invite link and the join domains that admit people who prove an address on them.
 
-**Audit log.** The log of changes (an Enterprise feature, with a configurable retention).
-
-**Privacy requests.** Look up what the workspace holds for an email address or a phone number, and erase it, to answer
-a GDPR request. See [Answering a GDPR request](/docs/guide/gdpr).
+**Sending providers.** The services the workspace sends email, SMS and Telegram messages through. **Add
+provider** connects one; a provider's page lists your accounts with it, and an account's page holds its
+credentials, its senders and what is left to set up, such as delivery notifications for bounces and
+complaints. The [Test inbox](/docs/guide/sending#test-inbox) is here too. See
+[Sending email](/docs/guide/sending#transports).
 
 **Domains.** The sending domains with the DKIM and DMARC records to publish and, when the Instance has them switched
 on, the tracking domain. Mail to contacts is sent only from a verified sending domain: sending or scheduling a
-broadcast and publishing an automation are refused while the sender's domain is not verified, though an integration
+broadcast and publishing an automation are refused while the sender's domain is not verified, though a sender
 can be saved first. A verified domain without a [DMARC record](/docs/guide/deliverability#dmarc) still sends, and
 **Needs attention** lists it as a degraded item. See [Deliverability and consent](/docs/guide/deliverability).
 
-**Tracking.** The snippet to paste into the `<head>` of your site, a way to send a test event from
-your terminal, the installation status that flips once the first event arrives, and the event sources (such as Segment and
-RudderStack) that forward events from a customer data platform. The optional tracking domain that serves the
-snippet and the links in your mail on a host of your own is set up on **Domains**. See
-[Tracking visitors and events](/docs/guide/tracking) and
-[Tracking domain](/docs/guide/deliverability#tracking-domain).
-
-**Channels.** One page for each of **Email**, **SMS** and **Telegram**: the integrations the workspace sends
-through (for email, SMTP or SES-compatible providers, with the inbound hook for bounces and complaints) and each
-integration's envelope, where SPF is checked. See
-[Deliverability and consent](/docs/guide/deliverability).
-
-**API access and Webhooks.** API keys and webhook endpoints. See [API](/docs/guide/api) and
-[Webhooks](/docs/guide/webhooks).
+**Data sources.** Where events and contacts come from. **Website** holds the snippet to paste into the
+`<head>` of your site, the installation status, a test event, identity verification, link identity tokens and
+tracker consent. **Mobile app** shows how to send events from an app. **Add source** connects the other
+sources, such as a shop, a CRM, or Segment and RudderStack. See
+[Tracking visitors and events](/docs/guide/tracking).
 
 **AI agents (MCP).** The address to add as a connector in Claude or any MCP client so an agent can
 work in the workspace. Any member can approve the connection; it acts as that member and can do no more than their
 role allows. See
 [MCP for agents](/docs/guide/mcp).
+
+**API access and Webhooks.** API tokens and webhook endpoints. See [API](/docs/guide/api) and
+[Webhooks](/docs/guide/webhooks).
+
+**Security.** The requirement that every member uses two-factor authentication (a sign-in with a Passkey meets it, a
+password sign-in needs an authenticator app).
+
+**Audit log.** The log of changes (an Enterprise feature, with a configurable retention).
+
+**Privacy and consent.** **Privacy requests** looks up what the workspace holds for an email address or a phone
+number, and erases it, to answer a GDPR request (see [Answering a GDPR request](/docs/guide/gdpr)).
+**Confirmed opt-in** decides whether marketing email goes only to confirmed addresses.
 
 ## Roles
 

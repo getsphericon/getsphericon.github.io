@@ -10,15 +10,17 @@ Open [API settings](https://dashboard.nexmo.com/settings) in the Vonage dashboar
 
 ## Connect
 
-In **Settings → Connections**, open **Browse catalog** and choose **Connect** on the Vonage card. Give the Connection a name that distinguishes this account from other accounts.
+In **Settings → Sending providers**, choose **Add provider** and then **Vonage**. Enter the account's access, choose
+**Next**, enter the first sender and choose **Connect**. If Vonage is already marked **Connected**, its card
+opens its page: choose **Add account** there. **Account name**, under **Advanced settings**, tells this account apart from your others.
 
 | Field            | What to enter                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | API key          | The short key from API settings.                                                            |
 | API secret       | The secret of the same key.                                                                 |
-| Signature secret | Needed for delivery reports. Copy it from **Signed webhooks**. It is not the API secret.     |
+| Signature secret | Under **Advanced settings**. Needed for delivery reports. Copy it from **Signed webhooks**. It is not the API secret. |
 
-Create one Sending integration for each sender and select the same Connection to share credentials. In **Sender**, enter one of these:
+Add each further sender to the same account with **Add sender** on its page, so that they share the credentials. In **Sender**, enter one of these:
 
 - a phone number in international format, such as `+12025550123`;
 - a name of up to 11 letters, digits and spaces, such as `Example`. Some countries do not allow names or require registering them, and people cannot reply to one.
@@ -27,7 +29,7 @@ A successful balance lookup confirms access to the account but cannot tell you w
 
 ## Delivery reports
 
-Enable [signed webhooks in Vonage](https://developer.vonage.com/en/getting-started/concepts/webhooks) and add the signature secret to the Connection. Sphericon supplies the callback URL with each send.
+Enable [signed webhooks in Vonage](https://developer.vonage.com/en/getting-started/concepts/webhooks) and enter the signature secret in the account's access, when you add it or later with **Replace credentials**. Sphericon supplies the callback URL with each send.
 
 ## If something fails
 

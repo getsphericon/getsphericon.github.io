@@ -2,7 +2,8 @@
 title: "Connect a consent banner"
 ---
 
-In your Workspace, open **Settings → Tracking** and turn on **Require visitor consent before tracking**.
+In your Workspace, open **Settings → Data sources → Website** and, under **Consent**, turn on
+**Require visitor consent before tracking**.
 Your banner records the visitor's choice and reports it to the browser tracker on every page.
 Tracking waits for a grant. On-site forms that need no personalization can still display and
 accept submissions.

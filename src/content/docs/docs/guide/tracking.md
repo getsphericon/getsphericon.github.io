@@ -7,7 +7,7 @@ browser, assigns each device a visitor id, and sends events to your Sphericon in
 
 ## Add the tracker
 
-Copy the installation snippet from **Settings → Tracking** and add it to every page.
+Copy the installation snippet from **Settings → Data sources → Website** and add it to every page.
 The same snippet installs tracking and On-site forms. It uses the Workspace's collect key and
 two origins:
 
@@ -71,8 +71,9 @@ started from the browser stays with the visitor and reaches no contact.
 ### Prove who is signed in
 
 When a person signs in to your site, prove it with an **identity token**. Generate the identity
-secret in the tracking section of the workspace **Settings** (owners and admins), keep it on your
-server, and have the server sign a JWT with HS256 for the signed-in person when it renders the page:
+secret in **Settings → Data sources → Website**, under **Identity verification** (owners and admins,
+**Generate secret**), keep it on your server, and have the server sign a JWT with HS256 for the
+signed-in person when it renders the page:
 
 ```js
 // On your server, for example with the jsonwebtoken package
@@ -110,9 +111,10 @@ visitor they were made for.
 
 ### Recognize recipients who follow a tracked link
 
-A person who follows a link of your message to your site lands as an anonymous visitor. Turn on
-**link identity tokens** in the tracking section of the workspace **Settings** (owners and admins)
-and list the host names of your own sites, such as `shop.example.com`. A host is matched exactly,
+A person who follows a link of your message to your site lands as an anonymous visitor. Open
+**Settings → Data sources → Website**, edit **Link identity tokens** (owners and admins), turn on
+**Add link identity tokens to tracked links** and list under **Your sites** the host names of your
+own sites, such as `shop.example.com`. A host is matched exactly,
 so list a subdomain on its own. From then on, the click of a tracked link to an `https` address on
 a listed host adds a signed token naming the recipient, in the `sph_lit` query parameter. The
 token is added only when the click is recorded, so a message whose recipient refused tracking never
@@ -331,14 +333,15 @@ Segment and RudderStack are included. Operators can register additional adapters
 Only select a trusted executor. It receives the full message body, which can include personal
 data. Sphericon checks the bearer Key locally and keeps the Workspace and trust settings private.
 
-As an Owner or Admin, select the platform in the integrations catalog and follow its setup
-instructions. Choose **Connect** to get the **Key**, shown once, and the
-URL to paste into the platform: `https://sphericon.example.com/sources/segment` or
-`https://sphericon.example.com/sources/rudderstack` (on `SPHERICON_INGEST_URL` when the instance sets it). Add that URL as a webhook destination in the
-platform and send the Key in an `Authorization: Bearer` header. A Workspace has one Event source per
-platform. **Regenerate Key** stops the old Key at once; **Disconnect** revokes the Key and refuses
-the platform's messages, while its people and settings stay, and connecting again gives a new Key.
-Use the instance host for this URL. A tracking domain does not serve it.
+As an Owner or Admin, open **Settings → Data sources → Add source** and choose **Segment** or
+**RudderStack**. Choose **Add connection**, name the input and copy its **Key**, shown once. Add the
+URL shown for the platform, `https://sphericon.example.com/sources/segment` or
+`https://sphericon.example.com/sources/rudderstack` (on `SPHERICON_INGEST_URL` when the instance sets
+it), as a webhook destination in the platform and send the Key in an `Authorization: Bearer` header. A
+platform can have several inputs, each with a Key of its own. On an input, **Rotate Key** issues a new
+Key while the previous one keeps working for a while, and **Revoke access** stops all its Keys at once
+and keeps its settings and history; **Issue a Key** resumes delivery. Use the instance host for this
+URL. A tracking domain does not serve it.
 
 If a platform is unavailable, restore the selected executor or explicitly select a compatible
 replacement. There is no automatic fallback. An outage preserves the Key, history, Visitor
@@ -450,10 +453,10 @@ not true.
 - Movements are dated by `occurredAt`. An adjustment received before completion waits for the
   order. A late event can revise earlier report days while keeping the order's original attribution.
 - The first `Order Completed` a workspace sends sets its **reporting currency**; an owner or admin
-  can choose another in the workspace **Settings**. Revenue is summed in that currency only: an
+  can choose another in **Settings → General**. Revenue is summed in that currency only: an
   order in another currency is kept but counted in no sum, and no exchange rate is applied.
 - An order is credited to the broadcast or automation whose email the contact clicked last, within
-  the **attribution window** (5 days unless changed in **Settings**). Opens do not count.
+  the **attribution window** (5 days unless changed in **Settings → General**). Opens do not count.
 - Order history loads as a backfill, like any other event.
 
 See [API](/docs/guide/api) for tokens and the other endpoints.

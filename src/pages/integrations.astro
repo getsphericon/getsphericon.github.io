@@ -13,7 +13,7 @@ const integrations = [
   { name: 'REST API', text: 'Everything the app does, described by an OpenAPI document, with scoped API tokens.', href: '/docs/guide/api', tag: 'Build' },
   { name: 'Webhooks', text: 'Push events such as email.bounced to your own HTTP endpoint, so you react without polling.', href: '/docs/guide/webhooks', tag: 'React' },
   { name: 'MCP', text: 'Connect Claude Code, any MCP client with a token, or claude.ai custom connectors over OAuth 2.1.', href: '/docs/guide/mcp', tag: 'Agents' },
-  { name: 'Email providers', text: 'Callbacks from SES, Postmark and Mailgun, plus a generic one, turn bounces and complaints into suppressions.', href: '/docs/guide/deliverability', tag: 'Deliver' },
+  { name: 'Email providers', text: 'Callbacks from SES, Postmark and Mailgun turn bounces and complaints into suppressions.', href: '/docs/guide/deliverability', tag: 'Deliver' },
 ]
 
 const eyebrow = 'font-mono text-xs uppercase tracking-widest text-slate-500'
@@ -41,10 +41,10 @@ const eyebrow = 'font-mono text-xs uppercase tracking-widest text-slate-500'
   <section class="mt-16 border border-slate-200 bg-slate-50 px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900">
     <h2 class="text-2xl font-bold tracking-tight">Need a provider we do not cover?</h2>
     <p class="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-400">
-      A small forwarder of yours can post any provider's delivery events to Sphericon, signed with Standard Webhooks.
+      Sphericon sends through any SMTP server, and through any service that implements the Amazon SES API.
     </p>
     <div class="mt-6 flex flex-wrap justify-center gap-3">
-      <a href="/docs/guide/send-delivery-events" class="border border-slate-300 px-5 py-2.5 font-medium hover:bg-white dark:border-slate-700 dark:hover:bg-slate-800">Connect any source</a>
+      <a href="/docs/guide/sending#transports" class="border border-slate-300 px-5 py-2.5 font-medium hover:bg-white dark:border-slate-700 dark:hover:bg-slate-800">See the transports</a>
       <a href={site.signupUrl} class="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500">Get started</a>
     </div>
   </section>

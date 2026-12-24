@@ -2,7 +2,7 @@
 title: "SMTP"
 ---
 
-Use SMTP to send email through a relay: your hosting provider's, your company's mail server or an email service without its own card in the catalog. If you also need delivery, bounce and complaint reports, choose [Mailgun](/docs/integrations/mailgun) or [Postmark](/docs/integrations/postmark) for the corresponding relay. Plain SMTP provides no feedback about what happens after the relay accepts a message.
+Use SMTP to send email through a relay: your hosting provider's, your company's mail server or an email service without its own card in the catalog. If you also need delivery, bounce and complaint reports, choose [Mailgun](/docs/integrations/mailgun) or [Postmark](/docs/integrations/postmark) for the corresponding relay. SMTP itself provides no feedback about what happens after the relay accepts a message. If your relay reports in the form of Amazon SES, Postmark or Mailgun, set up the matching adapter under the sender's **Delivery notifications**.
 
 ## Find the settings
 
@@ -10,9 +10,10 @@ Look for a page named “SMTP settings”, “SMTP relay” or “Outgoing mail�
 
 ## Configure the relay
 
-1. In **Settings → Connections**, open **Browse catalog** and choose **Connect** on the SMTP card.
-2. Name the Connection and fill in the fields below.
-3. Choose **Configure** to open email settings and select the Connection for your sender. Use a From address the relay allows and send a test email to an inbox you control.
+1. In **Settings → Sending providers**, choose **Add provider** and then **SMTP**. If SMTP is already marked **Connected**, its card opens its page: choose **Add account** there.
+2. Fill in the fields below and choose **Next**. All but **SMTP host** are under **Advanced settings**, as is **Account name**, which tells your accounts apart.
+3. Enter the sender, a **From address** the relay allows and an optional **From name**, and choose **Connect**.
+4. Once the sending domain is verified, send a test email to an inbox you control with **Send a test email** on the account's page.
 
 | Field     | What to enter                                                                                       |
 | --------- | --------------------------------------------------------------------------------------------------- |

@@ -244,7 +244,7 @@ Its data is then erased, and you can remove all of them, the tracking domain's i
 
 SES sends from the account's shared pool unless a message names a **configuration set** that
 routes it to a dedicated IP pool, standard or managed (a managed pool warms itself up there). Name
-the set on the SES Integration (**Configuration set** in its credentials, `configurationSet` in the
+the set on the SES Integration (its **Configuration set** field, `configurationSet` in the
 API) and every message sent through it names that set; leave it empty to send through the default
 pool. A name is up to 64 letters, digits, hyphens and underscores.
 
@@ -256,13 +256,14 @@ per stream, each with its own configuration set:
 2. A `marketing` Integration whose set routes to the marketing pool. Choose it on each broadcast
    and on each email step of an automation.
 
-Both Integrations send from the same SES account, and each reads the account's whole send quota: set
-a manual Provider limit on each so that together they stay within it. Each has its own hook, so give
+Add both as senders of one account: they then share its Provider limit, which keeps them together within
+the SES account's send quota. Each has its own hook, so give
 each set an SNS destination for bounces and complaints as in [Amazon SES](#amazon-ses-ses) below.
 
 Saving the Integration asks SES whether the set exists. If SES answers that it has no such set, the
-Integration still saves, with a warning in **Settings → Channels → Email** (`configurationSetMissing` in the
-API). Until the set exists SES refuses every message the Integration sends, and a refused message is
+Integration still saves, and its status on the account's page
+(**Settings → Sending providers**, then the provider and the account) says **Configuration set not found**
+(a `settingNotFound` warning in the API). Until the set exists SES refuses every message the Integration sends, and a refused message is
 not sent again. If SES does not answer (the credentials may not call `ses:GetConfigurationSet`, or
 an SES-compatible service has no such call), the check is skipped.
 
@@ -298,13 +299,20 @@ bounced. SMTP alone is for tests and small volumes; for real sending use a provi
 through its hook.
 :::
 
-Each Integration has its own hook URL (`hookUrl`, shown on every read of the integration). To connect
-a provider, open **Settings → Channels → Email**, choose **Inbound** in the Integration's row menu, copy the **Hook
-URL**, choose the **Inbound adapter**, fill in its fields and **Save**. A secret is stored encrypted and
-never shown again. **Regenerate URL** replaces the hook URL at once; paste the new one into the
-provider. Changing a secret keeps the old one valid until you choose **Retire old secrets**, so you
-can rotate without dropping callbacks. The Workspace also tracks the bounce, sender rejection and complaint rates of each
-sending domain; read them from `GET /api/sending-domains/rates`.
+Each Integration has its own hook URL (`hookUrl`, shown on every read of the integration). In the app an
+Integration is a sender. To connect a provider:
+
+1. Open **Settings → Sending providers**, then the provider and your account.
+2. In your sender's **Delivery notifications** section, copy the **Hook URL**.
+3. Choose the pencil beside **Inbound adapter**, pick the adapter, fill in its fields and **Save**.
+
+Copy the URL before you save: once delivery notifications are set up, the section says only that they are
+done. A secret is stored encrypted and never shown again. To change them later, use the
+[API](/docs/guide/api): `POST /integrations/{integrationId}/key-rotations` replaces the hook URL, and the
+old one keeps working for 24 hours; a changed secret keeps the old one valid until you retire it
+(`retireSecrets` on the integration), so you can rotate without dropping callbacks. The Workspace also
+tracks the bounce, sender rejection and complaint rates of each sending domain; read them from
+`GET /api/sending-domains/rates`.
 
 ### Sender rejections
 
@@ -339,21 +347,21 @@ the addresses a sender's code suppressed, look through your `email.bounced` even
 
 Also for SES-compatible services that publish to SNS.
 
-SES's events arrive in one of two forms, chosen under **How SES delivers its events**. The usual one is
-**SNS notifications**:
+SES's events arrive in one of two forms, each with an inbound adapter of its own. The usual one is SNS
+notifications, the `sns` adapter:
 
 1. In SES, publish bounce, complaint, delivery, delay and reject notifications to one SNS topic.
-2. Subscribe an HTTPS endpoint on that topic with the Integration's hook URL. Sphericon confirms the
-   subscription itself once the request is verified.
-3. On the Integration, choose the **Amazon SES** adapter and **SNS notifications**, and set **SNS topic
-   ARN** to that topic's ARN. A signed
-   notification from any other topic is refused, and without a topic every notification is refused.
+2. On the sender, copy the hook URL, choose the `sns` adapter, set **SNS topic ARN** to that topic's ARN
+   and save. A signed notification from any other topic is refused, and without a topic every
+   notification is refused.
+3. Subscribe an HTTPS endpoint on the topic with the hook URL. Sphericon confirms the subscription itself
+   once the request is verified.
 
-With **Event publishing, basic auth**, the events come through Amazon EventBridge, without an SNS topic. It
+With the `eventPublishing` adapter, the events come through Amazon EventBridge, without an SNS topic. It
 needs Sphericon 0.16.0 or later:
 
-1. On the Integration, choose the **Amazon SES** adapter and **Event publishing, basic auth**, and set a
-   **Basic auth user name** and a **Basic auth password** (you pick both).
+1. On the sender, copy the hook URL, choose the `eventPublishing` adapter, set a **User name** and a
+   **Password** (you pick both) and save.
 2. In SES, add an [Amazon EventBridge event
    destination](https://docs.aws.amazon.com/ses/latest/dg/event-publishing-add-event-destination-eventbridge.html)
    to the configuration set you send with, for bounces, complaints, deliveries, delivery delays, rejects and
@@ -373,7 +381,7 @@ same on a retry. A body without either is refused with a 400.
 
 :::note
 0.15.0 cannot read what EventBridge posts: it takes only the SES event itself with an `eventId` added to it,
-which SES does not send. On 0.15.0, use **SNS notifications**.
+which SES does not send. On 0.15.0, use SNS notifications.
 :::
 
 #### An address on SES's own suppression list
@@ -405,8 +413,8 @@ the list. See
 
 Postmark does not sign webhooks; the adapter checks HTTP basic auth.
 
-1. On the Integration, choose the **Postmark** adapter and set the **Basic auth user name** and the
-   **Basic auth password** (you pick both).
+1. On the sender, copy the hook URL, choose the `postmark` adapter, set the **Webhook username** and the
+   **Webhook password** (you pick both) and save.
 2. In Postmark, for each message stream add a webhook with the URL
    `https://user:password@host/hooks/key` (the hook URL with the user and password in front of the
    host), enabling the **Delivery**, **Bounce** and **Spam complaint** triggers.
@@ -421,7 +429,7 @@ address. Other record types are ignored.
 
 1. In Mailgun, copy the account-wide **HTTP webhook signing key** (Settings, API Security; it is not
    an API key).
-2. On the Integration, choose the **Mailgun** adapter and set the **HTTP webhook signing key**.
+2. On the sender, copy the hook URL, choose the `mailgun` adapter, set the **Webhook signing key** and save.
 3. In Mailgun, add the hook URL as the webhook for the **delivered**, **permanent failure**,
    **temporary failure**, **rejected** and **spam complaint** events.
 
@@ -430,14 +438,8 @@ is a permanent bounce, unless the reason names a suppression list, which is a dr
 a [Sender rejection](#sender-rejections); severity
 `temporary` is a delay; `rejected` is a drop. Every other event is ignored.
 
-### Any other sender (`generic`)
+### Any other sender
 
-For a source with no adapter of its own, such as a provider that only publishes events to a stream,
-or a mail server of your own: a forwarder converts the events to Delivery notices and posts them,
-signed with [Standard Webhooks](https://www.standardwebhooks.com/). Choose the **Generic** adapter, set
-**Signing secret** to the `whsec_` secret, and tick under **Also sends** the kinds the source sends besides
-bounces (complaints, deliveries).
-The body is one Delivery notice or an array of them, each
-`{id, destination, kind, hard?, message_id?, sending_domain?, reason?, status_code?, test_send?}` with
-`kind` one of `bounce`, `complaint`, `delivery`, `delay` or `drop`. The request, the declaration and an
-example forwarder are in [Send delivery events from any source](/docs/guide/send-delivery-events).
+There is no inbound adapter for a format of your own: since version 0.18.0 callbacks are read only in the
+forms of Amazon SES, Postmark and Mailgun. An SMTP sender takes any of those adapters, for a relay that
+reports in that form, and a forwarder of yours can post the [`eventPublishing`](#amazon-ses-ses) shape.

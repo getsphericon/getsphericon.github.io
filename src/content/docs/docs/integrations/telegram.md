@@ -16,13 +16,14 @@ If you lose the token, send `/token` to BotFather. Anyone with the token control
 
 ## Connect
 
-In **Settings → Connections**, open **Browse catalog** and choose **Connect** on the Telegram card.
+In **Settings → Sending providers**, choose **Add provider** and then **Telegram**. Enter the token and choose
+**Next**. If Telegram is already marked **Connected**, its card opens its page: choose **Add bot** there.
 
 | Field     | What to enter                                                                         |
 | --------- | ------------------------------------------------------------------------------------- |
 | Bot token | The whole token from BotFather, including the digits before the colon. Not the username. |
 
-Check the bot’s username before enabling it. Sphericon registers the webhook for the bot, so you do not set one in Telegram.
+Check the **Bot username** on the second step and choose **Connect**. Sphericon registers the webhook for the bot, so you do not set one in Telegram.
 
 ## Check the connection
 
