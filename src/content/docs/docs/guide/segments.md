@@ -19,7 +19,8 @@ look at:
   case: `VIP` and `vip`, or a composed and a decomposed accent, are one tag.
 - **Events**: whether the contact did, or did not do, something, or did it at least or at most
   N times, optionally within the last N days. Because delivery facts are events, you can target on `email.opened` or `message.clicked`
-  the same way.
+  the same way. An open is a weak signal, so build on clicks where you can: see
+  [Follow up on those who did not click](#follow-up-on-those-who-did-not-click).
 - **Orders**: what the contact bought, read from their Orders rather than counted from order
   events (see [Orders and revenue](/docs/guide/tracking#orders-and-revenue)). Choose **Number of
   Orders** (at least or at most N), **Net revenue of Orders** (at least or at most an amount in one
@@ -57,9 +58,13 @@ every contact, and a condition that names a property the API does not declare is
 | `customField`        | A custom field of the workspace          | `key` and a `test`, of the kinds its type takes                                         |
 | `channelState`       | The contact's state on a channel         | `channel`, `operator` (`is`, `isNot`), `states`                                         |
 | `engagementTracking` | The engagement tracking consent          | `channel` and a `test`                                                                  |
-| `event`              | How many times the contact did something | `action`, `operator` (`atLeast`, `atMost`), `times`, optional `withinDays` and `filter` |
+| `event`              | How many times the contact did something | `selection`, `operator` (`atLeast`, `atMost`), `times`, optional `withinDays` and `filter` |
 | `order`              | The contact's Orders                     | a `test` with a `measure`: `count`, `revenue` or `last`                                 |
 | `group`              | Nested entries                           | `combinator`, optional `not`, `entries`                                                 |
+
+An `event` test's `selection` names what is counted: `{"kind":"customer","action":"signed_up"}` for
+an action you send, or `{"kind":"system","action":"message.clicked","channels":["email"]}` for one
+Sphericon records. Its `filter` is a group of tests of the one event.
 
 An `order` test's `measure` is `count` (`operator`, `times`, optional `withinDays` and `line`),
 `revenue` (`operator`, `amount` in the minor unit of its `currency`, optional `withinDays` and
@@ -81,7 +86,7 @@ curl https://sphericon.example.com/api/segments/preview \
   -H "Content-Type: application/json" \
   -d '{"condition":{"kind":"group","combinator":"and","entries":[
         {"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},
-        {"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":30}]}}'
+        {"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":30}]}}'
 ```
 
 The answer counts the contacts that match (`count`). Saving the segment is the same condition in
@@ -91,3 +96,37 @@ The answer counts the contacts that match (`count`). Saving the segment is the s
 A Rule's condition and an Automation Branch's may hold an `order` test too. For an order event,
 the Rules and Triggers it starts run after the Order is recorded, so "at least 2 Orders" on
 `Order Completed` counts the Order that fired it.
+
+## Follow up on those who did not click
+
+To write again to the people a broadcast reached but who did not click it, save a segment of those
+with at least one `message.delivered` from that broadcast and at most 0 `message.clicked` from it,
+then send a new broadcast to the segment. The `sentBy` test in each filter names the broadcast by its
+`id`, which `GET /broadcasts` lists. Here it is `42`, with a token with `segments:write`:
+
+```sh
+curl https://sphericon.example.com/api/segments \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Spring sale: no click","condition":{"kind":"group","combinator":"and","entries":[
+        {"kind":"event","selection":{"kind":"system","action":"message.delivered","channels":["email"]},
+         "operator":"atLeast","times":1,
+         "filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"42"}]}},
+        {"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},
+         "operator":"atMost","times":0,
+         "filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"42"}]}}]}}'
+```
+
+`message.delivered` comes from your provider's delivery reports. If your integration has none, count
+`message.sent` instead. The segment is read when the follow-up starts sending, so give people time to
+click first.
+
+- **Clicks, not opens.** A mail client's privacy proxy loads the tracking pixel without the person,
+  a client that blocks images never reports an open, and a message sent untracked has none. So a
+  report gives every open figure with `confidence: low`, and counts the messages opened by software
+  apart, in `machineOpenedCount`. A click needs a person's act, and one made by software is not
+  counted.
+- **An ordinary broadcast.** The follow-up passes every check a broadcast passes, a frequency cap
+  included, so it never mails anyone more than any other send could.
+- **Recipients who refused tracking** are neither clickers nor non-clickers. Whether they clicked is
+  unknown, so they are not in the segment and do not get the follow-up.
