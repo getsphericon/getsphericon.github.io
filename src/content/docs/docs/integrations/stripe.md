@@ -38,22 +38,17 @@ segments, and sends marketing email only to people whose consent is recorded.
 
 ## Events
 
-Stripe shows the signing secret only after the endpoint exists, and Sphericon shows the address for the
-endpoint only after a signing secret is saved. So save a temporary value first:
-
-1. In Sphericon, open the connection. Under **Direct callbacks**, choose the pencil beside **Receiving
-   address**, enter `whsec_temporary` as **Signing secret** and save.
-2. Copy the **Receiving address**.
-3. In the Stripe Dashboard, open **Webhooks** and add a destination for events of **your account**.
-4. Choose the **Snapshot** payload style and the latest API version.
-5. Select `customer.subscription.created`, `customer.subscription.updated`,
+1. In Sphericon, open the connection and copy the **Receiving address** under **Direct callbacks**.
+2. In the Stripe Dashboard, open **Webhooks** and add a destination for events of **your account**.
+3. Choose the **Snapshot** payload style and the latest API version.
+4. Select `customer.subscription.created`, `customer.subscription.updated`,
    `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid` and
    `invoice.payment_failed`.
-6. Choose **Webhook endpoint** and enter the address you copied.
-7. Copy the endpoint's signing secret, which starts with `whsec_`, and replace the temporary value in
-   Sphericon with it.
+5. Choose **Webhook endpoint** and enter the address you copied.
+6. Copy the endpoint's signing secret, which starts with `whsec_`.
+7. In Sphericon, choose the pencil beside **Receiving address**, enter the **Signing secret** and save.
 
-Until the real secret is saved, Sphericon refuses what Stripe sends.
+Until the secret is saved, Sphericon refuses what Stripe sends.
 
 | Event                                 | When                                                                  |
 | ------------------------------------- | --------------------------------------------------------------------- |
