@@ -174,6 +174,31 @@ address that hard-bounced or complained is never mailed. A suppressed destinatio
 with the `deliveryState` `skipped` and the `skippedReason` `suppressed`. Transactional mail from an
 unverified sending domain is refused too.
 
+### Copies, a reply address and files
+
+The same request takes four optional fields:
+
+```json
+{
+  "templateId": "12",
+  "destination": "ada@example.com",
+  "replyTo": "billing@example.com",
+  "cc": ["accounts@example.com"],
+  "bcc": ["archive@example.com"],
+  "attachments": [
+    { "filename": "receipt.pdf", "contentType": "application/pdf", "content": "JVBERi0xLjcK" }
+  ]
+}
+```
+
+- **`replyTo`** is where a reply goes. Without it the sending domain's default Reply-To applies.
+- **`cc` and `bcc`** take up to 5 addresses each. The Message you read back is the destination's alone.
+  A copy to a suppressed address is left out and the rest goes; a suppressed destination sends nothing
+  to anyone. Copies cannot go with `track`, which could not tell who opened the email.
+- **`attachments`** take up to 10 files, each in base64 and together at most 2 MiB before it. A file's name
+  is at most 255 bytes. A type that mailbox providers refuse, such as `.exe` or `.js`, is a `400`. Files are
+  not kept after the send: for anything larger or private, link to a page of yours.
+
 ## Test inbox
 
 A **test inbox** is an integration that sends nothing outside. What a send through it would have

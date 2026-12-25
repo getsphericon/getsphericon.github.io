@@ -270,6 +270,12 @@ curl https://sphericon.example.com/api/events \
 { "results": [{ "index": 0, "status": "accepted", "error": null }] }
 ```
 
+An event names its person by `subjectId`, `email` or `phone`, at least one of them. With several, the
+first that finds a contact wins, in that order, and the event changes nothing on that contact. An event
+of a person the workspace does not know creates the contact with the keys the event carries. That is not
+a consent: the new contact gets no marketing email until one is recorded, with
+`POST /confirmations` or with the contact in `POST /contacts/batch`.
+
 ### Loading history into a new setup
 
 Bring the people and the events of an earlier system in this order. `"backfill": true` marks both as
@@ -302,8 +308,8 @@ so loading history never sends mail.
      -d '{"backfill":true,"events":[{"action":"order_paid","subjectId":"user_42","occurredAt":"2024-03-01T10:00:00Z","clientEventId":"order-1001"}]}'
    ```
 
-   Load the contacts first: an event whose subject matches no contact is stored anonymously and is
-   not linked afterwards.
+   Load the contacts first: with `backfill` an event creates no contact, so one of a person the
+   workspace does not know is recorded without a contact and is not linked afterwards.
 
 Size and retry the requests like this:
 

@@ -49,9 +49,9 @@ integration only what it needs, for example:
 - `broadcasts:write`, and the separate `broadcasts:send` to actually send
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
 - `enrollments:read` **and** `contacts:read` to read where each Contact is in an automation, and why a failed one failed: an Enrollment holds the Contact's data, so its list, its get and its timeline take both
-- `emails:send` for transactional mail, and `messages:read` to read a sent message back (`GET /messages/{id}`)
+- `emails:send` for transactional mail, and `messages:read` to list messages (`GET /messages`) and read one back (`GET /messages/{id}`)
 - `confirmations:send` to ask a Contact to confirm a double opt-in (`POST /contacts/{id}/confirmation-requests`)
-- `templates:read`, `templates:write`; `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
+- `templates:read`, `templates:write`, which also read and fill the image library (`/images`); `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
 - `webhooks:read`, `webhooks:write`, and the separate `webhooks:rotate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event); an endpoint that selects `audit.entry` also takes `audit:read`
 - `integrations:read`, `integrations:write` for sending providers (credentials are write-only: no response ever contains a password or secret key)
 - `sending_domains:read`, `sending_domains:write` for sending domains: create one, publish the returned DKIM record, then `POST /sending-domains/{id}/verify` and read the domain to see whether it verified (the DKIM private key is never returned)
@@ -89,11 +89,13 @@ workspace and outlive whoever made them, are managed by owners and admins only.
 | Events              | `/events`, `/events/{eventId}`, `/events/actions`, `/events/properties`                              |
 | Segments            | `/segments`, `/segments/preview`                                                                     |
 | Templates           | `/templates`                                                                                         |
+| Images              | `/images`, `/images/{id}`                                                                            |
 | Broadcasts          | `/broadcasts` lists every channel; `/email-broadcasts`, `/sms-broadcasts` and `/telegram-broadcasts` create, read and update, with `…/segment`, `…/schedule`, `…/report` and, for email and SMS, `…/test-send` |
 | Automations         | `/automations`, `…/publish`, `…/revert`, `…/deactivate`, `…/report`                                  |
 | Rules               | `/rules`, `…/publish`, `…/revert`, `…/deactivate`, `…/firing-previews`, `/rules/{id}/firings`        |
 | Enrollments         | `/automations/{id}/enrollments`                                                                      |
-| Transactional       | `/emails`, `/email-lint-reports`, `/emails/schema`, `/messages/{id}`                                 |
+| Transactional       | `/emails`, `/email-lint-reports`, `/emails/schema`                                                   |
+| Messages            | `/messages`, `/messages/{id}`, `/contacts/{id}/messages`                                             |
 | Consent             | `/unsubscribes`, `/unsubscribe-lifts`, `/suppressions`, `/confirmations`, `/engagement-tracking-consents` |
 | Topics              | `/topics`, `…/archive`, `…/unarchive` (scopes `topics:read`, `topics:write`)                         |
 | Sending domains     | `/sending-domains`, `/sending-domains/rates`                                                         |
@@ -111,6 +113,21 @@ curl https://sphericon.example.com/api/contacts/batch \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
   -d '{"contacts":[{"subjectId":"user_42","email":"ada@example.com","firstName":"Ada"}]}'
+```
+
+### Example: upload an image
+
+`POST /images` takes the file's bytes as the body and answers its permanent public `url`, which you put
+in an email. It takes a PNG, a JPEG or a GIF, told from the bytes, up to 5 MiB unless the instance sets
+another limit. An instance with no storage for uploads answers `409` with the code
+`image_storage_not_configured`.
+
+```sh
+curl https://sphericon.example.com/api/images \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/octet-stream" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  --data-binary @logo.png
 ```
 
 ## Ids
@@ -187,8 +204,8 @@ exact totals beside the items:
 { "items": [], "totalItems": 0, "totalPages": 0 }
 ```
 
-Read pages up to `totalPages`; a page past the last one is empty. History, such as Audit entries and
-Enrollments, comes newest first, and the other lists by ascending id. A list has no `sort` and no
+Read pages up to `totalPages`; a page past the last one is empty. History, such as Audit entries,
+Messages and Enrollments, comes newest first, and so do Images, and the other lists by ascending id. A list has no `sort` and no
 field selection; it filters by named parameters of its own, such as `channel` or `archived` on Broadcasts and `progressState` on an automation's Enrollments. A set that does not grow with a Workspace's data, such as a
 Sending domain's rates, answers `{ "items": [] }` in one response with no pages.
 
@@ -196,6 +213,20 @@ Sending domain's rates, answers `{ "items": [] }` in one response with no pages.
 curl "https://sphericon.example.com/api/contacts?page=2&pageSize=100" \
   -H "Authorization: Bearer $SPHERICON_TOKEN"
 ```
+
+The lists you are most likely to filter; the filters of one request combine with AND:
+
+| List            | Filters                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `GET /contacts` | `segmentId`, `tag`, `createdAfter`, `updatedAfter`                                                |
+| `GET /events`   | `action`, `contactId`, `broadcastId`, `automationId`, `createdAfter`, `createdBefore`             |
+| `GET /messages` | `broadcastId`, `automationId`, `kind`, `deliveryState`, `createdAfter`, `createdBefore`           |
+
+An `…After` includes its moment and a `…Before` does not. To keep a copy of your contacts current, ask for
+`updatedAfter` a few minutes before your last read and match them by `id`: a write that was still running
+then shows up in the overlap. A deleted contact is in no list; the `contact.erased`
+[webhook](/docs/guide/webhooks) reports it. No filter takes an address: find the contact with
+`POST /contacts/lookups`, then read `GET /contacts/{id}/messages`.
 
 ## Batches
 
@@ -255,8 +286,8 @@ each field of the request body the problem is about: `pointer` is a
 [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) into the body (`/content/subject`; an item
 of an array is named by its index, counted from 0, as in `/entries/1/name`), and each has its own
 `code` and `detail`. Server errors (`5xx`) carry no detail; quote the `X-Request-Id` response
-header when you report one. The catalog of codes only grows within `v1`: treat a code you do not
-know as the generic one of the status.
+header when you report one. The catalog of codes only grows within a
+[version](#versions): treat a code you do not know as the generic one of the status.
 
 | Status | Meaning                                                                                      |
 | ------ | -------------------------------------------------------------------------------------------- |

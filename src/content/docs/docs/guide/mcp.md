@@ -97,12 +97,12 @@ captured messages.
 | Privacy requests     | `contact_data_exports_create`, `privacy_data_exports_create`, `privacy_erasures_create`, `visitors_delete`                              |
 | Events               | `events_record`, `events_list`, `events_get`, `events_actions_list`, `events_properties_list`                                           |
 | Segments             | `segments_*`, `segment_versions_*`, `segment_uses_list`                                                                                 |
-| Writing mail         | `templates_*`, `brand_get`, `email_schema`, `email_lint_reports_create`                                                                 |
+| Writing mail         | `templates_*`, `images_list`, `images_get`, `brand_get`, `email_schema`, `email_lint_reports_create`                                    |
 | Broadcasts           | `broadcasts_list` for every channel, then `email_broadcasts_*`, `sms_broadcasts_*` and `telegram_broadcasts_*`                          |
 | Automations          | `automations_*`, `enrollments_*`, `http_step_previews_create`                                                                           |
 | Rules                | `rules_*`, `rule_firings_list`, `firing_previews_create`                                                                                |
 | Single messages      | `emails_send`, `contacts_confirmation_request`, `telegram_start_links_issue`                                                            |
-| What a contact got   | `messages_list_for_contact` (what was sent, and why a message was not), `messages_get`                                                  |
+| What was sent        | `messages_list` (the whole workspace), `messages_list_for_contact` (what one contact got, and why a message was not sent), `messages_get` |
 | Results              | `analytics_overview_get` (the whole workspace by channel, over dates you name), `*_broadcasts_report`, `automations_report`             |
 | Sending setup        | `sending_domains_*`, `tracking_domains_*`, `integrations_*`                                                                             |
 | Connected services   | `providers_list`, `connections_*`, `stream_imports_*`, `business_event_deliveries_*`                                                    |
@@ -129,7 +129,8 @@ signing secret, removing a tracking domain and emptying the test inbox.
 An agent writes drafts freely. Before anything it sends reaches another person, Sphericon asks you, in the
 app the agent runs in. The question says what would happen: for a broadcast its name, how many people
 would get it and when; for an automation or a rule what starts it and how much it sends; for a single
-email the address, the template, the subject and what the agent fills in. It also names the sites the
+email the address, its copies, reply address and files, the template, the subject and what the agent fills
+in. It also names the sites the
 message links to that your workspace has never sent before.
 
 | The agent wants to                                                                                               | Sphericon asks                                       |
@@ -148,7 +149,7 @@ message links to that your workspace has never sent before.
 - **Your app has to be able to show the question** (MCP calls this form elicitation, in protocol version
   2026-07-28). In one that cannot, a broadcast or an automation is refused with a link to its page in
   Sphericon, where you do it yourself. For single addresses you can connect the app again and tick **Send
-  to single addresses without asking me**.
+  to single addresses without asking me**. An email with copies is still asked about.
 
 An API token used at `/mcp` is asked in the same way. Give it the `mcp:persistent_approval` scope to send
 to single addresses without a question. A script with no person at hand sends over
