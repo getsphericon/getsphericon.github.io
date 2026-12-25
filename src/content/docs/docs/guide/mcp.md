@@ -64,11 +64,15 @@ registration and PKCE (S256 only).
 
 - **Any member can approve a connector**, for one workspace. It acts as that member: the consent screen
   offers only the scopes their role allows, and the connector never does more than their current role.
+- **Approving asks for proof that it is you**: your password, or a fresh passkey check or provider sign-in
+  when your account has no password. Sphericon mails you when an agent is connected. Denying asks for nothing.
 - **It works at `/mcp` only**: `/api` refuses its token with `403`. A script that calls `/api` takes an API
   token or a personal token.
 - **Its access token lasts one hour**, and the connector renews it with a rotating refresh token (30 days,
   single use; replaying a used one revokes the connector).
 - **It is listed in the workspace settings under AI agents.** Revoke it there and it stops working at once.
+  **Revoke all** ends every connection and [personal token](/docs/guide/api#personal-tokens) of yours, in every
+  workspace. A new password and signing out everywhere revoke none of them.
 - **It keeps the scopes it was approved with.** To change them, revoke it, connect it again and choose again.
 
 The consent screen asks separately for what matters most. No box is ticked by default, and a box is
@@ -109,6 +113,9 @@ The event tools let an agent check that your server's events arrive (`events_lis
 event with its properties), and see what an action's properties hold before it writes a condition over them
 (`events_properties_list`). One scope, `events:read`, opens all these reads. An event can hold personal
 data, such as an address or an order: leave the scope out for an agent that should not see it.
+
+The `enrollments_*` tools take `contacts:read` next to `enrollments:read`, since an Enrollment holds the
+Contact's data.
 
 A client is shown only the tools its token may call: a tool whose scope the token lacks is not listed,
 and a call of it fails with `403` like the same call over `/api`.

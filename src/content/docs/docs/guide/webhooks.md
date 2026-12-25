@@ -173,5 +173,5 @@ slow receiver never delays event deliveries or other automation steps.
 - When the retries are spent, or the address is blocked, the enrollment's `progressState` becomes `failed`. It keeps
   the closed error kind (`invalid_body`, `timeout`, `blocked_address`, `http_status`, `network`),
   the receiver's status and the first 1 KiB of its answer. Read them in the automation's editor,
-  or with `GET /api/automations/{id}/enrollments` (filter `progressState=failed`; scope `enrollments:read`, MCP tools `enrollments_list` and
+  or with `GET /api/automations/{id}/enrollments` (filter `progressState=failed`; scopes `enrollments:read` and `contacts:read`, MCP tools `enrollments_list` and
   `enrollments_get`). Nothing after the failed step runs.

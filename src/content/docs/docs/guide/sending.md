@@ -93,7 +93,8 @@ The trigger is an event action, such as `signed_up`. A contact is enrolled once.
 use the event that started the enrollment as `event.action` and `event.properties`, next to the
 contact's own fields. An `http` step's body is a Liquid template that has to render to valid JSON;
 dry-run it for a contact before you publish. Its URL, headers and signing secret are never returned
-once saved.
+once saved. Moving the URL to another scheme, host or port asks for the header values and the signing
+secret again; a changed path or query keeps them.
 
 **Leaving early.** An automation can name **exit events** and one **goal event**. When the contact
 records one of them, the enrollment ends at once: an exit event as an early exit, the goal event as
@@ -180,8 +181,13 @@ delivered is kept as a **captured message**, with its headers, its HTML and text
 you read it in the app. Use it to see what your mail looks like and does before a real provider or
 DNS exists. Pick it, make it the default and rate-limit it like any other integration. Every report
 of such a send says it was captured, not delivered. It keeps at most 200 messages for 7 days and
-takes at most 200 a day, and erasing a contact erases the messages captured for its address. The
-messages are also available over the [API](/docs/guide/api).
+takes at most 200 a day, and erasing a contact erases the messages captured for its address.
+
+The links of a captured message work. An opt-out made through one counts for every send. Consent given
+through one, such as a confirmation, counts only for sends through a test inbox, because the person
+never received the message. The contact's page and its consent history say that it was captured.
+
+The messages are also available over the [API](/docs/guide/api).
 
 ## Transports
 

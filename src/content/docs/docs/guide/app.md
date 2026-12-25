@@ -108,8 +108,8 @@ sources, such as a shop, a CRM, or Segment and RudderStack. See
 [Tracking visitors and events](/docs/guide/tracking).
 
 **AI agents (MCP).** The address to add as a connector in Claude or any MCP client so an agent can
-work in the workspace. Any member can approve the connection; it acts as that member and can do no more than their
-role allows. See
+work in the workspace. Any member can approve the connection, with their password or another proof that it is them; it acts as that
+member and can do no more than their role allows. See
 [MCP for agents](/docs/guide/mcp).
 
 **API access and Webhooks.** API tokens and webhook endpoints. See [API](/docs/guide/api) and

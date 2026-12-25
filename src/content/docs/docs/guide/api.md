@@ -48,7 +48,7 @@ integration only what it needs, for example:
 - `segments:read`, `segments:write`; `POST /segments/preview` counts contacts, so it takes `contacts:read` too
 - `broadcasts:write`, and the separate `broadcasts:send` to actually send
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
-- `enrollments:read` to read where each Contact is in an automation, and why a failed one failed
+- `enrollments:read` **and** `contacts:read` to read where each Contact is in an automation, and why a failed one failed: an Enrollment holds the Contact's data, so its list, its get and its timeline take both
 - `emails:send` for transactional mail, and `messages:read` to read a sent message back (`GET /messages/{id}`)
 - `confirmations:send` to ask a Contact to confirm a double opt-in (`POST /contacts/{id}/confirmation-requests`)
 - `templates:read`, `templates:write`; `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
@@ -67,9 +67,17 @@ Sending, publishing, erasing, exporting and suppressing have their own scopes, s
 A member can also create a **personal token** in **Settings → API access**, for the scripts and tools
 they run. It is shown once, may expire, and acts as its member: it can do no more than the member's
 role allows at the moment of each request, and it stops working when the member leaves the
-workspace. What it does is recorded in the audit log as done by that member. Owners and admins see
-and revoke everyone's personal tokens, and API tokens, which belong to the workspace and outlive
-whoever made them, are managed by owners and admins only.
+workspace. What it does is recorded in the audit log as done by that member.
+
+Creating one asks for your password, or for a fresh passkey check or provider sign-in when your
+account has no password, and mails you its name, the workspace and the page that revokes it. The
+form suggests a lifetime of 365 days. Changing or resetting your password and signing out everywhere
+end sessions and leave personal tokens and [connected agents](/docs/guide/mcp) working. **Revoke
+all**, under **Settings → API access** and **Settings → AI agents**, ends every one of yours in every
+workspace at once.
+
+Owners and admins see and revoke everyone's personal tokens, and API tokens, which belong to the
+workspace and outlive whoever made them, are managed by owners and admins only.
 
 ## What the external API covers
 
