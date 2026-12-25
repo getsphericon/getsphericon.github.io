@@ -57,7 +57,7 @@ replica adds connections.
 
 ## SphericonSiteErrorRatioHigh
 
-**Means.** More than 5% of dashboard API (`/site`) requests answered 5xx for 10 minutes. People
+**Means.** More than 5% of dashboard API (`/ui`) requests answered 5xx for 10 minutes. People
 see errors in the UI.
 
 **Check.**
@@ -80,12 +80,12 @@ operation failing for a single workspace is usually a data problem, not an outag
 `operation_id!~"Site.*|Collect.*"`. Also look for one noisy client: a large batch import can
 saturate the database for everyone.
 
-**Fix.** As for `/site`. If one client is the cause, ask it to slow down or lower its batch
+**Fix.** As for `/ui`. If one client is the cause, ask it to slow down or lower its batch
 size.
 
 ## SphericonRequestLatencyHigh
 
-**Means.** The 95th percentile of `/site` and `/api` request duration has been above 2 seconds
+**Means.** The 95th percentile of `/ui` and `/api` request duration has been above 2 seconds
 for 15 minutes. `/collect` is excluded because it should always be fast.
 
 **Check.**
@@ -165,10 +165,10 @@ sustained high ratio always needs a look.
 
 **Fix.** Fix the cause. Failing webhook deliveries to one customer endpoint are that
 customer's problem; tell them. Discarded jobs are not retried automatically: after the fix, retry
-them from the job queue's UI (River UI) in the Staff console, at `/staff/jobs`. It is served to a
+them from the job queue's UI (River UI) in the Staff console, at `/ui-staff/jobs`. It is served to a
 signed-in Staff member, so it needs `SPHERICON_STAFF_JWT_SECRET` set (see the
 [configuration reference](/docs/configuration)) and a Staff member (see
-[First run](/docs/self-hosting#first-run)); without the secret `/staff` answers `404`. That is also how a domain
+[First run](/docs/self-hosting#first-run)); without the secret `/ui-staff` answers `404`. That is also how a domain
 event a consumer gave up on is handled again. For work that is
 no longer worth retrying, re-run the underlying action instead (for example, re-send the broadcast
 to the missed recipients).

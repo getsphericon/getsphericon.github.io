@@ -10,7 +10,7 @@ TypeSpec, which is the single source of truth; you will find them in the reposit
 | ------------ | ---------- | ----------------------------------- | ------------------------------- |
 | **External** | `/api`  | Your backend and automation         | `Authorization: Bearer <token>` |
 | **Collect**  | `/collect` | The browser tracker and your server | `x-collect-key` header          |
-| **Site**     | `/site`    | The Sphericon web app itself        | Session, per workspace          |
+| **Site**     | `/ui`      | The Sphericon web app itself        | Session, per workspace          |
 
 The site API is the web app's own backend and may change with the UI. Build on the external and
 collect APIs.

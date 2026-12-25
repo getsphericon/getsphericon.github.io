@@ -45,7 +45,7 @@ identifiers are never used as labels ([ADR 0018](https://github.com/getsphericon
 
 ### HTTP
 
-One set of metrics covers the three API surfaces (`/site`, `/api` and `/collect`); the MCP
+One set of metrics covers the three API surfaces (`/ui`, `/api` and `/collect`); the MCP
 endpoint dispatches through the external API and is counted with it. The tracker, tracking
 links, provider hooks, the Event source intake (`/sources/`), probes and the SPA are not instrumented.
 
@@ -56,7 +56,7 @@ links, provider hooks, the Event source intake (`/sources/`), probes and the SPA
 | `ogen_server_duration_milliseconds_*` | histogram | same; `_bucket`, `_sum`, `_count`, milliseconds           |
 
 The surface is not a label of its own. Tell them apart by `operation_id`: `Collect*` is
-`/collect`, `Site*` is `/site`, and everything else is the external `/api`. Status class is
+`/collect`, `Site*` is `/ui`, and everything else is the external `/api`. Status class is
 `http_response_status_code=~"5.."`. `ogen_server_errors_count_total` counts requests that ended
 in an error of any class, 4xx included, so use the request counter for 5xx ratios.
 
@@ -131,13 +131,13 @@ adopt, tighten or drop them to match what you promise your users. Objectives are
 | SLI                     | Proposed SLO                     | Measured as                                                                    |
 | ----------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
 | `/collect` availability | 99.9% of requests not 5xx        | `1 - 5xx / all` for `operation_id=~"Collect.*"`                                |
-| `/site` 5xx ratio       | below 1%                         | `5xx / all` for `operation_id=~"Site.*"`                                       |
+| `/ui` 5xx ratio         | below 1%                         | `5xx / all` for `operation_id=~"Site.*"`                                       |
 | `/api` 5xx ratio        | below 1%                         | `5xx / all` for the remaining operations                                       |
 | Domain-event lag        | under 5 minutes, 99% of the time | share of time the `events` queue's oldest ready job is at most 300 seconds old |
 | Discarded jobs          | below 1% of jobs                 | no direct metric today; see below                                              |
 
 `/collect` gets the strictest objective because a failed request is an event that is lost,
-while a failed `/site` request is retried by a person. Request latency and deliverability
+while a failed `/ui` request is retried by a person. Request latency and deliverability
 (send errors, bounces, complaints) have alerts below but **no SLO**: the right numbers depend
 on your traffic and your sending reputation.
 
@@ -179,9 +179,9 @@ the chart manage them (`metrics.prometheusRule.enabled=true`; set
 | --------------------------------- | -------- | --------------------------------------------------------- |
 | `SphericonDown`                   | critical | A scrape target has been down for 5 minutes.              |
 | `SphericonCollectErrorRatioHigh`  | critical | `/collect` 5xx ratio above 1% for 10 minutes.             |
-| `SphericonSiteErrorRatioHigh`     | warning  | `/site` 5xx ratio above 5% for 10 minutes.                |
+| `SphericonSiteErrorRatioHigh`     | warning  | `/ui` 5xx ratio above 5% for 10 minutes.                  |
 | `SphericonApiErrorRatioHigh`      | warning  | `/api` 5xx ratio above 5% for 10 minutes.                 |
-| `SphericonRequestLatencyHigh`     | warning  | `/site` and `/api` p95 above 2 seconds for 15 minutes.    |
+| `SphericonRequestLatencyHigh`     | warning  | `/ui` and `/api` p95 above 2 seconds for 15 minutes.      |
 | `SphericonJobQueueBacklog`        | warning  | A ready job has waited over 15 minutes.                   |
 | `SphericonJobFailureRatioHigh`    | warning  | Over 20% of job attempts fail for 30 minutes.             |
 | `SphericonDBPoolSaturated`        | warning  | A pool is at 90% of its maximum for 10 minutes.           |
