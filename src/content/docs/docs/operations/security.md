@@ -45,7 +45,7 @@ and Passkeys take no bot check. Turnstile receives the visitor's IP address and 
 name Cloudflare in your privacy notice if you turn it on. Outcomes are counted in
 `bot_check_total` ([Monitoring](/docs/operations/monitoring#sign-up-and-verification-mail)).
 
-Sign-up also has its own per-IP limit, `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (default `5`); over
+Sign-up also has a limit of its own, 5 requests an hour from one IP address; over
 it the answer is `429` with `Retry-After`. See the [configuration reference](/docs/configuration).
 
 ## The external API
@@ -183,5 +183,6 @@ migration tooling that connects to the database ([Backup and restore](/docs/oper
 ## Public edge
 
 Terminate HTTPS in front of the app (Caddy, a Kubernetes Ingress, a load balancer) and serve the
-site, API and tracker over TLS only. Set `SPHERICON_APP_URL` and `SPHERICON_CORS_ORIGINS` to your real origins.
+site, API and tracker over TLS only. Set `SPHERICON_APP_URL` to your real origin.
+Behind a proxy on the same host, set `SPHERICON_BIND_ADDRESS=127.0.0.1` so that nothing reaches the app past it.
 Report vulnerabilities through the repository's `SECURITY.md`.

@@ -310,7 +310,7 @@ Size and retry the requests like this:
 - **Start with 200 items a request, one request at a time.** The limit is 1000, but each item is
   written in a transaction of its own and a request may run for 30 seconds, so a small database may
   not finish a full one. Raise the size while the answers stay within a few seconds. A body is at
-  most 1 MiB by default (`SPHERICON_MAX_BODY_BYTES`).
+  most 1 MiB.
 - **Read `results`.** The answer is `200` even when some items failed. Send the failed ones again,
   under a new `Idempotency-Key` if you use one: the old key replays the first answer.
 - **An interrupted load is safe to repeat.** Contacts are matched by their keys, and an event by its
@@ -321,8 +321,7 @@ What the events of a load must hold:
 
 - Every backfilled event needs an `occurredAt` that has already passed.
 - Without `backfill`, an event whose `occurredAt` is more than 72 hours old is refused with a
-  message that names `backfill` (the window is `SPHERICON_EVENT_LIVE_WINDOW`). `/collect` is
-  not limited.
+  message that names `backfill`. `/collect` is not limited.
 - Actions starting with `email.`, `marketing.` or `contact.` belong to sphericon and are refused
   from every event you send.
 
@@ -374,8 +373,7 @@ Segment and RudderStack use the following mapping.
 
 For Segment and RudderStack, send one message or a JSON object with a `batch` array.
 Send 1 to 100 items per batch. Larger batches return `400`. The whole request, including
-the JSON envelope, can contain up to 32,768 bytes by default
-(`SPHERICON_COLLECT_MAX_EVENT_BYTES`). A larger request returns `413`. Split it before retrying.
+the JSON envelope, can contain up to 32,768 bytes. A larger request returns `413`. Split it before retrying.
 
 Include a distinct, nonblank `messageId` on each `identify`, `track`, `page` and `screen`,
 even when sending just one message. Keep the original ID when retrying.

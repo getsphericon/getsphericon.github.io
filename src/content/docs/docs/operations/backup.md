@@ -105,7 +105,8 @@ a schedule (for example monthly) and after any change to the backup setup.
      -e SPHERICON_JWT_SECRET="$SPHERICON_JWT_SECRET" \
      -e SPHERICON_ENCRYPTION_KEY="$SPHERICON_ENCRYPTION_KEY" \
      -e SPHERICON_APP_URL="https://restore-drill.example.com" \
-     -e SPHERICON_SMTP_HOST=mailpit.internal -e SPHERICON_SMTP_PORT=1025 \
+     -e SPHERICON_SYSTEM_EMAIL_URL=smtp://mailpit.internal:1025 \
+     -e SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}' \
      ghcr.io/getsphericon/sphericon:<version>
    ```
 

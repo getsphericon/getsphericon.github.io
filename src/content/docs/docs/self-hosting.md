@@ -203,8 +203,7 @@ does anything, and refuses the request when Turnstile says no **or does not answ
 Cloudflare asks people to try again rather than letting a script through. Login, the second factor and
 passkeys take no bot check, nor does a sign-up through a sign-in provider. Turnstile receives the
 visitor's IP address and browser signals, so name Cloudflare in your privacy notice. Sign-up also has
-a limit of its own per client address, `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (5 an hour by
-default).
+a limit of its own, 5 requests an hour from one client address.
 
 ## Generate the keys
 
@@ -522,7 +521,7 @@ The chart lives in `charts/sphericon` and is published at every release as an OC
 `oci://ghcr.io/getsphericon/charts/sphericon`, with the chart version equal to the app version.
 Create a Secret with `SPHERICON_DATABASE_URL`, `SPHERICON_JWT_SECRET` and `SPHERICON_ENCRYPTION_KEY` first and
 pass its name as `existingSecret` (the chart refuses to render without it); the chart exports every key of
-the Secret as an environment variable, so put any other secret variable, such as `SPHERICON_SMTP_PASS`, in
+the Secret as an environment variable, so put any other secret variable, such as `SPHERICON_SYSTEM_EMAIL_URL`, in
 it too.
 
 ```sh

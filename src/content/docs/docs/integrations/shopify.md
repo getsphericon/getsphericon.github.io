@@ -20,7 +20,7 @@ If Sphericon says the Shopify app is not configured, ask the Instance operator t
 
 ### For the Instance operator
 
-Register a Shopify app with `<SPHERICON_APP_URL>/oauth/provider` as its redirect URL. Add a `shopify` entry to the JSON object in `SPHERICON_PROVIDER_OAUTH_SECRETS`. Replace the placeholders below with the app credentials and keep any entries for other providers.
+Register a Shopify app with `<SPHERICON_APP_URL>/oauth/provider` as its redirect URL. Add a `shopify` entry to the JSON object in `SPHERICON_PROVIDER_OAUTH_APPS`. Replace the placeholders below with the app credentials and keep any entries for other providers.
 
 ```json
 {

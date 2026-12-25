@@ -15,8 +15,8 @@ docker run --rm --env-file .env ghcr.io/getsphericon/sphericon doctor
 [ ok ] configuration: the configuration loads
 [ ok ] database: schema Major 2, this binary Major 2
 [ ok ] postgres version: PostgreSQL 17 (supported: 16 to 18)
-[FAIL] system mail: cannot send through SMTP smtp.example.com:587: 535 authentication failed
-       fix: Check SPHERICON_SMTP_HOST, SPHERICON_SMTP_PORT, SPHERICON_SMTP_USER and SPHERICON_SMTP_PASS, ...
+[FAIL] system mail: the Provider rejected the System sender credentials
+       fix: Check SPHERICON_SYSTEM_EMAIL_URL, or SPHERICON_SYSTEM_EMAIL_PROVIDER, SPHERICON_SYSTEM_EMAIL_CREDENTIALS, ...
 [warn] app url in sent mail: 12 of the last 200 sent messages carry links on https://old.example.com, ...
        fix: Unsubscribe, confirm and tracking links in mail already delivered still point at the old origin: ...
 
@@ -34,9 +34,10 @@ and nothing else, for a monitor or a deploy pipeline. `status` is `pass`, `warn`
 
 Every byte of output, text or JSON, passes through a filter that replaces the value of every
 secret with `[redacted]`: `SPHERICON_DATABASE_URL` (and the password inside it), `SPHERICON_JWT_SECRET`,
-`SPHERICON_STAFF_JWT_SECRET`, `SPHERICON_ENCRYPTION_KEY`, `SPHERICON_SMTP_PASS`, the SES
-credentials, `SPHERICON_LICENSE_KEY`, `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`,
-`SPHERICON_BOOTSTRAP_TOKEN`, the Turnstile keys and the Sign-in providers' client secrets: any
+`SPHERICON_STAFF_JWT_SECRET`, `SPHERICON_ENCRYPTION_KEY`, `SPHERICON_SYSTEM_EMAIL_URL` (and the password
+inside it), `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`, `SPHERICON_SYSTEM_EMAIL_SETTINGS`,
+`SPHERICON_PROVIDER_OAUTH_APPS`, `SPHERICON_LICENSE_KEY`, `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`,
+`SPHERICON_BOOTSTRAP_TOKEN`, the Turnstile keys and the Sign-in providers' client secrets, and any other
 variable whose name contains `SECRET` or `TOKEN` or ends in `_PASS` or `_KEY`. An error from the database or the mail relay that echoes one is
 filtered too. A value shorter than four characters is left alone.
 
@@ -45,9 +46,10 @@ filtered too. A value shorter than four characters is left alone.
 | Check                  | Passes when                                                                                            | Fails or warns when                                                                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `configuration`        | The configuration loads like the server's.                                                             | Fails, naming the variable, when it does not; the other checks are not run.                                                                            |
+| `unknown variables`    | Every `SPHERICON_` variable set is one something reads; the check is then not listed.                  | Warns, naming the variables: a misspelled name, or a setting a release removed or renamed.                                                             |
 | `database`             | The database answers and this binary can run on its schema Major (what `migrate --status` reads).      | Fails when unreachable or when the start would be refused; warns with migrations pending.                                                              |
 | `postgres version`     | The server's major is between 16 and 18 (the newest the test suite runs).                              | Fails below 16; warns above 18.                                                                                                                        |
-| `system mail`          | SMTP: the relay accepts a connection (TLS: see below) and the login. SES: the region and keys are set. | Fails when the relay is unreachable, offers no TLS on a public address or refuses the login, or when no mail is set up while email verification is on. |
+| `system mail`          | The provider confirms access to the account; an SMTP relay accepts a connection (TLS: see below) and the login. | Fails when the relay is unreachable, offers no TLS on a public address or refuses the login, or when no mail is set up while email verification is on; warns when the provider has no such check. |
 | `app url`              | `SPHERICON_APP_URL` is an origin: `http(s)://host[:port]`, no path, query or credentials.              | Fails otherwise.                                                                                                                                       |
 | `app url https`        | The origin is `https`.                                                                                 | Fails on `http` for a public host; warns for `localhost` and development.                                                                              |
 | `app url reachable`    | `GET /healthz` on the origin answers `200`.                                                            | Fails on DNS, TLS, proxy or status errors.                                                                                                             |

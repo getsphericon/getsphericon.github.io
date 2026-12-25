@@ -13,14 +13,15 @@ Each replica opens two separate pools to PostgreSQL:
 | Variable                         | Default                                | What it bounds                                                                                                                                                             |
 | -------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SPHERICON_DB_MAX_OPEN_CONNS`    | `15`                                   | The `database/sql` pool: API requests and the database work of the job workers, the domain-event consumers among them.                                                     |
-| `SPHERICON_DB_MAX_IDLE_CONNS`    | equal to `SPHERICON_DB_MAX_OPEN_CONNS` | Idle connections kept open. Must be between `0` and `SPHERICON_DB_MAX_OPEN_CONNS`.                                                                                         |
 | `SPHERICON_DB_CONN_MAX_LIFETIME` | `30m`                                  | How long a connection is reused before it is recycled.                                                                                                                     |
-| `SPHERICON_RIVER_DB_MAX_CONNS`   | `25`                                   | The job queue's (river) own pool: fetch, completion and leader election, plus one `LISTEN` connection outside it. Job workers do their database work through the `database/sql` pool, so it need not match their number. |
+| `SPHERICON_DB_QUEUE_MAX_CONNS`   | `25`                                   | The job queue's (river) own pool: fetch, completion and leader election, plus one `LISTEN` connection outside it. Job workers do their database work through the `database/sql` pool, so it need not match their number. |
+
+Each pool may keep all its connections open while idle.
 
 Keep the total across all replicas below the server's `max_connections`:
 
 ```
-(SPHERICON_DB_MAX_OPEN_CONNS + SPHERICON_RIVER_DB_MAX_CONNS + 1) x replicas + ~15% headroom <= max_connections - 3
+(SPHERICON_DB_MAX_OPEN_CONNS + SPHERICON_DB_QUEUE_MAX_CONNS + 1) x replicas + ~15% headroom <= max_connections - 3
 ```
 
 The `- 3` reserves PostgreSQL's superuser slots (`superuser_reserved_connections`, default 3);
@@ -62,15 +63,12 @@ Workspace. There is no setting for it: `SPHERICON_EVENTS_RETENTION` and `SPHERIC
 are gone, so unset them when upgrading; nothing replaces them. Because no window cuts history, a
 [Segment](/docs/guide/segments) condition can look back as far as the data goes.
 
-What is still bounded by age, with its settings:
+What is still bounded, with limits that are fixed:
 
-| Variable                            | Default | What it bounds                                                                                   |
-| ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `SPHERICON_UNVERIFIED_USER_RETENTION` | `168h` | Deletes an Unverified User with no Membership after this age, freeing the address; `0` disables it. |
-| `SPHERICON_TEST_INBOX_RETENTION`    | `168h`  | How long a Test inbox keeps a Captured message.                                                  |
-| `SPHERICON_TEST_INBOX_MAX_MESSAGES` | `200`   | How many Captured messages a Workspace's Test inbox keeps, the newest ones.                      |
+- An Unverified User with no Membership is deleted 7 days after sign-up, which frees the address.
+- A Test inbox keeps a Captured message for 7 days, and the newest 200 messages of a Workspace.
 
-The retention variables are Go durations. The Audit log keeps the Enterprise retention a Workspace
+The Audit log keeps the Enterprise retention a Workspace
 sets for it.
 
 ### Job queue retention

@@ -131,7 +131,7 @@ Broadcast unsubscribe attribution follow their report jobs and may lag.
    skipped migration has no job tables and the job metrics and workers fail.
 
 **Fix.** Restart stuck pods, raise the size of the pool that is the limit
-(`SPHERICON_RIVER_DB_MAX_CONNS` or `SPHERICON_DB_MAX_OPEN_CONNS`, and the database `max_connections`
+(`SPHERICON_DB_QUEUE_MAX_CONNS` or `SPHERICON_DB_MAX_OPEN_CONNS`, and the database `max_connections`
 accordingly), or add replicas. Worker concurrency per queue is fixed
 in the binary.
 
@@ -239,7 +239,7 @@ publications retain their normal live jobs, with no cursor or commit-order guara
 
 **Means.** One connection pool has been at or above 90% of its maximum for 10 minutes. `pool`
 is `sql` (requests, ent, job workers; `SPHERICON_DB_MAX_OPEN_CONNS`, default 15) or
-`river` (the job queue's own pool; `SPHERICON_RIVER_DB_MAX_CONNS`, default 25).
+`river` (the job queue's own pool; `SPHERICON_DB_QUEUE_MAX_CONNS`, default 25).
 
 **Check.**
 
@@ -249,9 +249,8 @@ is `sql` (requests, ent, job workers; `SPHERICON_DB_MAX_OPEN_CONNS`, default 15)
    [Sizing](/docs/operations#sizing).
 
 **Fix.** Remove the slow query or the lock first. If the load is real, raise
-`SPHERICON_DB_MAX_OPEN_CONNS` or `SPHERICON_RIVER_DB_MAX_CONNS` and make sure the sum over all replicas stays below the
-server's `max_connections`; beyond that, add a connection pooler. `SPHERICON_DB_MAX_IDLE_CONNS` must not
-exceed `SPHERICON_DB_MAX_OPEN_CONNS`.
+`SPHERICON_DB_MAX_OPEN_CONNS` or `SPHERICON_DB_QUEUE_MAX_CONNS` and make sure the sum over all replicas stays below the
+server's `max_connections`; beyond that, add a connection pooler.
 
 ## SphericonDBPoolWaits
 
@@ -270,15 +269,15 @@ establishment (network, TLS, a pooler) instead of a too-small pool.
 the Instance's own mail, its System sender, is not configured or is refused by its provider
 (`verification_notice_sender_configuration_failures_total` rose in the last 15 minutes). Nobody
 whose address needs proving gets the link, so new sign-ups stall at the verification step. An Instance
-with no `SPHERICON_SMTP_HOST` (or `SPHERICON_SES_*` credentials for `ses`) and a provider that rejects the
+with neither `SPHERICON_SYSTEM_EMAIL_URL` nor `SPHERICON_SYSTEM_EMAIL_PROVIDER` and a provider that rejects the
 credentials both raise it.
 
 **Check.**
 
 1. Find the affected sends: the logs carry `job_id` on the "verification mail blocked by System sender
    configuration" and "notice refused by the system sender's provider, cancelled" lines.
-2. Read the provider's error in those lines. Is `SPHERICON_SYSTEM_EMAIL_PROVIDER` set, with its host or
-   credentials? Is the sender address verified at the provider, and is the account within its quota?
+2. Read the provider's error in those lines. Is `SPHERICON_SYSTEM_EMAIL_URL` set, or
+   `SPHERICON_SYSTEM_EMAIL_PROVIDER` with its credentials? Is the sender address verified at the provider, and is the account within its quota?
 3. `sphericon doctor` checks your mail setup ([Diagnosing with doctor](/docs/operations/doctor)).
 
 **Fix.** Repair the System sender (the SMTP or SES settings in the

@@ -37,7 +37,28 @@ keys; with both empty, the check is off:
 | `SPHERICON_TURNSTILE_SITE_KEY`   | The public site key; the pages render the widget with it. |
 | `SPHERICON_TURNSTILE_SECRET_KEY` | The secret key the server verifies each token with.       |
 
-Sign-up also has its own per-IP limit, `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (5 by default).
+Sign-up also has a limit of its own, 5 requests an hour from one IP address. It is fixed.
+
+## The Instance's own mail
+
+Verification, password reset and invitations go through the Instance's own sender, set apart from the
+providers a Workspace connects in the app. An SMTP server takes one variable, with the From address beside it:
+
+```sh
+SPHERICON_SYSTEM_EMAIL_URL=smtp://user:password@smtp.example.com:587
+SPHERICON_SYSTEM_EMAIL_FROM=notices@example.com
+```
+
+The port is required: usually 587, or 465 for TLS from the start. Leave the user and password out for a
+server that needs no login, and percent-encode a character with a meaning in a URL, such as `%2F` for `/`.
+To send through a provider's API instead, leave the URL empty and set `SPHERICON_SYSTEM_EMAIL_PROVIDER` and
+`SPHERICON_SYSTEM_EMAIL_CREDENTIALS`; setting both stops the start.
+
+## A name nothing reads
+
+A `SPHERICON_` variable that nothing reads, such as a misspelled one or one a release removed, does not stop
+the start. The log names it in a warning at the start, and so does
+[`sphericon doctor`](/docs/operations/doctor).
 
 ## Every variable
 
