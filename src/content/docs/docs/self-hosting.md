@@ -335,7 +335,8 @@ for `--check`, `--version`, `--from` (offline) and what to do when a step refuse
 ## Bounces, complaints and Suppression
 
 Bounces and complaints are ingested only through an Integration's hook, read by an **Inbound adapter**:
-`sns` or `eventPublishing` for Amazon SES, `postmark` or `mailgun`, and any of the four for an SMTP relay
+`sns` or `eventPublishing` for Amazon SES, `postmark`, `mailgun`, `sendgrid`, `resend` or `brevo`, and
+any of them for an SMTP relay
 ([ADR 0254](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter.md)).
 **Plain SMTP with no provider callback gets no Suppression**, so SMTP alone is for tests and small
 volumes. The hook URL must be reachable from the provider, so serve the Instance over public HTTPS

@@ -27,7 +27,7 @@ const timeline = [
   { icon: icons.eye, title: 'You see what happened', text: 'Sent, opened, clicked, unsubscribed. Those are events too, so you can segment on them.', tag: 'report' },
 ]
 
-const works = ['SMTP', 'Amazon SES', 'Postmark', 'Mailgun', 'Webhooks', 'OpenAPI', 'MCP']
+const works = ['SMTP', 'Amazon SES', 'Postmark', 'Mailgun', 'SendGrid', 'Resend', 'Brevo', 'Webhooks', 'OpenAPI', 'MCP']
 
 const access = [
   { name: 'App', icon: icons.layout, tone: tone.indigo, text: 'The workspace UI for contacts, segments and campaigns.', href: '/docs/guide/app' },
@@ -310,7 +310,7 @@ const primary =
   <section class="pb-20">
     <div class={wrap}>
       <p class="text-center text-sm text-slate-500">
-        Send through SMTP or SES, get bounce callbacks from SES, Postmark and Mailgun, post events to your webhooks, connect agents over MCP.
+        Send through SMTP or SES, get bounce callbacks from SES, Postmark, Mailgun, SendGrid, Resend and Brevo, post events to your webhooks, connect agents over MCP.
         <a href="/integrations/" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">All integrations →</a>
       </p>
       <ul class="mt-6 flex flex-wrap justify-center gap-2">

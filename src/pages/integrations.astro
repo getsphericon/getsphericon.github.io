@@ -9,11 +9,21 @@ const integrations = [
   { name: 'Salesforce', text: 'Import contacts and leads with your own fields, and respect their email opt-outs.', href: '/docs/integrations/salesforce', tag: 'CRM' },
   { name: 'Meta Lead Ads', text: 'Receive the leads of Facebook and Instagram ads as they come in, with the consent each person gave.', href: '/docs/integrations/meta-lead-ads', tag: 'Ads' },
   { name: 'Shopify', text: 'Import customers and paid orders, and receive new orders as they happen.', href: '/docs/integrations/shopify', tag: 'Store' },
+  { name: 'WooCommerce', text: 'Import customers and paid orders, and receive orders, refunds and cancellations.', href: '/docs/integrations/woocommerce', tag: 'Store' },
+  { name: 'Stripe', text: 'Import customers and react to subscriptions, trials and invoices.', href: '/docs/integrations/stripe', tag: 'Billing' },
+  { name: 'Zendesk', text: 'Import end users and react when a ticket is opened or solved.', href: '/docs/integrations/zendesk', tag: 'Support' },
+  { name: 'Intercom', text: 'Import users and leads and react to conversations and tickets.', href: '/docs/integrations/intercom', tag: 'Support' },
+  { name: 'Typeform', text: 'Receive form responses, with the consent each person gave.', href: '/docs/integrations/typeform', tag: 'Forms' },
   { name: 'Segment', text: 'Forward the events and people you already collect with Segment.', href: '/docs/integrations/segment', tag: 'Collect' },
   { name: 'REST API', text: 'Everything the app does, described by an OpenAPI document, with scoped API tokens.', href: '/docs/guide/api', tag: 'Build' },
   { name: 'Webhooks', text: 'Push events such as email.bounced to your own HTTP endpoint, so you react without polling.', href: '/docs/guide/webhooks', tag: 'React' },
   { name: 'MCP', text: 'Connect Claude Code, any MCP client with a token, or claude.ai custom connectors over OAuth 2.1.', href: '/docs/guide/mcp', tag: 'Agents' },
-  { name: 'Email providers', text: 'Callbacks from SES, Postmark and Mailgun turn bounces and complaints into suppressions.', href: '/docs/guide/deliverability', tag: 'Deliver' },
+  { name: 'SendGrid', text: 'Send email and receive delivery, bounce and spam reports.', href: '/docs/integrations/sendgrid', tag: 'Email' },
+  { name: 'Resend', text: 'Send email and receive delivery, bounce and complaint reports.', href: '/docs/integrations/resend', tag: 'Email' },
+  { name: 'Brevo', text: 'Send email and receive delivery, bounce and complaint reports.', href: '/docs/integrations/brevo', tag: 'Email' },
+  { name: 'Telnyx', text: 'Send SMS and receive delivery reports, replies and opt-outs.', href: '/docs/integrations/telnyx', tag: 'SMS' },
+  { name: 'Infobip', text: 'Send SMS and receive delivery reports and replies.', href: '/docs/integrations/infobip', tag: 'SMS' },
+  { name: 'Email providers', text: 'Callbacks from SES, Postmark, Mailgun, SendGrid, Resend and Brevo turn bounces and complaints into suppressions.', href: '/docs/guide/deliverability', tag: 'Deliver' },
 ]
 
 const eyebrow = 'font-mono text-xs uppercase tracking-widest text-slate-500'

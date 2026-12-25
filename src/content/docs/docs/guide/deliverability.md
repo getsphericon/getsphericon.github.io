@@ -428,8 +428,15 @@ is a permanent bounce, unless the reason names a suppression list, which is a dr
 a [Sender rejection](#sender-rejections); severity
 `temporary` is a delay; `rejected` is a drop. Every other event is ignored.
 
+### SendGrid, Resend and Brevo (`sendgrid`, `resend`, `brevo`)
+
+Choose the adapter on the sender and set up the webhook as the guide describes:
+[SendGrid](/docs/integrations/sendgrid#connect-delivery-reports),
+[Resend](/docs/integrations/resend#connect-delivery-reports) or
+[Brevo](/docs/integrations/brevo#connect-delivery-reports).
+
 ### Any other sender
 
 There is no inbound adapter for a format of your own: callbacks are read only in the
-forms of Amazon SES, Postmark and Mailgun. An SMTP sender takes any of those adapters, for a relay that
-reports in that form, and a forwarder of yours can post the [`eventPublishing`](#amazon-ses-ses) shape.
+forms of Amazon SES, Postmark, Mailgun, SendGrid, Resend and Brevo. An SMTP sender takes any of those
+adapters, for a relay that reports in that form, and a forwarder of yours can post the [`eventPublishing`](#amazon-ses-ses) shape.

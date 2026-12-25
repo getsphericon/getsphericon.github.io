@@ -2,7 +2,7 @@
 title: "SMTP"
 ---
 
-Use SMTP to send email through a relay: your hosting provider's, your company's mail server or an email service without its own card in the catalog. If you also need delivery, bounce and complaint reports, choose [Mailgun](/docs/integrations/mailgun) or [Postmark](/docs/integrations/postmark) for the corresponding relay. SMTP itself provides no feedback about what happens after the relay accepts a message. If your relay reports in the form of Amazon SES, Postmark or Mailgun, set up the matching adapter under the sender's **Delivery notifications**.
+Use SMTP to send email through a relay: your hosting provider's, your company's mail server or an email service without its own card in the catalog. If you also need delivery, bounce and complaint reports, choose [Mailgun](/docs/integrations/mailgun) or [Postmark](/docs/integrations/postmark) for the corresponding relay. SMTP itself provides no feedback about what happens after the relay accepts a message. [SendGrid](/docs/integrations/sendgrid), [Resend](/docs/integrations/resend) and [Brevo](/docs/integrations/brevo) have their own guides too. If your relay reports in the form of Amazon SES, Postmark, Mailgun, SendGrid, Resend or Brevo, set up the matching adapter under the sender's **Delivery notifications**.
 
 ## Find the settings
 

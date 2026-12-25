@@ -195,8 +195,10 @@ Connect one or more providers in **Settings → Sending providers** with **Add p
 holds your accounts with it, and each account holds its senders, the From addresses it sends with
 (**Add sender** on the account's page adds another). For email:
 
-- **SMTP**: any server that accepts SMTP. **Mailgun** and **Postmark** are providers of their own, which
-  also report bounces and complaints.
+- **SMTP**: any server that accepts SMTP. [Mailgun](/docs/integrations/mailgun),
+  [Postmark](/docs/integrations/postmark), [SendGrid](/docs/integrations/sendgrid),
+  [Resend](/docs/integrations/resend) and [Brevo](/docs/integrations/brevo) are providers of their own,
+  which also report bounces and complaints.
 - **Amazon SES**: Amazon SES, or any service that implements the same API, as long as it does. For such a
   service, set **Compatible API endpoint** under **Advanced settings** to its URL; leave it blank for
   Amazon SES itself.
@@ -207,7 +209,8 @@ A sender may be saved with a From on no verified sending domain, so you can conn
 provider first and add the domain after. The check comes when a send starts, as above.
 
 Bounces and complaints become suppressions only through the sender's hook, set up under **Delivery
-notifications** on the account's page with an inbound adapter (Amazon SES, Postmark or Mailgun). An SMTP
+notifications** on the account's page with an inbound adapter (Amazon SES, Postmark, Mailgun, SendGrid,
+Resend or Brevo). An SMTP
 sender takes any of them, for a relay that reports in that form. A sender may be saved with no adapter at
 all, in which case **Needs attention** says that no bounce or complaint of its mail comes back: see
 [Bounces and complaints](/docs/guide/deliverability#bounces-and-complaints).
