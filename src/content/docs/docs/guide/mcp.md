@@ -71,7 +71,7 @@ registration and PKCE (S256 only).
 - **Its access token lasts one hour**, and the connector renews it with a rotating refresh token (30 days,
   single use; replaying a used one revokes the connector).
 - **It is listed in the workspace settings under AI agents.** Revoke it there and it stops working at once.
-  **Revoke all** ends every connection and [personal token](/docs/guide/api#personal-tokens) of yours, in every
+  **Revoke all of mine** ends every connection and [personal token](/docs/guide/api#personal-tokens) of yours, in every
   workspace. A new password and signing out everywhere revoke none of them.
 - **It keeps the scopes it was approved with.** To change them, revoke it, connect it again and choose again.
 

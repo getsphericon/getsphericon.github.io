@@ -73,8 +73,8 @@ Creating one asks for your password, or for a fresh passkey check or provider si
 account has no password, and mails you its name, the workspace and the page that revokes it. The
 form suggests a lifetime of 365 days. Changing or resetting your password and signing out everywhere
 end sessions and leave personal tokens and [connected agents](/docs/guide/mcp) working. **Revoke
-all**, under **Settings → API access** and **Settings → AI agents**, ends every one of yours in every
-workspace at once.
+all of mine**, under **Settings → API access** and **Settings → AI agents**, ends every one of yours in
+every workspace at once.
 
 Owners and admins see and revoke everyone's personal tokens, and API tokens, which belong to the
 workspace and outlive whoever made them, are managed by owners and admins only.
