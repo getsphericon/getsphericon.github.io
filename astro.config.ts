@@ -17,6 +17,7 @@ export default defineConfig({
   redirects: {
     '/docs/export-streams': '/docs/guide/webhooks',
     '/docs/guide/presets': '/docs/guide/deliverability',
+    '/docs/guide/send-delivery-events': '/docs/guide/deliverability',
   },
   vite: {
     plugins: [tailwindcss()],
@@ -81,7 +82,6 @@ export default defineConfig({
             { label: 'Deliverability and consent', link: '/docs/guide/deliverability' },
             { label: 'API', link: '/docs/guide/api' },
             { label: 'Webhooks', link: '/docs/guide/webhooks' },
-            { label: 'Delivery events from your own source', link: '/docs/guide/send-delivery-events' },
             { label: 'MCP for agents', link: '/docs/guide/mcp' },
             { label: 'Answering a GDPR request', link: '/docs/guide/gdpr' },
             { label: 'Self-hosting', link: '/docs/self-hosting' },

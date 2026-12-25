@@ -52,7 +52,7 @@ PostgreSQL, so a restart does not lose work.
 
 ### Local time in each recipient's time zone
 
-From version 0.15.0, a broadcast can be scheduled for a date and a time of day that each recipient
+A broadcast can be scheduled for a date and a time of day that each recipient
 reaches in their own time zone: "21 November at 10:00" is 10:00 in Berlin, in New York and in Tokyo.
 The zone is the contact's; a contact without one, or with one Sphericon does not know, gets the
 broadcast at that time in the workspace time zone, or in UTC when the workspace has none.

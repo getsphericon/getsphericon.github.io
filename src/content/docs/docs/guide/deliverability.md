@@ -339,10 +339,6 @@ likeliest cause. If they are in order, look up the code in the provider's answer
 its own explanation. The item closes by itself once the rejections are older than 7 days or fall under
 those limits, so it can stay for a few days after the fix.
 
-A bounce recorded before version 0.15.0 keeps the kind it had, and its address stays suppressed. To find
-the addresses a sender's code suppressed, look through your `email.bounced` events for a `bounceKind` of
-`hard` with a `statusCode` that starts with `5.7.`, and lift the Suppressions you choose to.
-
 ### Amazon SES (`ses`)
 
 Also for SES-compatible services that publish to SNS.
@@ -357,8 +353,7 @@ notifications, the `sns` adapter:
 3. Subscribe an HTTPS endpoint on the topic with the hook URL. Sphericon confirms the subscription itself
    once the request is verified.
 
-With the `eventPublishing` adapter, the events come through Amazon EventBridge, without an SNS topic. It
-needs Sphericon 0.16.0 or later:
+With the `eventPublishing` adapter, the events come through Amazon EventBridge, without an SNS topic:
 
 1. On the sender, copy the hook URL, choose the `eventPublishing` adapter, set a **User name** and a
    **Password** (you pick both) and save.
@@ -378,11 +373,6 @@ queue to keep the events it could not deliver.
 A forwarder of your own can post the same shape with the same basic auth: `{"id": "...", "detail": {...}}`,
 where `detail` is the SES event (the one with `eventType` and `mail`) and `id` is unique to the event and the
 same on a retry. A body without either is refused with a 400.
-
-:::note
-0.15.0 cannot read what EventBridge posts: it takes only the SES event itself with an `eventId` added to it,
-which SES does not send. On 0.15.0, use SNS notifications.
-:::
 
 #### An address on SES's own suppression list
 
@@ -440,6 +430,6 @@ a [Sender rejection](#sender-rejections); severity
 
 ### Any other sender
 
-There is no inbound adapter for a format of your own: since version 0.18.0 callbacks are read only in the
+There is no inbound adapter for a format of your own: callbacks are read only in the
 forms of Amazon SES, Postmark and Mailgun. An SMTP sender takes any of those adapters, for a relay that
 reports in that form, and a forwarder of yours can post the [`eventPublishing`](#amazon-ses-ses) shape.

@@ -19,13 +19,3 @@ Existing senders keep their saved credentials until you move them. To change cre
 For an existing Twilio sender with its own credentials, create a replacement SMS sender on the Connection. Pause sends and drain pending deliveries before moving a number or Messaging Service. Record the old sender’s default and explicit routes. Move those routes to the replacement, check the callback URL in Twilio and verify delivery and replies before resuming. Keep the old sender’s history for reference.
 
 If you use the API or an SDK, send the Connection ID and sender settings when creating or reconfiguring a sender. Supply credentials when authorizing the Connection. Test inboxes need no Connection.
-
-## Upgrade from SMS over HTTP or generic Ingest
-
-This upgrade removes both adapters. Schedule a quiet period and take a database backup before upgrading. Reverting the running image alone cannot restore removed settings.
-
-1. Stop scheduling sends on SMS over HTTP routes and drain pending work. Record where each route is used, including the Workspace default and explicit routes.
-2. Set up a supported replacement such as [Twilio](/docs/integrations/twilio). Move references to the replacement and verify delivery and opt-outs before resuming sends. If the replacement requires the new release, keep sending paused until you finish the move.
-3. For SMTP senders using generic Ingest, record which reports you need. Configure provider-specific feedback and check a signed notification before relying on those reports.
-
-The migration disables and retires SMS over HTTP routes while retaining message history. It clears generic Ingest settings. SMTP can still send without feedback. Automation HTTP steps, outgoing Webhooks and Event sources remain available.

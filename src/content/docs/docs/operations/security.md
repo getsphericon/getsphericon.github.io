@@ -63,7 +63,7 @@ it the answer is `429` with `Retry-After`. See the [configuration reference](/do
 | Secret                     | Requirement                                                                                                                                                        |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `SPHERICON_JWT_SECRET`     | Outside development the server refuses to start if it is empty, shorter than 32 characters, or a known placeholder. Use `openssl rand -hex 32`.                    |
-| `SPHERICON_ENCRYPTION_KEY` | A base64 Tink keyset (`sphericon genkey`). Boot fails without it. Back it up separately from the database ([Backup and restore](/docs/operations/backup#secrets)). |
+| `SPHERICON_ENCRYPTION_KEY` | A base64 Tink keyset (`sphericon genkey`). Boot fails without it, and with another key than the database's. Back it up separately from the database ([Backup and restore](/docs/operations/backup#secrets)). |
 | `SPHERICON_DATABASE_URL`   | Contains the database password. Keep it in a secret store, not in an image or a committed file.                                                                    |
 
 Supply secrets through your orchestrator's secret mechanism (a Kubernetes `Secret` referenced by
@@ -78,8 +78,7 @@ Rotate on a schedule and whenever someone with access leaves or a secret may hav
   [Rotating the JWT secret](#rotating-the-jwt-secret).
 - **`SPHERICON_ENCRYPTION_KEY`.** Rotate it with the `sphericon encryption-key` commands; see
   [Rotating the encryption key](#rotating-the-encryption-key). Do not replace the keyset with a
-  freshly generated one. Stored provider credentials would have to be re-entered, and
-  unsubscribe and confirmation links already sent would stop working.
+  freshly generated one: the server [refuses to start](#wrong-encryption-key) with it.
 - **Database password.** Change it on the server, update `SPHERICON_DATABASE_URL`, and restart the
   replicas.
 - **API tokens and the collect key.** Create a new one, switch your callers, then revoke the old
@@ -122,6 +121,19 @@ to standard output and run without a database. Capture their output.
 Keep the keyset from before step 5 for as long as you keep a database backup taken before step 3:
 that backup holds ciphertext under the old key and needs it to be restored
 ([Backup and restore](/docs/operations/backup#rotating-the-encryption-key)).
+
+<a id="wrong-encryption-key"></a>
+
+### When the encryption key does not fit the database
+The first start ties the database to its key. A server with a keyset that does not hold that key stops with
+`SPHERICON_ENCRYPTION_KEY is not the key of this database`, before it serves anything.
+
+- **You have the right key.** Set it and start again. After a restore, that is the keyset backed up with the
+  dump.
+- **The key is lost.** Set a new one (`sphericon genkey`) and run `sphericon encryption-key adopt`. The server
+  starts, but every secret stored under the lost key stays unreadable: enter the provider credentials again, set
+  up the Sending domains and the webhook secrets again, and reset the second factor of each user who has one
+  (`sphericon user reset-second-factor`). Unsubscribe and confirmation links already sent stop working.
 
 <a id="rotating-the-jwt-secret"></a>
 

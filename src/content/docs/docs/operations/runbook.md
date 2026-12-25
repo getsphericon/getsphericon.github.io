@@ -32,8 +32,8 @@ unreachable, or the metrics listener is not enabled.
 4. If `/readyz` returns `503`, the database is unreachable: see
    [`SphericonDBPoolSaturated`](#sphericondbpoolsaturated) and check PostgreSQL itself.
 
-**Fix.** Restart on a crash loop caused by configuration (a missing secret, an invalid
-`SPHERICON_ENCRYPTION_KEY`, a port clash between `PORT` and `SPHERICON_METRICS_ADDR` all fail startup with a clear
+**Fix.** Restart on a crash loop caused by configuration (a missing secret, an
+`SPHERICON_ENCRYPTION_KEY` that is invalid or not the database's, a port clash between `PORT` and `SPHERICON_METRICS_ADDR` all fail startup with a clear
 log line). After a bad deploy, roll back the image. Pending migrations are not applied
 automatically with several replicas: run them as described in [Upgrading](/docs/operations/upgrading).
 

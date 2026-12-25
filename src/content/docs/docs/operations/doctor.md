@@ -51,7 +51,7 @@ filtered too. A value shorter than four characters is left alone.
 | `app url`              | `SPHERICON_APP_URL` is an origin: `http(s)://host[:port]`, no path, query or credentials.              | Fails otherwise.                                                                                                                                       |
 | `app url https`        | The origin is `https`.                                                                                 | Fails on `http` for a public host; warns for `localhost` and development.                                                                              |
 | `app url reachable`    | `GET /healthz` on the origin answers `200`.                                                            | Fails on DNS, TLS, proxy or status errors.                                                                                                             |
-| `encryption key`       | `SPHERICON_ENCRYPTION_KEY` is a valid keyset.                                                          | Fails when missing or malformed.                                                                                                                       |
+| `encryption key`       | `SPHERICON_ENCRYPTION_KEY` is a valid keyset and the one this database is tied to.                     | Fails when missing, malformed or [another key than the database's](/docs/operations/security#wrong-encryption-key).                                    |
 | `jwt secret`           | `SPHERICON_JWT_SECRET` is 32+ characters and not a documented placeholder.                             | Fails otherwise, in every environment, development too.                                                                                                |
 | `license key`          | None (the core), or valid.                                                                             | Warns when expired (the Instance runs the core); fails when invalid (the server refuses to start).                                                     |
 | `dkim <domain>`        | The DKIM TXT record of the Sending domain resolves and carries its key, through the real DNS resolver. | Fails when the record is missing, wrong or cannot be resolved.                                                                                         |
@@ -61,10 +61,9 @@ filtered too. A value shorter than four characters is left alone.
 
 ### TLS to the mail relay
 
-From 0.17.0 mail to a relay on a public address is always sent over TLS, and `system mail` fails when the
+Mail to a relay on a public address is always sent over TLS, and `system mail` fails when the
 relay does not offer it: STARTTLS, or on port 465 TLS from the first byte. A relay on a loopback or
-private address may go without. Up to 0.16.0 the check uses STARTTLS when the relay offers it and passes
-when it does not.
+private address may go without.
 
 ### A changed address
 

@@ -168,9 +168,7 @@ none. It exists only in the delivered payload and is never stored on the event. 
 carries the keys the Erasure matched on: `contactId` (`null` when no contact matched), `visitors`,
 and `emailHash` and `phoneHash` (lowercase hex SHA-256 of the lowercased address and of the phone
 number, `null` when there was none). `visitors` lists each erased anonymous device as
-`{visitorId, namespace}`, with the namespace of its id (`tracker` or the permanent platform ID). It
-replaces the `visitorIds` array of earlier releases, so read `visitors[].visitorId` and
-`visitors[].namespace`. A device is matched on both. The address and the phone themselves are
+`{visitorId, namespace}`, with the namespace of its id (`tracker` or the permanent platform ID). A device is matched on both. The address and the phone themselves are
 never in the message.
 
 If you keep a copy in a warehouse, delete the rows that match any of these keys. Deliveries are retried, so a receiver may see duplicates; dedupe on the delivery id
