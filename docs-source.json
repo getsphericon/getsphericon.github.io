@@ -17,32 +17,44 @@
       "title": "Node SDK"
     },
     {
-      "path": "sdks/go/README.md",
+      "repository": "getsphericon/sphericon-sdk-go",
+      "ref": "main",
+      "path": "README.md",
       "slug": "go",
       "title": "Go SDK"
     },
     {
-      "path": "sdks/java/README.md",
+      "repository": "getsphericon/sphericon-sdk-java",
+      "ref": "main",
+      "path": "README.md",
       "slug": "java",
       "title": "Java SDK"
     },
     {
-      "path": "sdks/csharp/README.md",
+      "repository": "getsphericon/sphericon-sdk-dotnet",
+      "ref": "main",
+      "path": "README.md",
       "slug": "csharp",
       "title": "C# SDK"
     },
     {
-      "path": "sdks/python/README.md",
+      "repository": "getsphericon/sphericon-sdk-python",
+      "ref": "main",
+      "path": "README.md",
       "slug": "python",
       "title": "Python SDK"
     },
     {
-      "path": "sdks/php/README.md",
+      "repository": "getsphericon/sphericon-sdk-php",
+      "ref": "main",
+      "path": "README.md",
       "slug": "php",
       "title": "PHP SDK"
     },
     {
-      "path": "sdks/ruby/README.md",
+      "repository": "getsphericon/sphericon-sdk-ruby",
+      "ref": "main",
+      "path": "README.md",
       "slug": "ruby",
       "title": "Ruby SDK"
     }
