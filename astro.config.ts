@@ -63,7 +63,7 @@ export default defineConfig({
           typeDoc: { entryPointStrategy: 'merge', entryFileName: 'index', name: '@sphericon/analytics' },
         }),
         nodeTypeDoc({
-          entryPoints: ['./src/generated/packages/node/api.typedoc.json'],
+          entryPoints: ['./src/generated/sphericon-sdk-node/api.typedoc.json'],
           output: 'docs/sdk/node/reference',
           typeDoc: { entryPointStrategy: 'merge', entryFileName: 'index', name: '@sphericon/node' },
         }),

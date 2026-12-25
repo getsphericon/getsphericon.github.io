@@ -8,11 +8,17 @@
   "files": [
     "charts/sphericon/files/alerts.yaml",
     "packages/analytics/api.typedoc.json",
-    "packages/node/api.typedoc.json"
+    {
+      "repository": "getsphericon/sphericon-sdk-node",
+      "ref": "main",
+      "path": "api.typedoc.json"
+    }
   ],
   "pages": [
     {
-      "path": "packages/node/README.md",
+      "repository": "getsphericon/sphericon-sdk-node",
+      "ref": "main",
+      "path": "README.md",
       "slug": "node",
       "title": "Node SDK"
     },

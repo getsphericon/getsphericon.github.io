@@ -1,18 +1,24 @@
 // Fetches what the documentation takes from the app, at the commit pinned in docs-source.json (a
 // release tag once the next release exists): the OpenAPI specifications the API reference is built
 // from, the files pages import (the example alert rules, the TypeDoc JSON of the browser and Node SDKs), and the
-// READMEs of the SDKs, each written as a page under docs/sdk/. An SDK with a repository of its own
-// (`repository`, `ref`) is read from its main, which its daily update keeps at the newest release of
-// the app. They belong to the app and the SDKs, so they are not kept here; src/generated/ and the SDK
+// READMEs of the SDKs, each written as a page under docs/sdk/. What has a repository of its own
+// (`repository`, `ref`), as every server SDK, is read from its main, which its daily update keeps at
+// the newest release of the app. They belong to the app and the SDKs, so they are not kept here; src/generated/ and the SDK
 // pages are ignored by git.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+
+interface Source {
+  repository?: string
+  ref?: string
+  path: string
+}
 
 interface DocsSource {
   repository: string
   ref: string
   specs: string[]
-  files?: string[]
-  pages?: { repository?: string; ref?: string; path: string; slug: string; title: string }[]
+  files?: (string | Source)[]
+  pages?: (Source & { slug: string; title: string })[]
 }
 
 const { repository: app, ref: release, specs, files = [], pages = [] }: DocsSource = JSON.parse(await readFile(new URL('../docs-source.json', import.meta.url), 'utf8'))
@@ -33,11 +39,13 @@ for (const name of specs) {
   await writeFile(new URL(`${name}.openapi.json`, outDir), await fetchFile(`openapi/${name}.openapi.json`))
 }
 
-// A file keeps its path in the app's repository, as two packages each have an api.typedoc.json.
-for (const path of files) {
-  const target = new URL(path, outDir)
+// A file keeps its path in the app's repository; one of another repository goes under that
+// repository's name, as two SDKs each have an api.typedoc.json.
+for (const file of files) {
+  const { repository, ref, path }: Source = typeof file === 'string' ? { path: file } : file
+  const target = new URL(repository === undefined ? path : `${repository.split('/')[1]}/${path}`, outDir)
   await mkdir(new URL('.', target), { recursive: true })
-  await writeFile(target, await fetchFile(path))
+  await writeFile(target, await fetchFile(path, repository, ref))
 }
 
 // A README opens with its own `# Title`; the page takes the title from docs-source.json instead, as
