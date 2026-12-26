@@ -27,10 +27,10 @@ you can fix the problem when an action is available.
 **People.** A group of the pages that describe or select the people a workspace talks to: Contacts, Segments, Topics,
 Tags, Custom fields and the Suppression list.
 
-**Contacts.** Every person the workspace knows, identified or anonymous. Filter by status, open a
-contact to see its fields, tags and event history, edit custom fields, export its data or erase it
-(owners and admins only, as is importing a file of contacts; see [Answering a GDPR request](/docs/guide/gdpr)). See
-[Tracking visitors and events](/docs/guide/tracking).
+**Contacts.** Every person the workspace knows, identified or anonymous. Filter by status, tag or the day
+they were created or last changed, open a contact to see its fields, tags and event history, edit custom
+fields, export its data or erase it (owners and admins only, as is importing a file of contacts; see
+[Answering a GDPR request](/docs/guide/gdpr)). See [Tracking visitors and events](/docs/guide/tracking).
 
 **Segments.** Saved rules that select contacts by attributes, tags and behavior. **Preview
 audience** shows how many contacts match right now; membership is always evaluated live. See
@@ -43,7 +43,7 @@ contacts are always excluded. See [Sending email](/docs/guide/sending).
 **Tags, Custom fields and Suppression list.** The tags you apply to contacts, the typed
 [custom fields](/docs/guide/tracking#custom-fields) they carry, and the addresses that are never mailed.
 
-**Emails.** A group with **Templates**, **Transactional emails**, **Brand kit** and **Captured messages**.
+**Emails.** A group with **Templates**, **Brand kit** and **Captured messages**.
 
 **Templates.** Reusable email bodies written in MJML with merge tags such as
 `{{ first_name }}`, shared by broadcasts and automations.
@@ -58,8 +58,10 @@ automation, record an opt-out or call a URL. Rules are drafted and published lik
 order event runs after the order is recorded, and a condition can test a contact's orders.
 See [Sending email](/docs/guide/sending#rules).
 
-**Transactional emails.** The log of single emails your app triggered over the
-[API](/docs/guide/api): recipient, status, send time and the error when delivery failed.
+**Messages.** Every message the workspace sent or decided not to send, on any channel: those of broadcasts
+and automations, and the single emails your app triggered over the [API](/docs/guide/api). Each shows its
+recipient, delivery status, send time and the error when delivery failed. Narrow the list by kind, channel,
+status, period or address.
 
 **Analytics.** A group of reports over the last 7, 30 or 90 days or any dates you pick, up to 366 days, each
 compared with as many days just before. Days are counted in the workspace time zone, and a chart of more than

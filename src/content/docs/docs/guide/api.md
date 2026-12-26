@@ -45,7 +45,7 @@ integration only what it needs, for example:
 - `contacts:export` to export one contact's data (`POST /contacts/{id}/data-exports`, or `POST /privacy-data-exports` by email)
 - `suppressions:write` to add a suppression (`POST /suppressions`)
 - `events:write`
-- `segments:read`, `segments:write`; `POST /segments/preview` counts contacts, so it takes `contacts:read` too
+- `segments:read`, `segments:write`; `POST /segments/preview` counts contacts, so it takes `contacts:read` too, and `GET /contacts?segmentId=…` takes `segments:read` beside `contacts:read`
 - `broadcasts:write`, and the separate `broadcasts:send` to actually send
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
 - `enrollments:read` **and** `contacts:read` to read where each Contact is in an automation, and why a failed one failed: an Enrollment holds the Contact's data, so its list, its get and its timeline take both
