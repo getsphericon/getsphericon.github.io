@@ -120,6 +120,7 @@ export default defineConfig({
             { label: 'Bitrix24', link: '/docs/integrations/bitrix24' },
             { label: 'Meta Lead Ads', link: '/docs/integrations/meta-lead-ads' },
             { label: 'VK Ads', link: '/docs/integrations/vk-ads' },
+            { label: 'Yandex Audience', link: '/docs/integrations/yandex-audience' },
             { label: 'Stripe', link: '/docs/integrations/stripe' },
             { label: 'CloudPayments', link: '/docs/integrations/cloudpayments' },
             { label: 'Zendesk', link: '/docs/integrations/zendesk' },
