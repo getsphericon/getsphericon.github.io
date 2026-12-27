@@ -20,16 +20,60 @@ If Sphericon says the Shopify app is not configured, ask the Instance operator t
 
 ### For the Instance operator
 
-Register a Shopify app with `<SPHERICON_APP_URL>/oauth/provider` as its redirect URL. Add a `shopify` entry to the JSON object in `SPHERICON_PROVIDER_OAUTH_APPS`. Replace the placeholders below with the app credentials and keep any entries for other providers.
+The Instance holds one Shopify app, which serves every store connected to it. A custom app serves one merchant: [Shopify's API terms](https://www.shopify.com/legal/api-terms) do not let a second merchant install it. So stores of different merchants cannot share an Instance today.
 
-```json
-{
-  "shopify": {
-    "clientId": "<client ID>",
-    "clientSecret": "<client secret>"
-  }
-}
-```
+You make the app in the [Dev Dashboard](https://dev.shopify.com/dashboard/), as [an app can no longer be made in a store's admin](https://shopify.dev/changelog/posts/legacy-custom-apps-can-t-be-created-after-january-1-2026). Which organization owns it depends on whose store you connect:
+
+- **A store of your own Shopify organization**: make the app in that organization. There is no distribution to choose, and the app [installs only on stores of that organization](https://help.shopify.com/en/manual/apps/app-types/custom-apps).
+- **Another merchant's store**: make the app in your organization and give it [custom distribution](https://shopify.dev/docs/apps/launch/distribution/select-distribution-method). It installs on [one store, or on stores of one Plus organization](https://shopify.dev/docs/apps/launch/distribution).
+
+#### Create the app
+
+1. In the Dev Dashboard, select the organization, open **Apps** and choose **Create app**. Choose **Start from Dev Dashboard**, name the app and choose **Create**.
+2. On the app's **Versions** page, [fill in the version](https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard#step-2-create-a-version) and choose **Release**.
+
+   | Field                          | What to enter                                                                                       |
+   | ------------------------------ | --------------------------------------------------------------------------------------------------- |
+   | **App URL**                    | `https://shopify.dev/apps/default-app-home`, as Sphericon does not run inside the Shopify admin. |
+   | **Allowed redirection URL(s)** | `<SPHERICON_APP_URL>/oauth/provider`                                                                |
+   | **Webhooks API version**       | The newest version.                                                                                 |
+   | **Scopes**                     | `read_customers,read_orders`                                                                        |
+
+3. Open the app's **Settings → Access requests**. Under **Protected customer data access**, choose **Manage**, select customer data with the **Name**, **Email** and **Phone** fields, and choose **Request access**. Shopify [grants it at once, without a review](https://shopify.dev/docs/apps/launch/protected-customer-data#request-access-for-a-custom-app). **Included by default** means the app already has it. The import of customers reads their names, email addresses and phone numbers, and the import of orders reads the email address of each order.
+
+For an app of the store's own organization, those three fields also [depend on the store's plan](https://help.shopify.com/en/manual/apps/app-types/custom-apps#custom-level2-pii-app): Shopify names the Grow plan or higher.
+
+#### Allow the Instance's IP addresses
+
+For another merchant's store, Shopify requires an [IP allowlist](https://shopify.dev/docs/apps/build/dev-dashboard/ip-allowlist) before the app is installed. From January 1, 2027, this also covers apps made earlier. For a store of your own organization it is recommended, not required.
+
+1. In the app's **Settings**, on the **IP allowlist** card, choose **Create policy** and name it.
+2. Under **Network access**, select **Allow some external requests**. Choose **Add rule** and add the public addresses from which the Instance calls Shopify, IPv6 ones included. If a separate provider executor calls Shopify, add its addresses instead.
+3. Under **Assigned apps**, choose **Add apps** and select the app.
+4. Under **Enforcement**, select **Enforced** and save. The change can take up to 30 minutes.
+
+Shopify refuses the app's API requests from any other address, so update the policy when the addresses change.
+
+#### Install the app and give Sphericon its credentials
+
+1. Install the app on the store.
+   - **Your own organization**: on the app's **Installs** card, choose **Install app**, select the store and choose **Install**.
+   - **Another merchant**: on the app's **Home**, on the **Distribution** card, choose **Select distribution method**, select **Custom distribution** and confirm. You cannot change the method later. Enter the store's `myshopify.com` domain, choose **Generate link** and send the install link to the store owner.
+2. In the app's **Settings**, under **Credentials**, copy the **Client ID** and **Client secret**.
+3. Add a `shopify` entry to the JSON object in `SPHERICON_PROVIDER_OAUTH_APPS`. Replace the placeholders with the two values and keep any entries for other providers.
+
+   ```json
+   {
+     "shopify": {
+       "clientId": "<client ID>",
+       "clientSecret": "<client secret>"
+     }
+   }
+   ```
+
+The store can now be [connected](#connect).
+
+[Shopify's API terms](https://www.shopify.com/legal/api-terms) also require you to delete a store's data within 30 days after the app is uninstalled from it.
 
 ## Import history
 
@@ -38,6 +82,12 @@ Grant customer read access for customers and order read access for purchases. Re
 Import customers first: a past order of someone who is not among your Contacts is not recorded. Historical purchases are backfilled without starting live Automations. The import shows how many records it skipped, such as a paid order Sphericon cannot record, and why the last one was.
 
 By default, [Shopify gives an app the orders of the last 60 days](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order), and Sphericon does not ask for access to older ones. A later refund or cancellation of an older order is not recorded.
+
+### Access denied
+
+When Shopify denies access during an import, Sphericon says the account lacks a permission the stream needs. Check that the app's released version has both scopes, that the store approved them, and that the app has the protected customer data access described [above](#create-the-app). For an app of the store's own organization, check the store's plan too. Then resume the import.
+
+Since December 10, 2026, [a new custom app cannot read customer data until you enable the access](https://shopify.dev/changelog/posts/new-custom-apps-must-enable-access-to-protected-customer-data). An app made before that date keeps its access.
 
 ## Orders as they happen
 
