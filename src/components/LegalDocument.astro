@@ -1,0 +1,19 @@
+---
+import { getEntry, render } from 'astro:content'
+import Layout from '../layouts/Layout.astro'
+
+interface Props {
+  id: 'terms' | 'privacy' | 'dpa'
+}
+
+const document = await getEntry('legal', Astro.props.id)
+if (!document) throw new Error(`No legal document "${Astro.props.id}" in src/content/legal`)
+const { Content } = await render(document)
+---
+
+<Layout title={document.data.title} description={document.data.description}>
+  <article class="prose prose-slate mx-auto max-w-3xl overflow-x-auto dark:prose-invert">
+    <h1>{document.data.title}</h1>
+    <Content />
+  </article>
+</Layout>
