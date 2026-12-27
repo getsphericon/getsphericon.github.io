@@ -101,6 +101,7 @@ export default defineConfig({
             { label: 'SMS.ru', link: '/docs/integrations/smsru' },
             { label: 'SMSC', link: '/docs/integrations/smsc' },
             { label: 'Telegram', link: '/docs/integrations/telegram' },
+            { label: 'WhatsApp', link: '/docs/integrations/whatsapp' },
             { label: 'SMTP', link: '/docs/integrations/smtp' },
             { label: 'Mailgun', link: '/docs/integrations/mailgun' },
             { label: 'Postmark', link: '/docs/integrations/postmark' },
