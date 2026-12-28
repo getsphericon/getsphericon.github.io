@@ -299,7 +299,8 @@ so loading history never sends mail.
    address per request, before the first broadcast. A CSV import can carry them in a column.
 
 3. **Events**, to `POST /events` with `"backfill": true`, each with its original `occurredAt` and a
-   `clientEventId` of your own (a UUID, or your system's event id):
+   `clientEventId` that stays the same whenever you send that event again. Your system's own event id
+   is best; a UUID works only if you store it with the event:
 
    ```sh
    curl https://sphericon.example.com/api/events \
@@ -320,8 +321,12 @@ Size and retry the requests like this:
 - **Read `results`.** The answer is `200` even when some items failed. Send the failed ones again,
   under a new `Idempotency-Key` if you use one: the old key replays the first answer.
 - **An interrupted load is safe to repeat.** Contacts are matched by their keys, and an event by its
-  `clientEventId`, which is unique within the Workspace. For order events, the financial details of a
-  retry must agree with the original.
+  `clientEventId`, which is unique within the Workspace and does not expire. An event without one is
+  recorded again on every repeat, unless it is an order event recognized by its order. For order
+  events, the financial details of a retry must agree with the original.
+- **An [`Idempotency-Key`](/docs/guide/api#idempotency) does not replace `clientEventId`.** It covers
+  a retry of the same request within 24 hours, not a load you restart later or split into other
+  requests.
 
 What the events of a load must hold:
 
