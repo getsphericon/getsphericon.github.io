@@ -144,8 +144,9 @@ You already have PostgreSQL somewhere.
 
 Sign-up follows the Mode ([ADR 0237](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger.md)).
 `SPHERICON_MODE` defaults to `selfhosted`, and on a `selfhosted` Instance sign-up is **open until
-the first User exists and closed after it**. Until then anyone who reaches the Instance can register
-and gets a Workspace of their own, so create your account right after the first start. Once there is a
+the first User exists and closed after it**. Until then anyone who reaches the Instance can register,
+names its [Organization](/docs/guide/app#organizations) and becomes that Organization's Owner, so create your
+account right after the first start. Once there is a
 User, a stranger can no longer sign up: the sign-up page says the Instance takes new people by
 invitation only. A team joins a Workspace through an Invitation, and a sign-in provider (Google or
 GitHub) admits an address on a verified Join domain whose Workspace has Domain join on; both work
@@ -166,7 +167,10 @@ network or behind a firewall rule if that is not what you want, and consider the
    ```
 
    It creates a verified user and its first workspace and prints a one-time password; sign in with
-   it and change it in your profile. The workspace is named "Personal".
+   it and change it in your profile. While the Instance has no Organization, it makes one, named after
+   the company of the email address, else after the user; `--organization "Acme"` names it yourself.
+   Once the Organization exists, the new workspace joins it and the flag is refused. The workspace is
+   named by the domain of the address, or, for a free mailbox, after the Organization ("Acme workspace").
 
 2. **Create a Staff member** for the Instance's own settings (the Staff console, where the
    Telemetry report is switched and previewed): `sphericon staff create ops@example.com`, which

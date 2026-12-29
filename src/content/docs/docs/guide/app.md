@@ -4,8 +4,9 @@ title: "The Sphericon app"
 
 Everything in the app happens inside a [workspace](/docs/guide/introduction#the-model-in-five-ideas).
 The sidebar reads from the top. The workspace's menu shows which workspace you are in: switch to another
-one, create one, restore a deleted one or open **Team** from it. Below it are the sections, some of them
-grouped (**People**, **Emails**, **Analytics**), and the navigation ends with **Needs attention** and
+one, listed under the name of its [Organization](#organizations), create one, restore a deleted one or open
+**Team** from it. With a role in an Organization you open its pages from the same menu. Below it are the
+sections, some of them grouped (**People**, **Emails**, **Analytics**), and the navigation ends with **Needs attention** and
 **Settings**; **Settings** has a sidebar of its own. At the foot is your own menu, with **Profile**,
 **Security**, **Docs**, which opens this documentation, and **Sign out**. The header shows the path to the
 page you are on.
@@ -89,7 +90,10 @@ statement, the engagement tracking default, the sending rules and the send cap, 
 delete the workspace.
 
 **Team.** Three tabs: **Members** and their [roles](#roles), **Pending invitations**, and **Access**, with
-the invite link and the join domains that admit people who prove an address on them.
+the invite link and the join domains that admit people who prove an address on them. **Deactivate** takes a
+member's access to this workspace away at once and revokes their personal tokens, agent connections and the
+pending invitations they sent; **Reactivate** brings them back, but not what was revoked. To do it in every
+workspace at once, see [Organizations](#organizations).
 
 **Sending providers.** The services the workspace sends email, SMS and Telegram messages through. **Add
 provider** connects one; a provider's page lists your accounts with it, and an account's page holds its
@@ -147,6 +151,43 @@ the API and over MCP, and the app hides the controls a role cannot use.
 A member can still send, but cannot import or export the contacts or lift a suppression: those are
 bulk actions on personal data and on consent.
 
+## Organizations
+
+Every workspace belongs to one Organization, the group of workspaces that one party runs. It holds one list
+of people and none of the data: its workspaces share nothing with each other. Every Edition and Mode has
+it. A `selfhosted` Instance has a single Organization, which every workspace made there joins.
+
+Most people have no role in it, and see only its name in the workspace's menu. There are two roles:
+
+- An **Organization Owner** manages its people and workspaces. The role alone opens no workspace's data.
+  On a `selfhosted` Instance the first one is its first user.
+- A **Billing member** opens the **Billing** page and nothing else, and needs no workspace.
+
+An Organization Owner finds **Manage** with the Organization's name in the workspace's menu:
+
+- **General.** Rename the Organization, or delete it once it has no live workspace. Deleted workspaces that
+  could still be restored are then erased at once. The Organization of a `selfhosted` Instance is not deleted.
+- **People.** Everyone in any of its workspaces, with their roles. **Invite people** sends one email that
+  admits to several workspaces, with a role in each; the daily limit of invited addresses is counted over
+  the whole Organization. Appoint Organization Owners here and, where there is a Billing page, Billing members.
+  You can also hand the Organization over: the last Organization Owner does that, or deletes the Organization,
+  before giving up the role or deleting their account.
+- **Workspaces.** Every workspace with its owners and status. Create one, or press **Make me an owner** to
+  get into one, its contacts included; its audit log records that you did.
+- **Organization tokens.** Credentials for [scripts](/docs/guide/api#organization-tokens) that manage
+  workspaces and people, and the [connected agents](/docs/guide/mcp#connect-an-agent-to-an-organization).
+- **Billing.** Shown only when the Instance has an external account page configured. It opens that page.
+
+**Deactivate everywhere**, on **People**, deactivates a person in every workspace of the Organization and ends
+their pending invitations; their personal tokens, agent connections and join links are revoked, and a Billing
+member loses that role. Where they were
+the only owner, you become the owner. An Organization Owner loses that role first. Reactivation is one
+workspace at a time.
+
+Who creates a workspace follows the Instance's mode. On a `selfhosted` Instance any verified user does, and it
+joins the Instance's Organization. On `saas` only an Organization Owner creates one in an Organization; anyone
+else who creates a workspace makes it in an Organization of their own.
+
 ## Signing up
 
 Whether a person can create an account is a setting of the Instance, not of a workspace. A Staff member turns it on or off
@@ -162,6 +203,13 @@ that, a `selfhosted` Instance admits people by invitation or with `sphericon use
 whether sign-up is open or not. A closed sign-up also admits a sign-in provider (Google or GitHub) that proves an address on a
 workspace's verified join domain; any other new address is refused and told to ask for an invitation. Sign-up checks the address
 (it refuses a disposable domain or a domain without a mail server) and is limited per IP address.
+
+Once the address is verified, by a password or a sign-in provider alike, a new person names their
+Organization on one screen, filled in from the domain of the address unless it is a free mailbox. Their first
+workspace is made with it and named by the domain, such as "acme.com", or, for a free mailbox, after the
+Organization, such as "Acme workspace". Both can be renamed. On a `selfhosted` Instance only the first person is
+asked, since the Organization exists from then on. Someone who arrives by an invitation, a join link or a join
+domain is not asked.
 
 If the Instance has [Cloudflare Turnstile keys](/docs/configuration#sign-up-and-the-bot-check), sign-up, the verification
 resend and password recovery ask for a Turnstile check first.

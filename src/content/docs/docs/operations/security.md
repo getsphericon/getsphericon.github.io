@@ -72,7 +72,9 @@ example values; the examples contain none on purpose.
 
 ## Rotating secrets
 
-Rotate on a schedule and whenever someone with access leaves or a secret may have leaked.
+Rotate on a schedule and whenever someone with access leaves or a secret may have leaked. For a person's
+account, an Organization Owner uses [Deactivate everywhere](/docs/guide/app#organizations). It does not revoke
+API tokens or Organization tokens, which outlive whoever made them: revoke those they could read.
 
 - **`SPHERICON_JWT_SECRET`.** Rotate it without signing anyone out; see
   [Rotating the JWT secret](#rotating-the-jwt-secret).

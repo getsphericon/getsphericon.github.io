@@ -11,7 +11,9 @@ and sends to those groups: one-off broadcasts, automated sequences, and transact
 ## The model in five ideas
 
 **Workspace.** The tenant boundary. Every contact, event, segment and message belongs to exactly
-one workspace, and each workspace has its own API keys, sending domains and integrations.
+one workspace, and each workspace has its own API keys, sending domains and integrations. Every workspace
+belongs to an [Organization](/docs/guide/app#organizations), which lists their people and holds none of their
+data.
 
 **Contact.** One record per person, whether fully identified or still anonymous. A contact can
 carry an email, a phone and your own user id (`subject_id`); any of them may be missing. Beyond

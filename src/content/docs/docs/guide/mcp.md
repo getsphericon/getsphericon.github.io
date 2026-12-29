@@ -62,7 +62,8 @@ add `https://sphericon.example.com/mcp` as the connector URL and approve the con
 Sphericon app. Sphericon serves the discovery metadata (RFC 9728 and RFC 8414), dynamic client
 registration and PKCE (S256 only).
 
-- **Any member can approve a connector**, for one workspace. It acts as that member: the consent screen
+- **Any member can approve a connector**, for one workspace (an Organization Owner can also approve it
+  [for the Organization](#connect-an-agent-to-an-organization)). It acts as that member: the consent screen
   offers only the scopes their role allows, and the connector never does more than their current role.
 - **Approving asks for proof that it is you**: your password, or a fresh passkey check or provider sign-in
   when your account has no password. Sphericon mails you when an agent is connected. Denying asks for nothing.
@@ -86,6 +87,25 @@ shown only for what the connector asked for:
 
 A connector can never be given API token management (`tokens:*`), erasing contacts, the audit log or
 captured messages.
+
+## Connect an agent to an Organization
+
+An agent can also manage an [Organization](/docs/guide/app#organizations)'s workspaces and people. Choose the
+Organization on the consent screen, which offers it to its Organization Owners beside their workspaces, or use
+an [Organization token](/docs/guide/api#organization-tokens) as the Bearer credential.
+
+Its tools are the Organization's and no workspace's: `organization_workspaces_list`, `_get`, `_create` and
+`_update`, and `organization_people_list`, `_invite`, `_change_role` and `_deactivate`. It reads no workspace's
+data and is never handed a credential, so creating a workspace gives it no API token.
+
+**Every change asks a person first**, each time: creating or renaming a workspace, inviting, changing a role
+and deactivating everywhere. The question says who gets access to what, or loses it, with the workspaces'
+names. No permission to skip the question covers these, and a client that cannot show it is refused with a link
+to the page where you do it yourself. Reading asks nothing.
+
+A connection to an Organization is listed on its **Organization tokens** page, under **Connected agents**, and
+ends when the person who approved it stops being an Organization Owner. The permission boxes and scopes above
+are those of a workspace connection.
 
 ## What an agent can do
 

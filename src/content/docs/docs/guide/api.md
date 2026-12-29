@@ -79,6 +79,42 @@ every workspace at once.
 Owners and admins see and revoke everyone's personal tokens, and API tokens, which belong to the
 workspace and outlive whoever made them, are managed by owners and admins only.
 
+## Organization tokens
+
+An Organization Owner creates an **Organization token** on the **Organization tokens** page of the
+[Organization](/docs/guide/app#organizations), which also shows the Organization's id. It manages the
+Organization's workspaces and people and reads none of their data. It may expire, and it outlives the person
+who made it until it is revoked. Its scopes are its own:
+
+| Scope              | What it allows                                                                    |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `workspaces:read`  | List and read the workspaces                                                      |
+| `workspaces:write` | Create and rename workspaces                                                      |
+| `people:read`      | List the people, with their workspaces and pending invitations                    |
+| `people:write`     | Invite into several workspaces, change a role, deactivate a person everywhere     |
+
+Its operations are under `/organizations/{organizationId}`, with the errors, pages, versions and
+`Idempotency-Key` of the rest of the API. An operation of a workspace refuses it with `403` and the code
+`api_token_required`, and an Organization's operation refuses an API or personal token with
+`organization_token_required`.
+
+| Endpoint                                                                              | What it does                  |
+| ------------------------------------------------------------------------------------- | ----------------------------- |
+| `GET`, `POST /organizations/{organizationId}/workspaces`                              | List and create workspaces    |
+| `GET`, `PATCH /organizations/{organizationId}/workspaces/{workspaceId}`               | Read and rename one           |
+| `GET /organizations/{organizationId}/people`                                          | List the people               |
+| `POST /organizations/{organizationId}/invitations`                                    | Invite into several workspaces |
+| `PATCH /organizations/{organizationId}/workspaces/{workspaceId}/memberships/{membershipId}` | Change a person's role  |
+| `POST /organizations/{organizationId}/people/{userId}/deactivate`                     | Deactivate everywhere         |
+
+- **Owners stay in the app.** A role is given or changed up to `admin`. Deactivating everywhere is refused with
+  `409` for an Organization Owner and for the only owner of a workspace.
+- **A new workspace needs an owner**, who is an Organization Owner: `ownerEmail`, else the person who made the
+  token while they hold that role, else the oldest Organization Owner. The create can also answer with one API
+  token for the new workspace (`apiToken`), shown once. No token is made for a workspace that already exists.
+- **An invitation made with a token works while the token does**, so revoking a leaked token takes back what it
+  offered. The answer carries no invitation link.
+
 ## What the external API covers
 
 | Area                | Endpoints                                                                                            |
