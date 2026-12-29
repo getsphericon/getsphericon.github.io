@@ -1,6 +1,6 @@
 {
   "repository": "getsphericon/sphericon",
-  "ref": "v0.20.2",
+  "ref": "v0.29.1",
   "specs": [
     "external",
     "telemetry"
