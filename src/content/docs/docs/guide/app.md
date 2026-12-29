@@ -176,6 +176,9 @@ An Organization Owner finds **Manage** with the Organization's name in the works
   get into one, its contacts included; its audit log records that you did.
 - **Organization tokens.** Credentials for [scripts](/docs/guide/api#organization-tokens) that manage
   workspaces and people, and the [connected agents](/docs/guide/mcp#connect-an-agent-to-an-organization).
+- **Audit log.** Changes to the Organization itself: its name, owners, Billing members, tokens and connected
+  agents (an Enterprise feature). Filter it by period, actor and action, or export it as CSV; the export is
+  recorded too. What happens in a workspace is in that workspace's audit log.
 - **Billing.** Shown only when the Instance has an external account page configured. It opens that page.
 
 **Deactivate everywhere**, on **People**, deactivates a person in every workspace of the Organization and ends
