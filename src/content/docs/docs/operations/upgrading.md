@@ -224,7 +224,16 @@ docker run --rm \
 ```
 
 With the [Compose file](/docs/self-hosting#docker-compose-recommended), download the `compose.yaml` of the new release
-over the old one and run `docker compose up -d`: its `migrate` service runs before the app is replaced.
+over the old one, then migrate and replace the app:
+
+```sh
+docker compose run --rm migrate && docker compose up -d
+```
+
+The first command migrates while the old app keeps serving, and a failure stops there. `docker compose up -d` alone
+stops the app before it migrates, so the new file makes it refuse until `migrate` has run: it prints the command and
+leaves the running app as it is. `docker compose stop` and `down` refuse in the same way until you migrate or put the previous
+`compose.yaml` back.
 
 Use an explicit version tag in production, never `latest`, so a restart does not upgrade you by
 accident. With several replicas leave `SPHERICON_DB_AUTO_MIGRATE` off, so a heavy migration never

@@ -267,8 +267,8 @@ whole, and `compose.yaml` stays as you downloaded it. Put a value that contains 
 publishes no port and has a default password; to use your own, set `POSTGRES_PASSWORD` (letters and digits) before the first start.
 
 Each release has its own `compose.yaml`, with its version inside. To upgrade, back up, download the new file
-over the old one and run `docker compose up -d`: `migrate` runs first, and the app is recreated once it
-succeeds. See [Upgrading](/docs/operations/upgrading#docker) for the Majors and refusals.
+over the old one and run `docker compose run --rm migrate && docker compose up -d`: the app keeps serving while
+`migrate` runs, and is replaced once it succeeds. See [Upgrading](/docs/operations/upgrading#docker) for the Majors and refusals.
 
 ## systemd
 
