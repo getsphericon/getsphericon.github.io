@@ -309,27 +309,41 @@ so loading history never sends mail.
      -d '{"backfill":true,"events":[{"action":"order_paid","subjectId":"user_42","occurredAt":"2024-03-01T10:00:00Z","clientEventId":"order-1001"}]}'
    ```
 
-   Load the contacts first: with `backfill` an event creates no contact, so one of a person the
-   workspace does not know is recorded without a contact and is not linked afterwards.
+   Load the contacts first, and see that none of them `failed`: with `backfill` an event creates no
+   contact. An event of a person the workspace does not know is `accepted` with the warning
+   `contact_not_found`: it is recorded without a contact, for good. Loading the contact afterwards
+   does not link it, and neither does sending the event again: that repeat no longer warns, though
+   the recorded event is still without a contact.
 
 Size and retry the requests like this:
 
 - **Start with 200 items a request, one request at a time.** The limit is 1000, but each item is
   written in a transaction of its own and a request may run for 30 seconds, so a small database may
   not finish a full one. Raise the size while the answers stay within a few seconds. A body is at
-  most 1 MiB.
-- **Read `results`.** The answer is `200` even when some items failed. Send the failed ones again,
-  under a new `Idempotency-Key` if you use one: the old key replays the first answer.
-- **An interrupted load is safe to repeat.** Contacts are matched by their keys, and an event by its
-  `clientEventId`, which is unique within the Workspace and does not expire. An event without one is
-  recorded again on every repeat, unless it is an order event recognized by its order. For order
-  events, the financial details of a retry must agree with the original.
-- **An [`Idempotency-Key`](/docs/guide/api#idempotency) does not replace `clientEventId`.** It covers
-  a retry of the same request within 24 hours, not a load you restart later or split into other
-  requests.
+  most 1 MiB. By default a workspace also runs only one `backfill` batch at a time, contacts and
+  events together: another one is refused whole with `429`, the code `backfill_in_progress` and
+  `Retry-After`.
+- **Read `results` and `warnings`.** The answer is `200` even when some items failed. An item with
+  the code `not_processed` is one the server did not get to in time: wait the seconds of the
+  `Retry-After` header, then send those items again. One with `internal_error` can be sent again
+  too. An error with a `4xx` status is a refusal: fix the item before you send it again.
+- **An [`Idempotency-Key`](/docs/guide/api#idempotency) works again after `not_processed` or
+  `internal_error`**, since that answer is not kept. An answer whose only failures are refusals is
+  kept: send the corrected items under a new key, and the old request under the old key just replays
+  its answer.
+- **An interrupted load is safe to repeat.** A request you gave up on may still have been written,
+  so send it again in full. Contacts are matched by their keys, and an event by its
+  `clientEventId`, which is unique within the Workspace and does not expire. An `Idempotency-Key`
+  does not replace it: it covers a retry of the same request within 24 hours, not a load you restart
+  later or split into other requests.
+- **A repeated `Order Completed` must agree with the first.** One with another `occurredAt`,
+  amount, currency or `products` is refused, not taken as a duplicate, and the error's `detail` names
+  what differs. A correction is an [`Order Updated`](#orders-and-revenue) with a `clientEventId` of
+  its own; it corrects the amount, not the currency.
 
 What the events of a load must hold:
 
+- Every backfilled event needs a `clientEventId`; one without it is refused.
 - Every backfilled event needs an `occurredAt` that has already passed.
 - Without `backfill`, an event whose `occurredAt` is more than 72 hours old is refused with a
   message that names `backfill`. `/collect` is not limited.
@@ -457,7 +471,7 @@ not true.
 - Give each event a stable `clientEventId`. Completion also uses `order_id` to recognize a retry,
   and a refund can use `refund_id` within its order. Send a separate event for each distinct
   refund. A retry may omit `occurredAt` to reuse its accepted time. Changing the order, action,
-  amount, currency or explicit time under an existing identity is refused. Send a new
+  amount, currency, `products` or explicit time under an existing identity is refused. Send a new
   `Order Updated` event to correct the purchase amount.
 - Movements are dated by `occurredAt`. An adjustment received before completion waits for the
   order. A late event can revise earlier report days while keeping the order's original attribution.
