@@ -53,7 +53,8 @@ it the answer is `429` with `Retry-After`. See the [configuration reference](/do
 - **Idempotency.** A `POST` to the external API may carry an `Idempotency-Key`. The answer is stored
   for 24 hours, scoped to the API token: a retry with the same key and body gets the stored answer
   (with `Idempotent-Replayed: true`), the same key with another body gets `422`, and a retry while the
-  first request still runs gets `409`. A `5xx` or `429` answer is not kept, so a retry runs again.
+  first request still runs gets `409`. A `5xx` or `429` answer is not kept, so a retry runs again, and
+  neither is a batch's answer in which an item failed with a `5xx` status.
 - **Ids are validated.** Every id in a path, query or body must be a decimal string of 1 to 18 digits
   without a leading zero (`^[1-9][0-9]{0,17}$`); anything else is refused with `400` before a
   handler runs.

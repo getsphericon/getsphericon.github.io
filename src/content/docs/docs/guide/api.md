@@ -266,9 +266,11 @@ then shows up in the overlap. A deleted contact is in no list; the `contact.eras
 
 ## Batches
 
-`POST /contacts/batch` takes up to 1000 contacts and `POST /events` up to 1000 events. Items are
-processed independently: one failure does not roll back the others. The response is `200` with one
-result per item, in request order, with its zero-based `index`:
+`POST /contacts/batch` takes up to 1000 contacts and `POST /events` up to 1000 events. A full batch
+may not finish within the time a request has, so start with 200 items and see
+[Loading history into a new setup](/docs/guide/tracking#loading-history-into-a-new-setup) before you
+raise that. Items are processed independently: one failure does not roll back the others. The response
+is `200` with one result per item, in request order, with its zero-based `index`:
 
 ```json
 {
@@ -296,7 +298,8 @@ Contact items have the status `created`, `updated` or `failed`; event items `acc
 history: it is recorded and segments see it, but no automation enrolls on it and no webhook endpoint
 receives it. See [Loading history into a new setup](/docs/guide/tracking#loading-history-into-a-new-setup).
 A request refused as a whole, such as a body that is not valid or more than 1000 items, is a `400`
-problem. Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
+problem; a `backfill` batch sent while another one runs is refused whole with `429`
+(`backfill_in_progress`). Contacts are matched by their alias keys (`subjectId`, `email`, `phone`), so a batch is
 safe to repeat. An item whose `subjectId` finds a contact replaces its `email` and `phone`; see
 [Change a person's email or phone](/docs/guide/tracking/#change-a-persons-email-or-phone). `POST /events` takes one event as a list of one.
 
@@ -357,7 +360,9 @@ response without doing the work again, so a retry after a timeout is safe, for e
 `POST /emails`, which would otherwise send a second email. A key belongs to the API token that used
 it and is kept for 24 hours. Reusing a key with another request is a `422` (`idempotency_key_reused`), and a repeat that
 arrives while the first request is still running gets `409` (`idempotency_key_in_use`). A `5xx`
-or `429` answer is not kept: the key is freed and the retry runs the request again. A replayed response carries the
+or `429` answer is not kept: the key is freed and the retry runs the request again. Nor is a
+[batch](#batches)'s `200` kept when an item in it failed with a `5xx` status, such as
+`internal_error` or `not_processed`: send the whole batch, or just those items, under the same key. A replayed response carries the
 `Idempotent-Replayed` header. An Event's `clientEventId` is its own, longer-lived deduplication and
 works without the header.
 
