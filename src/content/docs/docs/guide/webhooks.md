@@ -102,6 +102,7 @@ Each delivery is a `POST` with a JSON body:
   "workspaceId": "7",
   "subject": "ada@example.com",
   "contactId": "42",
+  "changeSource": { "kind": "contact", "apiTokenId": null },
   "data": {}
 }
 ```
@@ -109,7 +110,7 @@ Each delivery is a `POST` with a JSON body:
 `data` carries the details specific to the event type (for example the message and link for a
 click, or the properties of a custom event). `subject` and `contactId` are `null` for events with
 no contact yet, such as an anonymous page view, and `subject` is also `null` for an audit entry or
-a needs-attention change.
+a needs-attention change. `changeSource` says [what made the change](#what-made-the-change).
 
 The `data` of `email.bounced` has a `bounceKind`: `hard`, `soft`, or `sender` for a
 [Sender rejection](/docs/guide/deliverability#sender-rejections). With `sender` the address is fine, so do
@@ -136,6 +137,46 @@ Headers:
 | `webhook-timestamp` | Unix seconds when the delivery was signed.                              |
 | `webhook-signature` | HMAC signature of the body.                                             |
 | `Sphericon-Version` | The API version the endpoint pinned when it was created; see [API](/docs/guide/api/#versions). |
+
+## What made the change
+
+Every delivery, whatever its event type, says in `changeSource` what made the change. Its `kind` is one of:
+
+| Kind                 | Who or what made the change                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `contact`            | The person themselves, known or not: by a page, a link, a form, or a message or a reply to you  |
+| `user`               | A user in the app                                                                               |
+| `api_token`          | A request with an API token of the workspace; `apiTokenId` is the token's ID                    |
+| `organization_token` | A request with an organization token                                                            |
+| `personal_token`     | A request with a personal token                                                                 |
+| `agent_connection`   | A request through an agent connection                                                           |
+| `staff`              | The staff of the platform                                                                       |
+| `system`             | Sphericon itself, or a provider or another connected service that reported it, such as a bounce |
+
+A later release may add a kind, so accept a value you do not know. `apiTokenId` is `null` for every kind but
+`api_token`. `changeSource` never says which user or staff member it was. An `audit.entry` still names its
+actor, in `data`.
+
+The source is that of the request that made the change. What Sphericon does later in answer to it is
+`system`: a rule's action, a step of an automation, or work a request left to a background job, such as a bulk
+erasure. A delivery sent again has the source it had the first time.
+
+### Leave out your own changes
+
+A server that writes over the API and also listens to webhooks hears of its own changes too. To leave them out,
+choose the server's token under **API tokens left out** in the endpoint's form, or list its ID in
+`excludedApiTokenIds` when you create or update the endpoint; an update replaces the whole list.
+`GET /api/tokens` lists the tokens with their IDs. By default nothing is left out.
+
+- The changes made with the token are not sent to this endpoint, whatever events it selects. Other endpoints
+  still get them.
+- **Any other system that listens on the same endpoint does not learn of these changes either.** Give each system
+  an endpoint of its own.
+- What Sphericon does later in answer to a change is still sent, since your server does not know of it. What happens at
+  once with the change is left out with it, such as an automation enrollment that an opt-out ends.
+- Only an API token of the workspace can be named, not a personal token, an organization token or an agent
+  connection.
+- A revoked token stays in the list until you take it out. Add the token that replaces it yourself.
 
 ## Verify the signature
 
