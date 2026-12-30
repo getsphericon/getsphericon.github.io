@@ -2,9 +2,10 @@
 title: "Introduction"
 ---
 
-Sphericon helps you know the people you talk to and reach them with the right email at the right
-moment. It collects who your contacts are and what they do, lets you describe groups of them,
-and sends to those groups: one-off broadcasts, automated sequences, and transactional mail.
+Sphericon is a customer data platform and marketing automation in one product. It helps you know the
+people you talk to and reach them with the right message at the right moment. It collects who your
+contacts are and what they do, lets you describe groups of them, and sends to those groups: one-off
+broadcasts, automated sequences, and transactional mail.
 
 ![The Sphericon workspace overview](/images/screenshot.png)
 
