@@ -25,8 +25,8 @@ Open the connection. Under **Subscriptions**, choose **Subscribe** for **Meeting
 webhook in Calendly, and applies the subscription again every six hours, so a webhook removed or disabled in
 Calendly comes back. **Remove subscription** removes it.
 [Calendly offers these events](https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription)
-on every plan, the free one too. If Sphericon still says that setup is required, Calendly asks for a paid plan,
-or a webhook already at the address cannot be replaced.
+on every plan, the free one too. If the subscription fails with **Finish setting up signed delivery callbacks.**,
+Calendly asks for a paid plan, or a webhook already at the address cannot be replaced.
 
 | Event                 | When                                                         |
 | --------------------- | ------------------------------------------------------------ |

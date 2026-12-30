@@ -40,8 +40,9 @@ leads alone, Sphericon does not learn that a person opted out after the lead was
 A phone number that Sphericon cannot read is left out, and so are long text areas, texts
 longer than 512 bytes and fields whose API name is longer than 40 characters.
 
-Open the connection. Under **Data sync**, open **Contacts**, choose the fields, then **Save import settings**
-and **Start import**. Do the same for **Leads**. After an import, Sphericon reads its changed records every hour.
+Open the connection. Under **Data sync**, open **Contacts**. To [carry consent over](#marketing-consent), first
+fill in **Consent checkbox**. Choose the fields, then **Save import settings** and **Start import**. Do the same
+for **Leads**. After an import, Sphericon reads its changed records every hour.
 
 ## Marketing consent
 
