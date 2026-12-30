@@ -8,8 +8,8 @@ browser, assigns each device a visitor id, and sends events to your Sphericon in
 ## Add the tracker
 
 Copy the installation snippet from **Settings → Data sources → Website** and add it to every page.
-The same snippet installs tracking and On-site forms. It uses the Workspace's collect key and
-two origins:
+The same snippet installs tracking and [on-site forms and banners](/docs/guide/onsite-forms). It uses
+the Workspace's collect key and two origins:
 
 - The **Form host** serves `/t.js`, public configuration and forms. It uses
   `SPHERICON_FORM_URL` or falls back to `SPHERICON_APP_URL`.
