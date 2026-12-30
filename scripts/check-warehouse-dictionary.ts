@@ -10,7 +10,7 @@
 // check, so that nothing is passed over in silence.
 import { readFile } from 'node:fs/promises'
 
-const page = 'src/content/docs/docs/guide/warehouse-feed.md'
+const page = 'src/content/docs/docs/guide/warehouse-feed.mdx'
 const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
 const [dictionary, contract, viewRule, actionList, propertyList, engagement] = await Promise.all([
   read(page),
@@ -78,11 +78,12 @@ const propertyTypes = {
   PropertyText: 'text',
   PropertyObjects: 'list of JSON',
 }
-const skipped = 'if slices.Contains(viewColumns, name) || property.ContactAddress || (view.GetWithoutMachine() && property.Key == events.MachineProperty) {'
-if (!viewRule.includes(skipped)) throw new Error('views.go leaves other properties out of a view than this check does')
+const skipped = 'if slices.Contains(viewColumns, name) || property.ContactAddress || property.Key == events.CapturedProperty || (view.GetWithoutMachine() && property.Key == events.MachineProperty) {'
+if (!viewRule.replace(/\s+/g, ' ').includes(skipped)) throw new Error('views.go leaves other properties out of a view than this check does')
 
 const shared = [...found(viewRule, /^var viewColumns = \[\]string\{(.*)\}$/m, 'viewColumns').matchAll(/"(\w+)"/g)].map(([, name = '']) => name)
 const machineProperty = found(engagement, /^const MachineProperty = "(\w+)"$/m, 'MachineProperty')
+const capturedProperty = found(engagement, /^const CapturedProperty = "(\w+)"$/m, 'CapturedProperty')
 const withoutMachine = [...found(engagement, /^func IsEngagement\(action string\) bool \{\n(.*)\n\}$/m, 'IsEngagement').matchAll(/systemevent\.(\w+)/g)].map(([, name = '']) => name)
 
 const actions = new Map<string, string>()
@@ -104,7 +105,7 @@ for (const [constant, action] of actions) {
   const columns: Columns = new Map()
   const rest = (properties.get(constant) ?? '').replace(/\{Key: "(\w+)", Type: (\w+)(, ContactAddress: true)?\}(, )?/g, (_, key: string, type: string, address?: string) => {
     const name = key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)
-    const mark = withoutMachine.includes(constant) && key === machineProperty
+    const mark = key === capturedProperty || (withoutMachine.includes(constant) && key === machineProperty)
     if (!shared.includes(name) && address === undefined && !mark) columns.set(name, known(propertyTypes, type))
     return ''
   })

@@ -70,6 +70,10 @@ database a name and fill in:
 Save. Then open the connection, choose the **Load interval** under **Warehouse feed** and **Turn on**. The first load begins
 at once.
 
+The host, the port and the database stay as they are for as long as the connection lives: see
+[what to do when the server moves](/docs/guide/warehouse-feed#your-database-moves-to-another-server). A CA certificate, once
+saved, can be replaced but not taken out.
+
 ## See the first row
 
 Sign in to ClickHouse as `analyst` and ask for the people the feed has brought:
@@ -83,29 +87,35 @@ the way. [Queries to start from](/docs/guide/warehouse-feed#queries-to-start-fro
 
 ## If the connection is refused
 
-**When you save**, Sphericon signs in and looks at the server:
+**When you save**, Sphericon signs in and looks at the server. A message at a field is about that field:
 
-- **The provider refused access with these credentials.** This is shown for a wrong password and also for any other wrong
-  field. Check, in this order: the username and the password; that the host is a name or an address without `https://`,
-  and is public; that the port is that of HTTPS and not `8123`; that the database exists; the CA certificate, if the
-  server signs its own; and that `SELECT version()` answers 26.3 or newer.
-- **The provider could not verify the replacement credentials.** The server did not answer. Check that it runs, and that
-  the firewall lets Sphericon in.
+| What it says                                                    | What it means and what to do                                                                                                                        |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **This value of Host does not work.**                           | It is no name or address by itself, such as one with `https://`; or nothing has that name; or it is private; or the certificate is for another name; or something else than ClickHouse answers there |
+| **This value of Port does not work.**                           | It is the port of plain HTTP, `8123`. Enter that of HTTPS                                                                                            |
+| **This value of Database does not work.**                       | There is no such database                                                                                                                           |
+| **This value of CA certificate does not work.**                 | The server's certificate is signed by an authority that is not publicly known, and not by the one you pasted                                         |
+| **Another account of this provider already uses this Host.**    | This database is connected already. Open that connection                                                                                             |
+| **The provider refused access with these credentials.**         | The username or the password is wrong, or the user is bound by `readonly`                                                                            |
+| **The account cannot be used with these settings.**             | The server's certificate is not valid, as one that has expired                                                                                       |
+| **The app does not work with this version of the service or this kind of account.** | The server is older than 26.3. Upgrade it                                                                                         |
+| **The provider could not verify the replacement credentials.**  | The server did not answer. Check that it runs, the port, and that the firewall lets Sphericon in                                                     |
 
-**When you turn the feed on, or choose Test connection** in the menu of the connection, Sphericon does everything the feed
-does on a small table of its own, which it then drops. The report has two lines, **Account access** and **Warehouse
-feed**:
+**When you turn the feed on**, Sphericon does everything the feed does on small tables of its own, which it then drops. If
+something stands in the way, a short message says what. **Test connection** under **Account actions** makes the same check at any
+time and says more. Its report has two lines, **Account access** and **Warehouse feed**:
 
 | What it says                                                    | What it means and what to do                                                                                                                        |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Both **Available**                                              | The feed can work                                                                                                                                   |
+| **The account lacks these rights: …**                           | Run both grants for `feed` above again, with the name of your database and user                                                                     |
+| **Ask whoever manages the account at the provider to grant the required permission.** | The user is bound by `readonly` or by constraints on settings. Lift them                                                      |
+| **The current value of “Database” does not work.**              | There is no such database, or its engine is neither `Atomic` nor `Shared`. Create a new one without naming an engine                                 |
+| The same of another field                                       | As in the table above                                                                                                                               |
+| **The database already has tables with these names: …**         | The database holds tables that this feed did not make, which can be those of another connection's feed. Create an empty one, grant the rights on it and connect that |
 | **Generate a new secret in the provider account…**              | The username or the password is wrong. Give the user a password and enter it under **Edit connection**                                               |
-| **The provider account needs attention. A setting may be off there…** | The host, the port, the database or the CA certificate is wrong. Check them as above                                                          |
-| **The selected provider executor cannot check this account.**   | The server is older than 26.3. Upgrade it                                                                                                           |
-| **Ask the provider administrator to grant the required permission.** | The user lacks a right, or `readonly` binds it. Run both grants for `feed` above again, with the name of your database and user              |
-| **The database already has tables with these names…**           | The database holds tables that this feed did not make. Create an empty one, grant the rights on it and connect that                                  |
-| **Finish setting up signed delivery callbacks.**                | Not about callbacks here: the engine of the database is neither `Atomic` nor `Shared`. Create a new database without naming an engine                |
-| **Unverified**, **Could not complete the connection check. Try again.** | The server did not answer in time or is busy. Try again, then look at the server and the firewall                                          |
+| **The app does not work with this version of the service or this kind of account.** | The server is older than 26.3. Upgrade it                                                                                         |
+| **Unverified**, or **Could not complete the connection check.** | The server did not answer in time or is busy. Try again, then look at the server and the firewall                                                    |
 
 To see which rights the user has:
 
@@ -123,7 +133,7 @@ SHOW GRANTS FOR feed;
 | Any name with two underscores, such as `orders__internal`                    | Not for reading: the feed's own tables, which come and go      |
 
 `events` is sorted by `action`, then by day, so name an action and a span of time wherever you can. A search by
-`contact_id` has an index.
+`contact_id` has an index. The [dictionary](/docs/guide/warehouse-feed#the-tables) says what every column holds and its type.
 
 ### An event seen twice
 
@@ -146,6 +156,13 @@ In a query over a view of events, write `SETTINGS final = 1` at its end instead:
 SELECT count() AS clicks FROM feed.message_clicked SETTINGS final = 1;
 ```
 
+To have it in every query of a user, as for a BI tool whose SQL you do not write, set it for the user. All those queries then
+read more:
+
+```sql
+ALTER USER analyst SETTINGS final = 1;
+```
+
 ### Numbers in JSON
 
 `properties`, `custom_fields` and the lines of an order have the type
@@ -161,22 +178,6 @@ WHERE action = 'Trial Started';
 
 A key with a dot in it is read as a path: `{"a.b": 1}` is found at `properties.a.b`. A key whose value is `null` or `{}` is
 left out.
-
-### Types
-
-| In the [dictionary](/docs/guide/warehouse-feed#the-tables) | In ClickHouse          |
-| ------------------- | ---------------------- |
-| integer             | `Int64`                |
-| text                | `String`               |
-| boolean             | `Bool`                 |
-| time                | `DateTime64(6, 'UTC')` |
-| date                | `Date32`               |
-| decimal             | `Decimal(38, 9)`       |
-| JSON                | `JSON`                 |
-| list of integers    | `Array(Int64)`         |
-| list of JSON        | `Array(JSON)`          |
-
-One that can be empty is `Nullable`, as in `Nullable(Int64)`; the lists and `JSON` of a view are empty and not `NULL`.
 
 ## Your own tables and views
 
@@ -210,6 +211,9 @@ WHERE action = 'message.clicked' AND NOT machine;
 - **It can get an event twice**, for the reasons above. A `ReplacingMergeTree(version)` like this one merges the two; read
   it with `FINAL`. A view that adds up as it goes counts both.
 - **When it fails, the feed's insert fails with it**, and `events` stands still until you mend or drop the view.
+- **After the feed was turned off and on again** it gets the whole history once more. `FINAL` over a table like this one still
+  counts each event once; a view that adds up as it goes has counted all of them twice. Empty its table and fill it again as
+  above.
 - **After [everything was loaded again](/docs/guide/warehouse-feed#everything-is-loaded-again)** it keeps its rows and goes on with
   the new ones, but gets none of the rows of that load. If the feed had stood still before it, the events of that time are
   missing, so empty the table and fill it again as above.
@@ -217,8 +221,18 @@ WHERE action = 'message.clicked' AND NOT machine;
 
 ## Erased people
 
-The feed takes a person out with a [`DELETE`](https://clickhouse.com/docs/reference/statements/delete). From then on no query
-finds the rows, but their bytes stay on the disk until ClickHouse rewrites that part of the table, at a time it chooses.
+The feed takes a person out with a [`DELETE`](https://clickhouse.com/docs/reference/statements/delete), before anything else
+that a load does. From then on no query finds the rows, but their bytes stay on the disk until ClickHouse rewrites that part of
+the table, at a time it chooses.
+
+If they have to be gone within a known time, run this as an administrator as often as that time asks. The old files stay for some
+eight more minutes:
+
+```sql
+ALTER TABLE feed.events APPLY DELETED MASK;
+ALTER TABLE feed.contacts__internal APPLY DELETED MASK;
+ALTER TABLE feed.orders__internal APPLY DELETED MASK;
+```
 
 These the feed does not clean, so do it yourself:
 

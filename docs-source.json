@@ -15,23 +15,23 @@
     },
     {
       "repository": "getsphericon/integrations",
-      "ref": "9142c027cc219661cc39437727088419a6fcadac",
+      "ref": "7e7872a88ff4566696c0868c112219bac4516d80",
       "path": "proto/integration/v1/warehouse.proto"
     },
     {
-      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "ref": "8dded844c66fcf3e0a8b73a8286514f65303d47c",
       "path": "internal/domain/insights/warehousefeeds/views.go"
     },
     {
-      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "ref": "8dded844c66fcf3e0a8b73a8286514f65303d47c",
       "path": "internal/vocabulary/systemevent/actions_gen.go"
     },
     {
-      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "ref": "8dded844c66fcf3e0a8b73a8286514f65303d47c",
       "path": "internal/vocabulary/systemevent/properties_gen.go"
     },
     {
-      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "ref": "8dded844c66fcf3e0a8b73a8286514f65303d47c",
       "path": "internal/infra/events/machine.go"
     }
   ],
