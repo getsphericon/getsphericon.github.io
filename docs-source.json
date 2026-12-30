@@ -19,19 +19,19 @@
       "path": "proto/integration/v1/warehouse.proto"
     },
     {
-      "ref": "1be89ea7faee12429c36cfb4cebda938b56e198c",
+      "ref": "0673e7afd3a9493bbb56c7dd6af6d086b90ba411",
       "path": "internal/domain/insights/warehousefeeds/views.go"
     },
     {
-      "ref": "1be89ea7faee12429c36cfb4cebda938b56e198c",
+      "ref": "0673e7afd3a9493bbb56c7dd6af6d086b90ba411",
       "path": "internal/vocabulary/systemevent/actions_gen.go"
     },
     {
-      "ref": "1be89ea7faee12429c36cfb4cebda938b56e198c",
+      "ref": "0673e7afd3a9493bbb56c7dd6af6d086b90ba411",
       "path": "internal/vocabulary/systemevent/properties_gen.go"
     },
     {
-      "ref": "1be89ea7faee12429c36cfb4cebda938b56e198c",
+      "ref": "0673e7afd3a9493bbb56c7dd6af6d086b90ba411",
       "path": "internal/infra/events/machine.go"
     }
   ],
