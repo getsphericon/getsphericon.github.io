@@ -16,9 +16,9 @@ SDK. If your banner blocks the script or the Form host, the forms cannot load.
 
 | State | Effect |
 | --- | --- |
-| `pending` | The choice is unknown. The tracker leaves any existing Visitor cookie and saved events untouched and unread. |
-| `granted` | The tracker can use the Visitor cookie and send events and Identify calls. |
-| `denied` | Tracking stops. The tracker clears its Visitor cookie, for every subdomain of the site, and this address's unsent events, and tells other open tabs on this address for the same Workspace. If the visitor grants again, tracking starts with a new Visitor. Events already sent stay in the Workspace. |
+| `pending` | The choice is unknown. The tracker leaves any existing Visitor cookie, saved events and saved visit untouched and unread. |
+| `granted` | The tracker can use the Visitor cookie, send events and Identify calls, and record visits. |
+| `denied` | Tracking stops. The tracker clears its Visitor cookie, for every subdomain of the site, and this address's unsent events and saved visit, and tells other open tabs on this address for the same Workspace. If the visitor grants again, tracking starts with a new Visitor. Events already sent stay in the Workspace. |
 
 With the switch on, the Workspace defaults to `pending`. With it off, the default is `granted`.
 An explicit choice from the site takes precedence. Your site or banner must persist the visitor's
@@ -65,6 +65,20 @@ While the page is visible, the tracker reads the Workspace policy again about on
 made under a grant while it waits for the answer, or in a hidden tab, are held in page memory, at
 most 100 of them. They are sent once the new answer still permits tracking, each event with the time
 of its call. A withdrawal or a full page load drops them.
+
+## Visits and consent
+
+The tracker records the [start of a visit](/docs/guide/tracking#visits) only with a grant. Before it, nothing of
+the visit is sent or stored. The entry page's address and referrer, already without anything but the campaign
+parameters of the query, are held in page memory.
+
+- **A grant on the same page**, or after moves inside a single-page app, sends the visit of the entry page as it
+  was, dated when that page opened. It is also kept if your consent tool reloads the page before any visit was
+  recorded in that browser.
+- **A move to another page that loads anew** forgets the entry. A grant there records that page, with the page of
+  your site before it as the referrer and without the first page's campaign parameters.
+- **A refusal** removes the saved visit, `sph_visit_<collect key>` in `localStorage`. The refused time is not sent
+  later: if the visitor grants again, the visit counts from that grant.
 
 ## Cookiebot
 

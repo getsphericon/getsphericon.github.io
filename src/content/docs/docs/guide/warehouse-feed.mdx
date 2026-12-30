@@ -413,7 +413,7 @@ An event with no `contact_id` gets one when the visitor becomes known.
 | `birthday`      | date, can be empty | The date of birth                                                                                                      |
 | `city`          | text, can be empty | The city                                                                                                               |
 | `avatar`        | text, can be empty | The address of the person's photo                                                                                      |
-| `source`        | text               | How the contact came to be: `manual`, `api`, `tracker`, `import`, `instance`, `event_source`, `onsite_form` or `data_source` |
+| `source`        | text               | How the contact came to be, `createdVia` in the API: `manual`, `api`, `tracker`, `import`, `instance`, `event_source`, `onsite_form` or `data_source` |
 | `custom_fields` | JSON               | Custom fields by their keys, `{}` when there are none                                                                  |
 | `tag_ids`       | list of integers   | The tags the person has, `id` in `tags`                                                                                |
 

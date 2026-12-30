@@ -39,9 +39,53 @@ A site built with a bundler can import the tracker as a module instead, `@spheri
 [browser SDK reference](/docs/sdk/analytics/).
 
 With Tracker consent, the tracker stores a first-party `sph_vid_<collect key>` cookie as the visitor id. The cookie is
-set on your site's main domain, so `www.example.com` and `shop.example.com` share one visitor. The
+set on your site's main domain, so `www.example.com` and `shop.example.com` share one visitor. The current
+[visit](#visits) is kept in `localStorage` as `sph_visit_<collect key>`: the time of the latest activity, and the
+campaign parameters and referrer of the entry. The
 tracker batches events and flushes them shortly after they are queued and when the page is hidden.
 [Connect your consent banner](/docs/guide/tracker-consent) if the site asks visitors for consent.
+
+## Visits
+
+The tracker records a `visit.started` event by itself when a visit to your site starts. There is nothing to set up:
+the installation snippet is enough. It needs the same [Tracker consent](/docs/guide/tracker-consent#visits-and-consent)
+as any other event.
+
+A visit starts on a page when:
+
+- the browser has had no activity on your site for 30 minutes, or has no visit yet. Pages and tracked events
+  count as activity;
+- the visitor enters from another site. Your subdomains are the same site;
+- the page address has campaign parameters (`utm_*` or a click ID) that differ from those of the current visit,
+  such as after a click on another Google Ads or Meta Ads ad.
+
+Otherwise the visit goes on. A move inside a single-page app, a reload and a step back or forward are not new
+entries, and neither is a second entry from the same referring page within 30 minutes. After 30 minutes without
+activity, a move inside a single-page app starts a visit with no campaign, and a reload or a step back or forward
+starts one with no campaign and no referrer. A page that the browser loads ahead of time counts once it is shown.
+`reset` ends the visit, and the next page starts a visit of the new visitor.
+
+The event carries:
+
+| Property                                                       | What it holds                                  |
+| -------------------------------------------------------------- | ---------------------------------------------- |
+| `url`                                                          | The entry page, without its query and fragment |
+| `referrer`                                                     | The page before it, without its query and fragment, when the browser gives one |
+| `utm_source`, `utm_medium` and other `utm_*`                   | The campaign parameters of the entry page      |
+| `gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`, `ttclid`     | The click IDs of the entry page                |
+
+The rest of the query, the fragment and any credentials in the address are dropped before the event is sent, since
+they may hold a token or an email address.
+
+You can count `visit.started` in [conditions](/docs/guide/segments), for example to find contacts whose visit came
+with a given `utm_campaign`, and send it to a [webhook](/docs/guide/webhooks). It does not start a rule or an
+automation, cannot be an automation's goal, exit or wait, and does not count as a result.
+
+The tracker does not send `page.view`: [`trackPageView`](/docs/sdk/analytics/), or a `track` call with `page.view`,
+stays yours to make, and its properties are sent as you give them. [On-site forms](/docs/guide/onsite-forms) count
+visits of their own, by the 30 minutes alone.
+
+Pages from an [event source](#event-sources-for-customer-data-platforms) start visits too.
 
 ## Send events and identify people
 
@@ -347,8 +391,9 @@ What the events of a load must hold:
 - Every backfilled event needs an `occurredAt` that has already passed.
 - Without `backfill`, an event whose `occurredAt` is more than 72 hours old is refused with a
   message that names `backfill`. `/collect` is not limited.
-- Actions starting with `email.`, `marketing.` or `contact.` belong to sphericon and are refused
-  from every event you send.
+- Actions starting with `email.`, `marketing.`, `contact.` or `visit.` belong to sphericon and are refused
+  from every event you send. `POST /collect/events` takes one of them, `visit.started`, which the tracker
+  sends there to record [visits](#visits).
 
 ## Event sources for customer data platforms
 
@@ -376,10 +421,15 @@ Segment and RudderStack use the following mapping.
 | Call of the platform            | What Sphericon records                                                                        |
 | ------------------------------- | --------------------------------------------------------------------------------------------- |
 | `track`                         | An event whose action is the event name as sent; order events are read as in [Orders and revenue](#orders-and-revenue). |
-| `page`, `screen`                | `page.view` and `screen.view`                                                                 |
+| `page`, `screen`                | `page.view` and `screen.view`. A `page` can also start a [visit](#visits)                     |
 | `identify`                      | An identify, binding the `anonymousId` to the contact the `userId` names                      |
 | `group`, `alias`                | Answered `2xx` and ignored                                                                    |
 
+- A `page` with a web address in its `url` property records `visit.started` when it starts a visit, by the
+  [rules of the tracker](#visits): after 30 minutes without activity, on an entry from another site named in
+  `referrer`, or with other campaign parameters. Any event of the platform's visitor counts as activity; an event
+  that only names a contact does not. A reload, a second tab and a single-page app that repeat the entry's
+  referrer and campaign stay in the same visit.
 - `messageId` is the `clientEventId`, so a retried message counts once. The time is `timestamp`,
   and `originalTimestamp` only when `timestamp` is absent.
 - A message with only an `anonymousId` is recorded on a visitor of that platform's
