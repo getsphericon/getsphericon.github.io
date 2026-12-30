@@ -85,6 +85,7 @@ export default defineConfig({
             { label: 'Deliverability and consent', link: '/docs/guide/deliverability' },
             { label: 'API', link: '/docs/guide/api' },
             { label: 'Webhooks', link: '/docs/guide/webhooks' },
+            { label: 'Warehouse feed', link: '/docs/guide/warehouse-feed' },
             { label: 'MCP for agents', link: '/docs/guide/mcp' },
             { label: 'Answering a GDPR request', link: '/docs/guide/gdpr' },
             { label: 'Self-hosting', link: '/docs/self-hosting' },
@@ -167,6 +168,7 @@ export default defineConfig({
             { label: 'Segment', link: '/docs/integrations/segment' },
             { label: 'RudderStack', link: '/docs/integrations/rudderstack' },
             { label: 'PostgreSQL', link: '/docs/integrations/postgres' },
+            { label: 'ClickHouse', link: '/docs/integrations/clickhouse' },
           ],
         },
         {

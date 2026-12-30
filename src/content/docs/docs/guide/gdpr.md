@@ -174,6 +174,9 @@ never in the message.
 If you keep a copy in a warehouse, delete the rows that match any of these keys. Deliveries are retried, so a receiver may see duplicates; dedupe on the delivery id
 (the `webhook-id` header).
 
+A [Warehouse feed](/docs/guide/warehouse-feed#when-a-person-is-erased) takes the person out of its own tables by itself,
+at its next load.
+
 ## Backups
 
 Erasure does not rewrite backups. A backup taken before a request still contains the person until

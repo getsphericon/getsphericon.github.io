@@ -12,6 +12,27 @@
       "repository": "getsphericon/sphericon-sdk-node",
       "ref": "main",
       "path": "api.typedoc.json"
+    },
+    {
+      "repository": "getsphericon/integrations",
+      "ref": "9142c027cc219661cc39437727088419a6fcadac",
+      "path": "proto/integration/v1/warehouse.proto"
+    },
+    {
+      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "path": "internal/domain/insights/warehousefeeds/views.go"
+    },
+    {
+      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "path": "internal/vocabulary/systemevent/actions_gen.go"
+    },
+    {
+      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "path": "internal/vocabulary/systemevent/properties_gen.go"
+    },
+    {
+      "ref": "f2cec62297d522681f400f7c5594eed5846049a6",
+      "path": "internal/infra/events/machine.go"
     }
   ],
   "pages": [

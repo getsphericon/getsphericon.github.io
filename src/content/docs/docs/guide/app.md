@@ -122,6 +122,10 @@ work in the workspace. Any member can approve the connection, with their passwor
 member and can do no more than their role allows. See
 [MCP for agents](/docs/guide/mcp).
 
+**Warehouse feed.** A copy of the workspace's events, contacts and orders in a database of your own, for reports in
+SQL. It is turned on at the connection of that database, such as [ClickHouse](/docs/integrations/clickhouse). See
+[Warehouse feed](/docs/guide/warehouse-feed).
+
 **API access and Webhooks.** API tokens and webhook endpoints. See [API](/docs/guide/api) and
 [Webhooks](/docs/guide/webhooks).
 
