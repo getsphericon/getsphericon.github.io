@@ -11,7 +11,7 @@ ignored, and so is one with several different addresses. Fields named `Name` and
 
 ## Connect
 
-1. In Sphericon, open **Settings → Data sources → Add source → Tilda**, add a connection and give it a name.
+1. In Sphericon, open **Settings → Integrations → Add integration → Tilda**, add a connection and give it a name.
    Open it and copy the **Receiving address** under **Direct callbacks**. Choose the pencil beside the
    address, enter a **Webhook key**, a long random value of your own, at least 16 characters, and save.
 2. In Tilda, open **Site Settings → Forms → Webhook** and paste the address.

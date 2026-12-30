@@ -12,7 +12,7 @@ You need to be the school's owner, and the school needs
 
 1. In the school's admin, open **Settings → API** and choose
    [**Create API Key**](https://docs.teachable.com/docs/authentication).
-2. In Sphericon, open **Settings → Data sources → Add source → Teachable**. Choose **Add store connection**,
+2. In Sphericon, open **Settings → Integrations → Add integration → Teachable**. Choose **Add connection**,
    give the school a name and paste the key.
 
 Sphericon knows the school by its owner's user. If that user is deleted, connect the school again.

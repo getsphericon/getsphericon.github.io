@@ -11,7 +11,7 @@ appointment, and to import past appointments.
 
 1. In Acuity Scheduling, open **Integrations** and find the API credentials. Copy the numeric
    [**User ID** and the **API Key**](https://developers.acuityscheduling.com/reference/quick-start).
-2. In Sphericon, open **Settings → Data sources → Add source → Acuity Scheduling**. Choose **Add store
+2. In Sphericon, open **Settings → Integrations → Add integration → Acuity Scheduling**. Choose **Add
    connection**, give the account a name and enter both values.
 
 ## Receive appointments

@@ -21,7 +21,7 @@ to date. Sphericon reads the store regularly; no webhooks are used.
      is not the one you need;
    - **Customers**.
 3. Save it, choose **Activate**, allow the access and copy the four values it shows.
-4. In Sphericon, open **Settings → Data sources → Add source → Magento and Adobe Commerce**. Choose **Add store
+4. In Sphericon, open **Settings → Integrations → Add integration → Magento and Adobe Commerce**. Choose **Add
    connection** and give the store a name.
 
 | Field                                                            | What to enter                                                                                                 |

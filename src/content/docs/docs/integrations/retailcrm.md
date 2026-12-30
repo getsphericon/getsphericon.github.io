@@ -9,7 +9,7 @@ Connect a RetailCRM (Simla.com) account to import its customers and paid orders 
 1. In RetailCRM, open the integration settings, then **API access keys**, and add a key. Allow it to read
    orders, customers and reference books: `order_read`, `customer_read` and `reference_read`. It needs no write
    access. Choose the stores it reaches, and copy the key at once: it is not shown in full again.
-2. In Sphericon, open **Settings → Data sources → Add source → RetailCRM (Simla.com)** and add a connection.
+2. In Sphericon, open **Settings → Integrations → Add integration → RetailCRM (Simla.com)** and add a connection.
    Enter the **Account address** you open the system at, such as `example.retailcrm.ru` or
    `example.simla.com`, and the **API key**. A domain of your own does not work.
 

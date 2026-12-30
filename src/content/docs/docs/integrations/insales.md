@@ -8,7 +8,7 @@ Connect an InSales store to import its customers and paid orders and to receive 
 
 1. In the InSales admin, open **Extensions** (or **Applications**) **→ For developers** and create an access
    key. It gives an identifier and a password. Do not use your own admin login.
-2. In Sphericon, open **Settings → Data sources → Add source → InSales**, add a connection and fill in:
+2. In Sphericon, open **Settings → Integrations → Add integration → InSales**, add a connection and fill in:
 
 | Field      | What to enter                                                                                            |
 | ---------- | -------------------------------------------------------------------------------------------------------- |

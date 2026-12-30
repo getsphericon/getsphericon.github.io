@@ -12,7 +12,7 @@ You need to be an administrator of the site.
    [generate an API token](https://developers.webflow.com/data/reference/authentication/site-token) with read
    access to **Forms** and read and write access to **Sites**. The token is for this one site. It expires after
    a year without use.
-2. In Sphericon, open **Settings → Data sources → Add source → Webflow**. Choose **Add store connection**, give
+2. In Sphericon, open **Settings → Integrations → Add integration → Webflow**. Choose **Add connection**, give
    the site a name and paste the token as **Site token**.
 
 ## Prepare the form

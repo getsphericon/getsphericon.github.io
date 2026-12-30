@@ -357,7 +357,7 @@ Segment and RudderStack are included. Operators can register additional adapters
 Only select a trusted executor. It receives the full message body, which can include personal
 data. Sphericon checks the bearer Key locally and keeps the Workspace and trust settings private.
 
-As an Owner or Admin, open **Settings → Data sources → Add source** and choose **Segment** or
+As an Owner or Admin, open **Settings → Integrations → Add integration** and choose **Segment** or
 **RudderStack**. Choose **Add connection**, name the input and copy its **Key**, shown once. Add the
 URL shown for the platform, `https://sphericon.example.com/sources/segment` or
 `https://sphericon.example.com/sources/rudderstack` (on `SPHERICON_INGEST_URL` when the instance sets

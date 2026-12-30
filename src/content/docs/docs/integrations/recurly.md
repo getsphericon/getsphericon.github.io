@@ -10,7 +10,7 @@ subscription starts, changes or is canceled, and a payment succeeds or fails.
 1. In Recurly, find the [**API keys** page](https://docs.recurly.com/recurly-subscriptions/docs/api-keys) and
    add a private API key. Your role needs the Integration permission. Sphericon uses the key only to read. The
    key must be of one site.
-2. In Sphericon, open **Settings → Data sources → Add source → Recurly**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → Recurly**. Choose **Add connection** and
    give the site a name.
 
 | Field           | What to enter                                                                                                           |

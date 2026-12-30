@@ -14,7 +14,7 @@ Connect a HubSpot account to import its contacts and keep them up to date.
    | `crm.schemas.contacts.read`      | Read the names of the contact properties                    |
    | `communication_preferences.read` | Optional: read who subscribed to your marketing email       |
 
-2. In Sphericon, open **Settings → Data sources → Add source → HubSpot**. Choose **Add store connection**,
+2. In Sphericon, open **Settings → Integrations → Add integration → HubSpot**. Choose **Add connection**,
    give the account a name and paste the key.
 
 To replace the key, rotate it in HubSpot and paste the new one into the same connection. Sphericon

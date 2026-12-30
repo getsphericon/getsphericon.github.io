@@ -35,7 +35,7 @@ USD 50,000 of lifetime spend can use a list only to observe and to exclude, not 
 
 ## Connect
 
-1. In Sphericon, open **Settings → Ad platforms → Add ad platform** and choose **Google Ads**.
+1. In Sphericon, open **Settings → Integrations → Add integration** and choose **Google Ads**, then **Add connection**.
 2. Enter the customer ID, which Google Ads shows at the top as `123-456-7890`.
 3. Fill in the manager account ID only if you added the service account to a manager account instead.
 4. Paste the whole text of the key file.

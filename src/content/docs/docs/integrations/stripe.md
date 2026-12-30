@@ -10,7 +10,7 @@ a subscription starts, changes or is canceled, and a payment succeeds or fails.
 1. In the Stripe Dashboard, open **API keys**, choose **Create secret key**, then custom permissions. Set
    **Read** for **Customers**, **Products** and **Accounts** (listed under Connect), and leave everything
    else at **None**.
-2. In Sphericon, open **Settings → Data sources → Add source → Stripe**. Choose **Add store connection**,
+2. In Sphericon, open **Settings → Integrations → Add integration → Stripe**. Choose **Add connection**,
    give the account a name and paste the key.
 
 The key starts with `rk_live_`. A key of a sandbox or of test mode starts with `rk_test_` and is

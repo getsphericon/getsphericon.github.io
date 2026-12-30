@@ -42,7 +42,7 @@ GRANT SELECT ON contacts_sync TO sync;
 
 1. Let the server that runs Sphericon through the database's firewall. The database must be at a public address
    and accept TLS, unless the Instance operator [allows private addresses](#for-the-instance-operator).
-2. In Sphericon, open **Settings → Data sources → Add source → PostgreSQL**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → PostgreSQL**. Choose **Add connection** and
    give the database a name.
 
 | Field          | What to enter                                                                                                    |

@@ -2,7 +2,7 @@
 title: "Connections and upgrades"
 ---
 
-These instructions apply to releases with the provider catalog. A Connection holds account access in one Workspace, and a Sending integration is one sender that uses it. In the app, a sending provider's Connection is an account under **Settings → Sending providers**, and a Sending integration is one of its senders.
+These instructions apply to releases with the provider catalog. A Connection holds account access in one Workspace, and a sender is what the app sends through with it. In the app, a sending provider's Connection is an account under **Settings → Sending providers** with its senders, and the Connection of any other service is under **Settings → Integrations**.
 
 For example, connect one [Vonage account](/docs/integrations/vonage) and create separate senders for reminders and support. Disable the reminders sender to stop only that traffic. Pause the Connection to stop both. When you resume it, senders that were individually disabled stay disabled.
 

@@ -10,7 +10,7 @@ ones.
 1. In the Judge.me admin, open **Settings → Integrations** and choose
    [**View API token**](https://judge.me/help/en/articles/8409180-using-judge-me-api). Copy the **Private API
    token**, not the public one, and the **Shop domain** shown beside it.
-2. In Sphericon, open **Settings → Data sources → Add source → Judge.me**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → Judge.me**. Choose **Add connection** and
    give the store a name.
 
 | Field             | What to enter                                              |

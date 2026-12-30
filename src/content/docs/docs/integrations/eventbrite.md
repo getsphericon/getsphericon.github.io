@@ -9,7 +9,7 @@ canceled and when a person comes to an event.
 
 1. In Eventbrite, open your [**API Keys** page](https://www.eventbrite.com/platform/api-keys) and copy the
    [private token](https://www.eventbrite.com/platform/docs/authentication) of your account.
-2. In Sphericon, open **Settings → Data sources → Add source → Eventbrite**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → Eventbrite**. Choose **Add connection** and
    give the organization a name.
 
 | Field           | What to enter                                                                      |

@@ -11,7 +11,7 @@ is paid, online or at the point of sale.
    [create an application](https://developer.squareup.com/docs/square-get-started) for your own account.
 2. On the application's **Credentials** page, copy the access token: the **Production** one for real sales, or
    the **Sandbox** one for testing.
-3. In Sphericon, open **Settings → Data sources → Add source → Square**. Choose **Add store connection** and
+3. In Sphericon, open **Settings → Integrations → Add integration → Square**. Choose **Add connection** and
    give the account a name.
 
 | Field        | What to enter                               |
