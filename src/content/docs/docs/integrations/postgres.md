@@ -202,9 +202,11 @@ name and fill in the fields as [for an import](#connect), except these:
 Save. Then open the connection, choose the **Load interval** under **Warehouse feed** and **Turn on**. The first load begins
 at once.
 
-**If you already import people from this database**, use that connection, as Sphericon takes only one for a database. In the script, leave out the line that creates the
-user `feed` and put the user of the import in its place in the others. Then enter the schema under
-**Account actions → Edit connection**.
+**If you already import people from this database**, the simplest is a second connection to it for the feed, with the user `feed`
+as here. The connection of the import can take the feed as well: in the script, leave out the line that creates the user `feed`,
+put the user of the import in its place in the others, and enter the schema under **Account actions → Edit connection**.
+
+Two feeds can share a database, but not a schema: each needs one of its own.
 
 The host, the port and the database stay as they are for as long as the connection lives: see
 [what to do when the server moves](/docs/guide/warehouse-feed#your-database-moves-to-another-server). The schema can be
@@ -232,27 +234,26 @@ the way. [Queries to start from](/docs/guide/warehouse-feed#queries-to-start-fro
 | **This value of Database does not work.**                      | There is no such database on the server                                                                            |
 | **This value of Encryption does not work.**                    | The server takes no TLS: switch `ssl` on. Without the check of the certificate it also means that the server asks for the password in clear: use `scram-sha-256` in `pg_hba.conf` |
 | **This value of CA certificate does not work.**                | The server's certificate is signed by an authority that is not publicly known, and not by the one you pasted       |
-| **Another account of this provider already uses this Host.**   | This database is connected already. Open that connection                                                           |
 | **The provider refused access with these credentials.**        | The username or the password is wrong, or `pg_hba.conf` has no line for the user, or the user lacks `CONNECT` on the database |
 | **The account cannot be used with these settings.**            | The host is no name or address by itself, such as one with `https://`; or the server's certificate has expired or names no host; or a pooler runs in statement mode |
-| **The provider could not verify the replacement credentials.** | The server did not answer, or has no connection free. Check that it runs, the port, `listen_addresses` and the firewall |
+| **The provider did not answer the check.**                     | The server did not answer, or has no connection free. Check that it runs, the port, `listen_addresses` and the firewall |
 
 **When you turn the feed on**, Sphericon does everything the feed does, in a transaction that it takes back. If something stands in
-the way, a short message says what. From then on, **Test connection** under **Account actions** makes the same check at any time and
-says more, in the line **Warehouse feed**. Before that it only signs in.
+the way, the feed stays off and a message says what. Once the feed is on, **Test connection** under **Account actions** makes the
+same check at any time, in the line **Warehouse feed**. For a connection without a feed that line is left out.
 
 | What it says                                                    | What it means and what to do                                                                                       |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Available**                                                   | The feed can work                                                                                                  |
-| The value of “Schema for a copy” does not work                  | It is empty, or the database has no schema of that name. Mind capital letters                                      |
-| The value of “Database” does not work                           | The database is not in UTF-8, or it has a publication `FOR ALL TABLES`: see [What you need](#what-you-need)        |
-| The value of “Host” does not work                               | The server is a replica. Connect the primary one                                                                   |
-| It lacks the rights `USAGE ON SCHEMA` or `CREATE ON SCHEMA`     | Run `GRANT USAGE, CREATE ON SCHEMA feed TO feed;` with the names of your schema and user                           |
-| It lacks the right `OWNER`                                      | The connection got another user, and the tables belong to the first one: see [below](#another-user-for-the-feed)   |
+| **The account works, but this feature needs a value in “Schema for a copy”, which is blank.** | Enter the schema under **Edit connection**                                           |
+| **The account works, but this feature cannot use what “Schema for a copy” names** | The database has no schema of that name. Mind capital letters                                    |
+| The same of “Database”                                      | The database is not in UTF-8, or it has a publication `FOR ALL TABLES`: see [What you need](#what-you-need)        |
+| The same of “Host”                                          | The server is a replica. Connect the primary one                                                                   |
+| **This account lacks the rights …**, or **The account lacks these rights: …** | For `USAGE ON SCHEMA` and `CREATE ON SCHEMA`, run `GRANT USAGE, CREATE ON SCHEMA feed TO feed;` with the names of your schema and user. For `OWNER`, the connection got another user, and the tables belong to the first one: see [below](#another-user-for-the-feed) |
 | **The database already has tables with these names: …**         | The schema holds tables or views that this feed did not make, which can be those of another connection's feed. Create an empty schema, grant the rights on it and enter that |
 | **The app does not work with this version of the service or this kind of account.** | The server is older than PostgreSQL 15                                                         |
-| The setup is not finished                                       | The database or the user is set to `default_transaction_read_only`, or a table of the feed has [row security](#what-you-may-build-on-the-tables) |
-| **Unverified**, or **Could not complete the connection check.** | The server did not answer in time or is busy. Try again, then look at the server and the firewall                  |
+| **Something is not set up as this feature needs, or stands in its way.**, or **Something is not set up as needed, here or at the provider, or stands in the way there.** | One of three: something of yours [holds a table of the feed](#what-holds-a-table); one has [row security](#what-you-may-build-on-the-tables); or the database or the user is set to `default_transaction_read_only` |
+| **The provider did not answer the check.**, **Unverified**, or **Could not complete the connection check.** | The server did not answer in time or is busy. Try again, then look at the server and the firewall |
 
 ### Another user for the feed
 
@@ -315,8 +316,9 @@ GRANT USAGE, CREATE ON SCHEMA reports TO analyst;
 
 Some things stop the feed or are lost:
 
-- **Build nothing on a name with two underscores.** While a view or a foreign key of yours holds such a table, it cannot be
-  replaced when everything is loaded again. An index or a trigger there is gone afterwards.
+- **Build nothing on a name with two underscores.** While a view, a foreign key or a function of yours
+  [holds such a table](#what-holds-a-table), it cannot be replaced when everything is loaded again. An index or a trigger there
+  is gone afterwards.
 - **Put no [row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) on the feed's tables.** A policy belongs to
   one table, and the table that replaces it would show everybody everything. So Sphericon does not replace a table that has it.
 - **Do not change the comments** of the feed's tables and views, by which the feed knows its own.
@@ -342,6 +344,34 @@ GRANT SELECT ON reports.contacts_in_germany TO partner;
 
 A table that you drop is loaded again from the beginning, and a view of the feed that you drop is made again.
 
+### What holds a table
+
+A view, a materialized view, a foreign key or a function of yours that names a table with two underscores, or its rows, holds it.
+This names each, with the table it holds. Put in the name of your schema:
+
+```sql
+WITH RECURSIVE dropped AS (
+  SELECT oid AS held, 'pg_class'::regclass::oid AS classid, oid AS objid
+  FROM pg_class
+  WHERE relnamespace = 'feed'::regnamespace AND relkind = 'r' AND relname ~ '__(internal|new)$'
+  UNION
+  SELECT held, d.classid, d.objid
+  FROM dropped JOIN pg_depend d ON d.refclassid = dropped.classid AND d.refobjid = dropped.objid
+  WHERE d.deptype <> 'n'
+)
+SELECT DISTINCT held::regclass AS held, pg_describe_object(coalesce(v.tableoid, d.classid), coalesce(v.oid, d.objid), 0) AS by
+FROM dropped
+JOIN pg_class t ON t.oid = held
+JOIN pg_depend d ON d.refclassid = dropped.classid AND d.refobjid = dropped.objid AND d.deptype = 'n'
+LEFT JOIN pg_rewrite r ON d.classid = 'pg_rewrite'::regclass AND r.oid = d.objid
+LEFT JOIN pg_class v ON v.oid = r.ev_class
+WHERE (held, d.classid, d.objid) NOT IN (TABLE dropped)
+  AND (v.relnamespace, v.relname || '__internal') IS DISTINCT FROM (t.relnamespace, t.relname::text);
+```
+
+Drop what it names, or have it read the name without the underscores, such as `feed.events`. If a table had stopped, then
+[save the password again](/docs/guide/warehouse-feed#if-a-load-fails).
+
 ### If a load of everything again does not end
 
 At its end each new table takes the place of the old one, which needs a moment when nobody reads the old one. A report that
@@ -362,8 +392,8 @@ ORDER BY since DESC;
 Wait for that session, end it with `SELECT pg_terminate_backend(…);` and its `pid`, or leave a gap between your reports. Then
 choose **Load now**.
 
-If **Recent loads** says **The database has a table with this name that the feed did not create**, something of yours holds the
-table, or it has row security: see [what you may build](#what-you-may-build-on-the-tables). The same is said when the schema is gone.
+If **Recent loads** says **Something in the database has to be put right**, it is no reader. Something of yours
+[holds the table](#what-holds-a-table), or it has [row security](#what-you-may-build-on-the-tables). That table stops until you act.
 
 ### Erased people
 

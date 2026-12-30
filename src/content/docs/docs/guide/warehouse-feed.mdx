@@ -48,14 +48,16 @@ Only owners and admins can do this; every member can see how the feed is doing.
 2. In Sphericon, open **Settings → Integrations** and open the connection.
 3. Under **Warehouse feed**, choose the **Load interval** and **Turn on**.
 
-The first load begins at once and sends the whole history. Each table loads on its own and only a few load at the same time,
-so one can be complete while another has not begun. The connection's page shows, for each table, how many rows were sent so
-far and, once the history is there, up to which moment the table has everything.
+The first load begins at once and sends the whole history. In a small workspace that takes seconds. A few tables load at a
+time, and the next one starts as another ends. The connection's page shows, for each table, how many rows were sent so far and,
+once the history is there, up to which moment the table has everything.
 
 ## Loads
 
 After the first load, each load sends what is new or changed and takes out what was deleted. The interval is from 30 minutes
 to 24 hours, 3 hours by default, and counts from the end of the load before. **Load now** does not wait for it.
+It says so when only some of the tables can start, or none: one that [stopped](#if-a-load-fails), or whose last call has no
+answer yet, does not.
 
 **Pause** lets a load under way finish and starts no other. **Resume** goes on from there: nothing is lost in between.
 
@@ -94,22 +96,27 @@ old connection. Drop them first, or give the new feed another database, in Postg
 ### If a load fails
 
 A failed load is tried again some 5 to 10 minutes later, then after longer and longer pauses, up to the interval. The other
-tables go on. After 3 hours of failures the feed is listed in **Needs attention**.
+tables go on. After 3 hours of failures the feed is listed in **Needs attention**, and the connection has that status too.
 
-A failure that only you can mend stops the table at once, and is listed there too. The connection's page then shows
+A failure that only you can mend stops the table, and is shown in both places without that wait. The connection's page then shows
 **Loading stopped** and what to do. The reason stands under **Recent loads**, for one table at a time:
 
 | Reason                                                                 | What to do                                                                       |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | **The database rejected the credentials**                              | The user or the password was changed. Enter the new ones                         |
 | **The database user lacks a permission**                               | Run the grants of the database's page again                                      |
-| **The database has a table with this name that the feed did not create** | Choose **Test connection** under **Account actions**. It names the tables, and also a setting that no longer works, which is told in the same words here |
-| **The database no longer accepts the saved settings**                  | Choose **Test connection**, which names the setting                              |
+| **A setting of this connection does not work**                         | Choose **Test connection** under **Account actions**, which names the setting. Correct it |
+| **The database has tables or views with this feed's names that this feed did not create** | Give the feed a database of its own, or in PostgreSQL a schema. **Test connection** names the tables |
+| **Something in the database has to be put right**                      | Choose **Test connection**, which may tell more. In PostgreSQL, look for [what holds a table](/docs/integrations/postgres#what-holds-a-table) and for row security. In either, see whether the server's certificate has expired |
 
 After any other reason the load is tried again by itself.
 
 Once the cause is gone, choose **Edit connection** under **Account actions**, enter the password and save, also when it is the
 same. The other fields can stay blank. The load goes on from where it stopped.
+
+**A table that waits for an answer.** If Sphericon itself was cut off in the middle of a load, as by a crash, that table waits
+until nothing of the old load can still write, up to 17 minutes. The page says **The database has not answered the last call yet**
+and by when the next one starts. There is nothing to do, and the other tables go on at once.
 
 ## Queries to start from
 
@@ -319,12 +326,25 @@ them. In the table `events` they have `machine` set to true; add `NOT machine` t
 
 To compare with the figures in Sphericon, count people and not rows, with `uniqExact(contact_id)` in ClickHouse and
 `count(DISTINCT contact_id)` in PostgreSQL. A person who clicked five times is five rows there, and one in Sphericon.
+The two part when a person [is erased](#when-a-person-is-erased).
 
 ## When a person is erased
 
 After an [erasure](/docs/guide/gdpr) in Sphericon, the next load takes the person out of the copy: the row in `contacts`
-and every event and order that carried their id. The events and orders that Sphericon keeps without the person then
-arrive again with an empty `contact_id`, so revenue and sending figures stay right.
+and every event and order that carried their id. What Sphericon [keeps without the person](/docs/guide/gdpr#what-erasure-removes-anonymizes-and-keeps)
+then arrives again with an empty `contact_id`: their orders, and the events of messages and opt-outs. Such an event has lost its
+broadcast and its automation too.
+
+So some figures of the copy stay right and others become too low:
+
+- **Revenue stays right**, also by broadcast and automation, which an order keeps.
+- **So does the number of messages sent, opened, clicked or bounced in all.** The events you sent about the person are gone, as
+  they are in Sphericon.
+- **What is counted by broadcast, by automation or by person loses the erased one.** If 7 people clicked in a broadcast and one of
+  them is erased, Sphericon still shows 7 and the copy finds 6. The copy cannot tell that one is missing. If you need such a
+  figure later, keep the result of the query in a table of your own.
+
+Beyond that:
 
 - **A feed that does not load does not erase.** While it is paused, failing or off, the person stays in the copy.
   After an erasure, look at when the tables were last loaded, or choose **Load now**. If you turned the feed off for
@@ -367,8 +387,8 @@ no other meaning.
 | `action`        | text                  | What happened: `message.clicked`, or the name you sent, such as `Order Completed` or `page_view` |
 | `occurred_at`   | time                  | When it happened                                                                                |
 | `contact_id`    | integer, can be empty | The person, `id` in `contacts`. Empty for a visitor nobody knows yet and for an erased person   |
-| `broadcast_id`  | integer, can be empty | The broadcast it belongs to, `id` in `broadcasts`                                               |
-| `automation_id` | integer, can be empty | The automation it belongs to, `id` in `automations`                                             |
+| `broadcast_id`  | integer, can be empty | The broadcast it belongs to, `id` in `broadcasts`. Empty for an erased person                   |
+| `automation_id` | integer, can be empty | The automation it belongs to, `id` in `automations`. Empty for an erased person                 |
 | `channel`       | text, can be empty    | The channel of the message, such as `email` or `sms`                                            |
 | `machine`       | boolean               | True for an open or a click made by software                                                    |
 | `properties`    | JSON                  | Everything else about the event, `{}` when there is nothing. Sphericon's own keys are in camel case: `outboundMessageId` here is `outbound_message_id` in a view |

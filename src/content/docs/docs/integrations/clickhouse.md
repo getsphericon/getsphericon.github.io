@@ -95,27 +95,27 @@ the way. [Queries to start from](/docs/guide/warehouse-feed#queries-to-start-fro
 | **This value of Port does not work.**                           | It is the port of plain HTTP, `8123`. Enter that of HTTPS                                                                                            |
 | **This value of Database does not work.**                       | There is no such database                                                                                                                           |
 | **This value of CA certificate does not work.**                 | The server's certificate is signed by an authority that is not publicly known, and not by the one you pasted                                         |
-| **Another account of this provider already uses this Host.**    | This database is connected already. Open that connection                                                                                             |
 | **The provider refused access with these credentials.**         | The username or the password is wrong, or the user is bound by `readonly`                                                                            |
 | **The account cannot be used with these settings.**             | The server's certificate is not valid, as one that has expired                                                                                       |
 | **The app does not work with this version of the service or this kind of account.** | The server is older than 26.3. Upgrade it                                                                                         |
-| **The provider could not verify the replacement credentials.**  | The server did not answer. Check that it runs, the port, and that the firewall lets Sphericon in                                                     |
+| **The provider did not answer the check.**                      | The server did not answer. Check that it runs, the port, and that the firewall lets Sphericon in                                                     |
 
 **When you turn the feed on**, Sphericon does everything the feed does on small tables of its own, which it then drops. If
-something stands in the way, a short message says what. **Test connection** under **Account actions** makes the same check at any
-time and says more. Its report has two lines, **Account access** and **Warehouse feed**:
+something stands in the way, the feed stays off and a message says what. **Test connection** under **Account actions** makes the
+same check at any time, before the feed is on too. Its report has two lines, **Account access** and **Warehouse feed**:
 
 | What it says                                                    | What it means and what to do                                                                                                                        |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Both **Available**                                              | The feed can work                                                                                                                                   |
-| **The account lacks these rights: …**                           | Run both grants for `feed` above again, with the name of your database and user                                                                     |
+| **This account lacks the rights …**, or **The account lacks these rights: …** | Run both grants for `feed` above again, with the name of your database and user                                                                     |
 | **Ask whoever manages the account at the provider to grant the required permission.** | The user is bound by `readonly` or by constraints on settings. Lift them                                                      |
-| **The current value of “Database” does not work.**              | There is no such database, or its engine is neither `Atomic` nor `Shared`. Create a new one without naming an engine                                 |
+| **The account works, but this feature cannot use what “Database” names** | The database has an engine other than `Atomic` and `Shared`. Create a new one without naming an engine                                      |
+| **The current value of “Database” does not work.**              | There is no such database any more                                                                                                                  |
 | The same of another field                                       | As in the table above                                                                                                                               |
 | **The database already has tables with these names: …**         | The database holds tables that this feed did not make, which can be those of another connection's feed. Create an empty one, grant the rights on it and connect that |
-| **Generate a new secret in the provider account…**              | The username or the password is wrong. Give the user a password and enter it under **Edit connection**                                               |
+| **These credentials were refused.**                             | The username or the password is wrong. Give the user a password and enter it under **Edit connection**                                               |
 | **The app does not work with this version of the service or this kind of account.** | The server is older than 26.3. Upgrade it                                                                                         |
-| **Unverified**, or **Could not complete the connection check.** | The server did not answer in time or is busy. Try again, then look at the server and the firewall                                                    |
+| **The provider did not answer the check.**, **Unverified**, or **Could not complete the connection check.** | The server did not answer in time or is busy. Try again, then look at the server and the firewall                                                    |
 
 To see which rights the user has:
 
