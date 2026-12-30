@@ -22,8 +22,8 @@ event of the workspace. The `kind` is `system` for an event Sphericon records, `
 action of your own, such as `{"kind":"customer","action":"signed_up"}`, and `operational` for
 `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, `suppression.added` and
 `suppression.lifted`. The operational ones are delivered only when named: a token names `audit.entry`
-only with the `audit:read` scope, and the suppression ones only with `suppressions:write`. `enabled: false` pauses
-an endpoint without deleting it. The URL must be an absolute `http` or `https` address.
+only with the `audit:read` scope, and the suppression ones only with `suppressions:write`. `enabled: false` turns
+an endpoint off without deleting it: see [Disable an endpoint](#disable-an-endpoint). The URL must be an absolute `http` or `https` address.
 
 Creating or reading an endpoint does not return its signing secret. Read it in the app, where the
 endpoint is shown.
@@ -194,12 +194,75 @@ if verification fails, and use the timestamp to refuse stale replays.
 - Endpoints that resolve to private, loopback, link-local or cloud-metadata addresses are refused,
   so you cannot point a webhook at an internal service. Use a public URL, or a tunnel for local
   development.
+- A delivery is given up 72 hours after its event at the latest, whatever it waited for.
 - An endpoint disables itself, and the workspace owners are emailed, when it answers `410 Gone`, or
   when at least 20 deliveries in a row have failed over more than 2 hours. The workspace's Audit
-  log records the change by the `system` actor. Enabling the endpoint again clears its failure
-  history.
+  log records the change by the `system` actor.
 - Deliveries run on the same durable PostgreSQL job queue as sending, so a restart does not lose
   them. There is no ordering guarantee between events.
+
+## Limit how fast you are called
+
+Answer `429` when the deliveries come too fast. Sphericon then pauses your receiver: it sends no queued
+delivery to that URL until the time in `Retry-After`, or for a minute without the header, and for six
+hours at most. A `429` is not a failure and spends no attempt. The deliveries that wait go out after the
+pause, at the rate your receiver takes them.
+
+A `503` with `Retry-After` pauses the receiver in the same way, but it is still a failure: it spends an
+attempt and counts toward disabling the endpoint. A `503` without the header is an ordinary failure.
+
+A pause also holds the calls that HTTP steps of your automations and HTTP actions of your rules make to
+the same URL.
+
+To see how far behind your receiver is, read the endpoint in the app or with `GET /api/webhooks/{id}`:
+
+- `pausedUntil` is when the pause ends, `null` when there is none. The list of endpoints has it too.
+- `waitingDeliveries` is how many deliveries wait for their turn, for the end of a pause or for the
+  endpoint to be enabled. A retry after a failure is not counted. Only a single endpoint has it, not the
+  list.
+
+When a delivery has waited for more than 24 hours, **Needs attention** names the endpoint
+(`webhookDeliveriesLate`), which leaves you two days before it is given up. The item goes away once the
+deliveries are through. No email is sent about a pause.
+
+If you have raised the limit, you need not wait: disable and enable the endpoint, or change its URL. The
+pause ends, and what it held goes out at once.
+
+## Disable an endpoint
+
+While an endpoint is disabled, by you or by its failures, it is sent nothing:
+
+- **Deliveries queued before** are kept. Enable the endpoint, and they go out, the oldest first. Those that
+  were waiting for a retry go too, on a new retry schedule, and the endpoint's failure history is cleared.
+- **Deliveries older than 72 hours** by then are not sent. Each stays in the list of attempts as failed with
+  the kind `expired`, so you can find it and redeliver it.
+- **Events that happen meanwhile** are not sent later.
+
+So you can disable an endpoint, fix the receiver and enable it without losing what was queued. Deleting the
+endpoint deletes what waits for it.
+
+## See the attempts and redeliver
+
+The endpoint's page in the app lists every request made to it in the last 30 days, with the receiver's
+status or the reason it failed, and so does `GET /api/webhooks/{id}/attempts` (token scope
+`webhooks:read`). To send a delivery again, delivered or given up, choose **Redeliver** in the row's menu,
+or name its `deliveryId` (token scope `webhooks:write`):
+
+```sh
+curl https://sphericon.example.com/api/webhooks/7201/redeliveries \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{"deliveryId":"evt_01hzxc1d2e3f4g5h6j7k8m9n0p"}'
+```
+
+The answer is `202`, and the attempt appears in the list, with the origin `redelivery`, once it is made. It
+has the same body and `webhook-id`, so a receiver that already has the delivery can drop it. It is one
+attempt with no retries, and its failure does not count toward disabling the endpoint.
+
+- During a pause a redelivery waits, and goes before the other deliveries when the pause ends.
+- A disabled endpoint refuses it with `409` (`webhook_endpoint_disabled`).
+- A delivery is kept for 30 days. After that, or once its contact is erased, the answer is `404`.
 
 ## Calling a hook from an automation
 
@@ -210,7 +273,8 @@ slow receiver never delays event deliveries or other automation steps.
 - The body is a Liquid JSON template over the Contact. It is checked again when the step runs; a
   body that does not render to valid JSON fails the enrollment at once.
 - A `2xx` moves the enrollment on to its next step. Anything else is retried for about three days;
-  a `429` waits for `Retry-After` without spending an attempt. A blocked address is not retried.
+  a `429` waits for `Retry-After` without spending an attempt, and like a `503` with `Retry-After` it
+  [pauses the receiver](#limit-how-fast-you-are-called). A blocked address is not retried.
 - When the retries are spent, or the address is blocked, the enrollment's `progressState` becomes `failed`. It keeps
   the closed error kind (`invalid_body`, `timeout`, `blocked_address`, `http_status`, `network`),
   the receiver's status and the first 1 KiB of its answer. Read them in the automation's editor,
