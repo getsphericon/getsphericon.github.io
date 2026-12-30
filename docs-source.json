@@ -15,7 +15,7 @@
     },
     {
       "repository": "getsphericon/integrations",
-      "ref": "4693751981bcffbf5df269f6b37d25638ba19130",
+      "ref": "b69399d1c6aa499da37c8472ffd926191e0ce418",
       "path": "proto/integration/v1/warehouse.proto"
     },
     {

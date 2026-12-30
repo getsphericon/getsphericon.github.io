@@ -80,6 +80,9 @@ You start one yourself with **Start over**, in the menu of the feed. The feed st
 - for a table that you dropped from your database, that table alone. It begins at once. A table dropped again before it
   caught up waits for the interval.
 
+It does not start one when a release of Sphericon renames a column. In a feed that is older than the column `created_via` of
+`contacts`, once named `source`, start over to fill it: until then it is empty for every contact that has not changed since.
+
 What you built on the tables goes on, except that a materialized view needs you: see the page of
 [ClickHouse](/docs/integrations/clickhouse#materialized-views) or
 [PostgreSQL](/docs/integrations/postgres#what-you-may-build-on-the-tables).
@@ -413,7 +416,7 @@ An event with no `contact_id` gets one when the visitor becomes known.
 | `birthday`      | date, can be empty | The date of birth                                                                                                      |
 | `city`          | text, can be empty | The city                                                                                                               |
 | `avatar`        | text, can be empty | The address of the person's photo                                                                                      |
-| `source`        | text               | How the contact came to be, `createdVia` in the API: `manual`, `api`, `tracker`, `import`, `instance`, `event_source`, `onsite_form` or `data_source` |
+| `created_via`   | text               | How the contact came to be, `createdVia` in the API: `manual`, `api`, `tracker`, `import`, `instance`, `event_source`, `onsite_form` or `data_source` |
 | `custom_fields` | JSON               | Custom fields by their keys, `{}` when there are none                                                                  |
 | `tag_ids`       | list of integers   | The tags the person has, `id` in `tags`                                                                                |
 
@@ -556,7 +559,7 @@ columns with a list of words, so let a report show a word it does not know.
 | `bounce_kind` | text | `hard`, `soft`, or `sender` when the mail server refused the sender and not the address |
 | `brand` | text | The brand that the proof of consent names |
 | `core_field` | text | Which of the ordinary fields changed |
-| `created_via` | text | How the contact came to be, as `source` in `contacts` |
+| `created_via` | text | How the contact came to be, as in `contacts` |
 | `custom_field_key` | text | Which custom field changed |
 | `deciding_action` | text | The event that brought the person to the goal or out of the automation |
 | `device` | text | `desktop` or `mobile` |
