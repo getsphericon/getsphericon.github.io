@@ -59,6 +59,10 @@ automation, record an opt-out or call a URL. Rules are drafted and published lik
 order event runs after the order is recorded, and a condition can test a contact's orders.
 See [Sending email](/docs/guide/sending#rules).
 
+**On-site.** The forms and banners shown on your website: popups, slide-ins, bars and blocks inside a page.
+Each is drafted and published, and has a report of its views, closes and clicks. See
+[On-site forms and banners](/docs/guide/onsite-forms).
+
 **Messages.** Every message the workspace sent or decided not to send, on any channel: those of broadcasts
 and automations, and the single emails your app triggered over the [API](/docs/guide/api). Each shows its
 recipient, delivery status, send time and the error when delivery failed. Narrow the list by kind, channel,
