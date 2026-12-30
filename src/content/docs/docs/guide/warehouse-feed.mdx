@@ -478,7 +478,7 @@ rows of `events` whose `action` is `message.clicked`. Besides the columns below,
 
 | View | When | Its own columns |
 | --- | --- | --- |
-| `contact_created` | A contact was created | `source` |
+| `contact_created` | A contact was created | `created_via` |
 | `contact_tagged` | A contact got a tag | `tag` |
 | `contact_untagged` | A contact lost a tag | `tag` |
 | `contact_field_changed` | A field of a contact changed | `core_field`, `custom_field_key`, `field_kind`, `new_value`, `operation` |
@@ -531,6 +531,7 @@ rows of `events` whose `action` is `message.clicked`. Besides the columns below,
 | `onsite_form_closed` | A visitor closed it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
 | `onsite_form_clicked` | A visitor clicked in it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
 | `onsite_form_submitted` | A visitor submitted it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
+| `visit_started` | A visit to your site started | `fbclid`, `gbraid`, `gclid`, `msclkid`, `referrer`, `ttclid`, `url`, `utm_campaign`, `utm_content`, `utm_id`, `utm_medium`, `utm_source`, `utm_term`, `wbraid` |
 
 ### Columns that every view has
 
@@ -555,20 +556,25 @@ columns with a list of words, so let a report show a word it does not know.
 | `bounce_kind` | text | `hard`, `soft`, or `sender` when the mail server refused the sender and not the address |
 | `brand` | text | The brand that the proof of consent names |
 | `core_field` | text | Which of the ordinary fields changed |
+| `created_via` | text | How the contact came to be, as `source` in `contacts` |
 | `custom_field_key` | text | Which custom field changed |
 | `deciding_action` | text | The event that brought the person to the goal or out of the automation |
 | `device` | text | `desktop` or `mobile` |
 | `enrollment_id` | integer or text | The person's run through the automation. A text in the views `automation_…` and an integer in the others: cast one of them to join |
 | `error_code` | text | The provider's own code of the failure |
 | `failure_kind` | text | Why the run failed: `timeout`, `http_status`, `dns`, `tls`, `network` and the like |
+| `fbclid` | text | The click ID that Meta added to the address of the entry page |
 | `field_kind` | text | `core` for an ordinary field, `custom` for a custom one |
 | `form_id` | text | The on-site form |
 | `form_name` | text | Its name |
+| `gbraid` | text | A click ID that Google Ads added to the address of the entry page |
+| `gclid` | text | The click ID that Google Ads added to the address of the entry page |
 | `identifier_kind` | text | What named the person to erase: `email`, `phone`, `user_id`, `contact_id` or `visitor_id` |
 | `integration_id` | integer | The sender the message went through or came to |
 | `ip` | text | The IP address the person confirmed from, kept as proof |
 | `lifted_refusal` | boolean | True when the confirmation ended an earlier refusal |
 | `machine` | boolean | True when Telegram no longer reaches the chat and nobody left it |
+| `msclkid` | text | The click ID that Microsoft Advertising added to the address of the entry page |
 | `new_value` | text | The new value of the field |
 | `observation` | text | What the late news said: a stop, a start, or tracking denied or granted |
 | `operation` | text | `set` or `cleared` |
@@ -577,12 +583,13 @@ columns with a list of words, so let a report show a word it does not know.
 | `provider` | text | The provider that reported it |
 | `provider_message_id` | text | The provider's own id of the message |
 | `reason` | text | Why, in a word: `suppressed`, `frequency_cap` or `no_confirmation` for a message not sent, `configured` or `reply` for an exit from an automation, `dead_number` or `opted_out` for a message not delivered |
+| `referrer` | text | The page before the entry page, without its query and fragment |
 | `requester_id` | integer | The user or the API token that asked for the erasure |
 | `requester_kind` | text | `user` or `api_token` |
 | `scope` | text | What the person left: `everything`, `broadcasts`, `automation` or `topic` |
 | `sending_domain` | text | The domain the email was sent from |
 | `sending_source` | text | What the message belongs to and a person can leave by itself: `everything`, `broadcasts`, `automation` or `topic` |
-| `source` | text | In `contact_created`, how the contact came to be, as in `contacts`. In a view of a confirmation, where the consent was collected. In a view of a return, what the person returned to, as in `scope` |
+| `source` | text | In a view of a confirmation, where the consent was collected. In a view of a return, what the person returned to, as in `scope` |
 | `sources` | list of JSON | The kinds of sending whose opt-outs were carried over |
 | `status_code` | text | The mail server's status code, such as `5.1.1` |
 | `step` | text | The step of the form |
@@ -591,8 +598,16 @@ columns with a list of words, so let a report show a word it does not know.
 | `tag` | text | The name the tag had |
 | `text` | text | What the person wrote, cut at 1 KiB |
 | `topic_id` | integer | The topic the person left or returned to |
-| `url` | text | The link that was clicked. Empty in `email_opened` |
+| `ttclid` | text | The click ID that TikTok added to the address of the entry page |
+| `url` | text | The link that was clicked. Empty in `email_opened`. In `visit_started`, the entry page without its query and fragment |
+| `utm_campaign` | text | The `utm_campaign` of the entry page |
+| `utm_content` | text | The `utm_content` of the entry page |
+| `utm_id` | text | The `utm_id` of the entry page |
+| `utm_medium` | text | The `utm_medium` of the entry page |
+| `utm_source` | text | The `utm_source` of the entry page |
+| `utm_term` | text | The `utm_term` of the entry page |
 | `version` | integer | The version of the form. It is not the `version` of a row |
 | `version_id` | text | The id of that version |
 | `via` | text | How it came about: `link`, `one_click`, `keyword`, `button`, `manual`, `api` and the like. Empty in `email_opened` |
+| `wbraid` | text | A click ID that Google Ads added to the address of the entry page |
 | `wording` | text | The words the person agreed to |
