@@ -24,10 +24,10 @@ The client acts as the person who created it. That person has to stay an adminis
 | Name          | The first word as the first name, the rest as the last   |
 | Phone, locale | The same fields of the Contact                           |
 
-Open the connection and start the **End users** import under **Data sync**. Only end users are imported.
-Agents, deleted and suspended users are left out. An end user with neither an email address nor a phone number
-is not imported: the import shows how many records it skipped and why. After the first import, Sphericon reads
-the changed users every hour.
+Open the connection. Under **Data sync**, open **End users**, choose the fields, then **Save import settings**
+and **Start import**. Only end users are imported. Agents, deleted and suspended users are left out. An end user
+with neither an email address nor a phone number is not imported: the import shows how many records it skipped
+and why. After the first import, Sphericon reads the changed users every hour.
 
 ## Marketing consent
 

@@ -69,8 +69,8 @@ A response from someone whose email address no Contact has creates the Contact.
 
 ## Import past responses
 
-The **Past responses** import under **Data sync** reads the completed responses of the forms you list, at
-most 20. They add events to the Contacts you already have, create no Contacts and record no consent. A
-response without an email address, or to a form with several email questions, is skipped: the import shows
-how many records it skipped and why. Typeform may
+Open the connection. Under **Data sync**, open **Past responses**, list the IDs of the forms, at most 20,
+choose **Save import settings**, then **Start import**. The import reads the completed responses. They add events
+to the Contacts you already have, create no Contacts and record no consent. A response without an email address,
+or to a form with several email questions, is skipped: the import shows how many records it skipped and why. Typeform may
 [leave out responses of the last half hour](https://www.typeform.com/developers/responses/reference/retrieve-responses/).

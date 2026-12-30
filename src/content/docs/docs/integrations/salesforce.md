@@ -14,7 +14,7 @@ You need a Salesforce administrator and an edition with API access.
 2. In the policies of the app, enable the client credentials flow too and choose the user it runs as.
    Sphericon sees what that user sees. Give the user the **API Enabled** permission and read access to
    contacts, leads, the fields to import and **Email Opt Out**.
-3. In Sphericon, open **Settings → Data sources → Add source → Salesforce**. Choose **Add connection**
+3. In Sphericon, open **Settings → Data sources → Add source → Salesforce**. Choose **Add store connection**
    and give the organization a name.
 
    | Field           | What to enter                                                                          |
@@ -28,14 +28,14 @@ You need a Salesforce administrator and an edition with API access.
 Contacts and leads are separate imports. A converted lead goes on as a contact, so import both: with
 leads alone, Sphericon does not learn that a person opted out after the lead was converted.
 
-| In Salesforce                          | In Sphericon                                                      |
-| -------------------------------------- | ----------------------------------------------------------------- |
-| Email, first and last name             | The same fields of the Contact                                    |
-| Phone, or mobile phone                 | The phone, a number in international format first, such as `+14155550100` |
-| Title, lead source, owner              | `custom.Title`, `custom.LeadSource`, `custom.OwnerId`             |
-| A contact's department and account     | `custom.Department`, `custom.AccountId`                           |
-| A lead's company, industry and status  | `custom.Company`, `custom.Industry`, `custom.Status`              |
-| Your own fields                        | `custom.<API name>`, such as `custom.Score__c`                    |
+| In Salesforce                         | In Sphericon                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| Email, first and last name            | The same fields of the Contact                                                         |
+| Phone, or mobile phone                | The phone, a number in international format first, such as `+14155550100`              |
+| Title, lead source, owner             | `salesforce.custom.Title`, `salesforce.custom.LeadSource`, `salesforce.custom.OwnerId` |
+| A contact's department and account    | `salesforce.custom.Department`, `salesforce.custom.AccountId`                          |
+| A lead's company, industry and status | `salesforce.custom.Company`, `salesforce.custom.Industry`, `salesforce.custom.Status`  |
+| Your own fields                       | `salesforce.custom.<API name>`, such as `salesforce.custom.Score__c`                   |
 
 A phone number that Sphericon cannot read is left out, and so are long text areas, texts
 longer than 512 bytes and fields whose API name is longer than 40 characters.

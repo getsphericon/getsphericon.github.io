@@ -162,7 +162,7 @@ if verification fails, and use the timestamp to refuse stale replays.
 
 ## Calling a hook from an automation
 
-An automation can POST to a third-party hook (Slack, Zapier) with an **HTTP step**. It goes through
+An automation can POST to a third-party hook (Slack, Zapier) with a **Call a URL** step. It goes through
 the same hardened client and the same retry policy as a webhook delivery, on a queue of its own, so a
 slow receiver never delays event deliveries or other automation steps.
 

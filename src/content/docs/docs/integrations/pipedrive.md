@@ -9,18 +9,18 @@ Connect a Pipedrive company to import its people and to start Automations when a
 1. In Pipedrive, open your account menu, then **Company settings → Personal preferences → API**, and copy
    your personal API token. The token sees what its user sees, so take it from a user who can see every
    person and deal.
-2. In Sphericon, open **Settings → Data sources → Add source → Pipedrive**. Choose **Add connection**,
+2. In Sphericon, open **Settings → Data sources → Add source → Pipedrive**. Choose **Add store connection**,
    give the company a name and paste the token.
 
 ## What is imported
 
-| In Pipedrive               | In Sphericon                                                     |
-| -------------------------- | ---------------------------------------------------------------- |
-| Primary email, names       | The same fields of the Contact                                   |
-| Phone                      | The phone, a number in international format first, such as `+14155550100` |
-| Owner                      | `custom.owner_id`, the owner's ID                                |
-| Labels                     | `custom.labels`, joined by commas                                |
-| Your own person fields     | `custom.<field name>_<start of the field's key>`, such as `custom.lead_source_9dc80c` |
+| In Pipedrive           | In Sphericon                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| Primary email, names   | The same fields of the Contact                                                                            |
+| Phone                  | The phone, a number in international format first, such as `+14155550100`                                 |
+| Owner                  | `pipedrive.custom.owner_id`, the owner's ID                                                               |
+| Labels                 | `pipedrive.custom.labels`, joined by commas                                                               |
+| Your own person fields | `pipedrive.custom.<field name>_<start of the field's key>`, such as `pipedrive.custom.lead_source_9dc80c` |
 
 Pipedrive identifies a field by a long key, and two fields may share a name, so the property carries
 both. Renaming a field in Pipedrive starts a new property in Sphericon.

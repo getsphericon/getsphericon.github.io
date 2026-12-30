@@ -33,7 +33,7 @@ The sender is a **From address** that Brevo allows you to send from, with an opt
 ## Connect delivery reports
 
 1. In Sphericon, open your account. In your sender's **Delivery notifications** section, copy the **Hook URL**: the app shows it only until you save.
-2. Make up a user name and a long random password for the webhook. These are new values.
+2. Make up a user name and a long random password for the webhook. Use only letters and digits, since step 4 may put both into a URL. These are new values.
 3. Choose the pencil beside **Inbound adapter**, pick `brevo`, enter them as **Webhook username** and **Webhook password** and **Save**.
 4. In Brevo, open **Integrations → Webhooks** and add an outbound webhook for the hook URL. Choose basic authentication and enter the same user name and password. If your console does not offer it, write them into the URL instead: `https://username:password@…`.
 5. Select the transactional email events **Delivered**, **Soft bounce**, **Hard bounce**, **Invalid email**, **Deferred**, **Blocked**, **Error** and **Spam**, and **Complaint** if it is listed apart.

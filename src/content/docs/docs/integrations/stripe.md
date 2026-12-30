@@ -19,17 +19,18 @@ not accepted.
 
 ## What is imported
 
-| In Stripe                    | In Sphericon                |
-| ---------------------------- | --------------------------- |
-| Email                        | The email of the Contact    |
-| Phone                        | The phone                   |
-| First preferred language     | The locale                  |
-| Name                         | `custom.name`               |
+| In Stripe                | In Sphericon             |
+| ------------------------ | ------------------------ |
+| Email                    | The email of the Contact |
+| Phone                    | The phone                |
+| First preferred language | The locale               |
+| Name                     | `stripe.custom.name`     |
 
 Stripe keeps one name field, so it is not split into a first and a last name.
 
-Open the connection and start the **Customers** import under **Data sync**. Later changes are not read by
-themselves: import again to bring in new customers and changes. The import shows how many records it skipped.
+Open the connection. Under **Data sync**, open **Customers**, choose the fields, then **Save import settings**
+and **Start import**. Later changes are not read by themselves: import again to bring in new customers and
+changes. The import shows how many records it skipped.
 
 ## Marketing consent
 

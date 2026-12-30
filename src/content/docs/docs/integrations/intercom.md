@@ -25,12 +25,12 @@ token, [may see](https://developers.intercom.com/docs/build-an-integration/learn
 | Name              | The first word as the first name, the rest as the last |
 | Phone             | The phone of the Contact                               |
 | Language override | The locale                                             |
-| Role              | `custom.role`: `user` or `lead`                        |
+| Role              | `intercom.custom.role`: `user` or `lead`               |
 
-Open the connection and start the **Users and leads** import under **Data sync**. Users and leads with an email
-address or a phone number are imported. A contact with neither, such as an anonymous lead, is not imported: the
-import shows how many records it skipped and why. After the first import, Sphericon reads the changed contacts
-every hour.
+Open the connection. Under **Data sync**, open **Users and leads**, choose the fields, then
+**Save import settings** and **Start import**. Users and leads with an email address or a phone number are
+imported. A contact with neither, such as an anonymous lead, is not imported: the import shows how many records
+it skipped and why. After the first import, Sphericon reads the changed contacts every hour.
 
 ## Marketing consent
 

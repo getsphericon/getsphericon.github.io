@@ -36,8 +36,9 @@ Sphericon refuses another spelling, so that one store is not connected twice.
 
 ## What is imported
 
-Open the store and start the imports under **Data sync**. Import customers first: a past order of someone who
-is not among your Contacts is not recorded.
+Open the store. Under **Data sync**, import **Customers** first, then **Orders**: a past order of someone who
+is not among your Contacts is not recorded. For customers, choose the fields, then **Save import settings** and
+**Start import**. For orders, choose **Save import settings**, then **Start import**.
 
 **Customers** are the registered customers: email, names and the billing phone. A guest has no customer record,
 so a guest's past order is recorded only if a Contact with that email address already exists. A new order
