@@ -1,6 +1,7 @@
 // Fetches what the documentation takes from the app, at the commit pinned in docs-source.json (a
 // release tag once the next release exists): the OpenAPI specifications the API reference is built
-// from, the files pages import (the example alert rules, the TypeDoc JSON of the browser and Node SDKs), and the
+// from, the files pages import (the example alert rules, the TypeDoc JSON of the browser and Node SDKs), those
+// check-warehouse-dictionary.ts compares the data dictionary of a Warehouse feed with, and the
 // READMEs of the SDKs, each written as a page under docs/sdk/. What has a repository of its own
 // (`repository`, `ref`), as every server SDK, is read from its main, which its daily update keeps at
 // the newest release of the app. They belong to the app and the SDKs, so they are not kept here; src/generated/ and the SDK

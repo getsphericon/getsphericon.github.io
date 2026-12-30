@@ -24,6 +24,10 @@ reference is generated from the app's OpenAPI documents, which `pnpm build` fetc
 pinned in `docs-source.json` into `src/generated/` (not committed): move the pin to the new release
 tag when the app ships one. A link that no longer resolves fails the build.
 
+The data dictionary in `docs/guide/warehouse-feed` is written by hand. `scripts/check-warehouse-dictionary.ts`, a part of
+`pnpm check`, compares it with the integration contract and the app's catalogue of events, at the commits pinned under
+`files` in `docs-source.json`: move those pins together with the release, and add to the page what the check then names.
+
 ## Links to the product
 
 Sign-up, docs and app URLs are defined once in `src/site.ts`.

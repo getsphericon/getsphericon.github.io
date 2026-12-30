@@ -1,0 +1,598 @@
+---
+title: "Warehouse feed"
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components'
+
+A Warehouse feed keeps a copy of a workspace's data in a database of your own: its events, contacts and orders,
+as ordinary tables. Use it to write your own reports in SQL or a BI tool, and to join what Sphericon knows with the
+data of your product.
+
+A feed writes to [ClickHouse](/docs/integrations/clickhouse) or to
+[PostgreSQL](/docs/integrations/postgres#keep-a-copy-of-your-data). The page of the database takes you from an empty one to
+the first row. This one says what the feed copies, how it goes on, and what every table and column holds.
+
+A feed is not a backup, and its data is as old as the last load. To react to an event at once, use
+[webhooks](/docs/guide/webhooks).
+
+## What is copied
+
+| Table                                   | What it holds                                                              |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| [`events`](#events)                     | Everything that happened: what Sphericon recorded and the events you sent  |
+| [`contacts`](#contacts)                 | The people of the workspace as they are now, with custom fields and tags   |
+| [`orders`](#orders)                     | Orders, and the broadcast or automation each is credited to                |
+| [`order_movements`](#order_movements)   | The amounts of those orders: revenue is their sum                          |
+| [`broadcasts`](#broadcasts), [`automations`](#automations), [`tags`](#tags) | The names of what the other tables refer to by id |
+
+Beside the tables there is a [view for each event that Sphericon records](#the-views), such as `message_clicked`,
+with the properties of the event as ordinary columns.
+
+These are not copied:
+
+- **The body of a sent message.** The text a person sent to you is copied, cut at 1 KiB.
+- **Whether a person is subscribed now.** `contacts` does not say it. Unsubscribes and returns are there as events.
+- **What a [Test inbox](/docs/guide/sending#test-inbox) captured.** Those messages reached nobody.
+- **The address or phone number in an event of Sphericon's own**, and what a mail server answered in its own words.
+  Email addresses and phone numbers are in `contacts`. The properties of events you send are copied whole, so an
+  address you put there is copied too.
+
+The copy holds personal data. Give access to it as you would to your customer database.
+
+## Turn it on
+
+Only owners and admins can do this; every member can see how the feed is doing.
+
+1. Connect the database, as its page says: [ClickHouse](/docs/integrations/clickhouse) or
+   [PostgreSQL](/docs/integrations/postgres#keep-a-copy-of-your-data).
+2. In Sphericon, open **Settings → Integrations** and open the connection.
+3. Under **Warehouse feed**, choose the **Load interval** and **Turn on**.
+
+The first load begins at once and sends the whole history. In a small workspace that takes seconds. A few tables load at a
+time, and the next one starts as another ends. The connection's page shows, for each table, how many rows were sent so far and,
+once the history is there, up to which moment the table has everything.
+
+## Loads
+
+After the first load, each load sends what is new or changed and takes out what was deleted. The interval is from 30 minutes
+to 24 hours, 3 hours by default, and counts from the end of the load before. **Load now** does not wait for it.
+It says so when only some of the tables can start, or none: one that [stopped](#if-a-load-fails), or whose last call has no
+answer yet, does not.
+
+**Pause** lets a load under way finish and starts no other. **Resume** goes on from there: nothing is lost in between.
+
+**Turn off** ends the feed and leaves the tables in your database as they are. Turned on again, the feed sends the
+whole history into the same tables. In PostgreSQL each row still stands there once. In ClickHouse every event
+stands there [twice](/docs/integrations/clickhouse#an-event-seen-twice) until it merges them, and a materialized view of your own
+[gets each once more](/docs/integrations/clickhouse#materialized-views).
+
+### Everything is loaded again
+
+A load of everything again puts the whole history into new tables beside the present ones and then
+swaps them. Until then the present tables stay readable, but nothing is added to them or taken out, and the database needs
+room for both copies.
+
+You start one yourself with **Start over**, in the menu of the feed. The feed starts one by itself:
+
+- after it stood still for about a month, whether paused, failing or off: Sphericon remembers what was deleted for 30 days,
+  and after that cannot say what to take out of your tables;
+- after the database of the Sphericon Instance was restored or moved;
+- for a table that you dropped from your database, that table alone. It begins at once. A table dropped again before it
+  caught up waits for the interval.
+
+What you built on the tables goes on, except that a materialized view needs you: see the page of
+[ClickHouse](/docs/integrations/clickhouse#materialized-views) or
+[PostgreSQL](/docs/integrations/postgres#what-you-may-build-on-the-tables).
+
+### Your database moves to another server
+
+A feed cannot follow it: the host, the port and the database of a connection stay as they were made. Add a new connection to an
+empty database on the new server and turn a feed on there. It loads the whole history again. Then turn the old feed off and
+delete the tables it left.
+
+A database that you copied to the new server together with the feed's tables is refused, as they belong to the feed of the
+old connection. Drop them first, or give the new feed another database, in PostgreSQL another schema.
+
+### If a load fails
+
+A failed load is tried again some 5 to 10 minutes later, then after longer and longer pauses, up to the interval. The other
+tables go on. After 3 hours of failures the feed is listed in **Needs attention**, and the connection has that status too.
+
+A failure that only you can mend stops the table, and is shown in both places without that wait. The connection's page then shows
+**Loading stopped** and what to do. The reason stands under **Recent loads**, for one table at a time:
+
+| Reason                                                                 | What to do                                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **The database rejected the credentials**                              | The user or the password was changed. Enter the new ones                         |
+| **The database user lacks a permission**                               | Run the grants of the database's page again                                      |
+| **A setting of this connection does not work**                         | Choose **Test connection** under **Account actions**, which names the setting. Correct it |
+| **The database has tables or views with this feed's names that this feed did not create** | Give the feed a database of its own, or in PostgreSQL a schema. **Test connection** names the tables |
+| **Something in the database has to be put right**                      | Choose **Test connection**, which may tell more. In PostgreSQL, look for [what holds a table](/docs/integrations/postgres#what-holds-a-table) and for row security. In either, see whether the server's certificate has expired |
+
+After any other reason the load is tried again by itself.
+
+Once the cause is gone, choose **Edit connection** under **Account actions**, enter the password and save, also when it is the
+same. The other fields can stay blank. The load goes on from where it stopped.
+
+**A table that waits for an answer.** If Sphericon itself was cut off in the middle of a load, as by a crash, that table waits
+until nothing of the old load can still write, up to 17 minutes. The page says **The database has not answered the last call yet**
+and by when the next one starts. There is nothing to do, and the other tables go on at once.
+
+## Queries to start from
+
+Each is written for both databases. For ClickHouse, run it in the feed's database. For PostgreSQL, the schema is called
+`feed`, as on its page.
+
+**Revenue by day.** A refund is a negative amount, so the sum is what is left after refunds. Keep currencies apart:
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+SELECT toDate(occurred_at, 'UTC') AS day, currency, sum(amount) AS revenue
+FROM order_movements
+GROUP BY day, currency
+ORDER BY day, currency;
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+SELECT (occurred_at AT TIME ZONE 'UTC')::date AS day, currency, sum(amount) AS revenue
+FROM feed.order_movements
+GROUP BY day, currency
+ORDER BY day, currency;
+```
+
+</TabItem>
+</Tabs>
+
+Sphericon counts days in the time zone of the workspace. To get the same days, put that zone in place of `UTC`, such as
+`Europe/Berlin`.
+
+**People who clicked, by broadcast:**
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+SELECT broadcasts.name AS broadcast, uniqExact(message_clicked.contact_id) AS people
+FROM message_clicked
+JOIN broadcasts ON broadcasts.id = message_clicked.broadcast_id
+GROUP BY broadcasts.id, broadcasts.name
+ORDER BY people DESC, broadcast;
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+SELECT broadcasts.name AS broadcast, count(DISTINCT message_clicked.contact_id) AS people
+FROM feed.message_clicked
+JOIN feed.broadcasts ON broadcasts.id = message_clicked.broadcast_id
+GROUP BY broadcasts.id, broadcasts.name
+ORDER BY people DESC, broadcast;
+```
+
+</TabItem>
+</Tabs>
+
+**What people did after a click.** Everything recorded within 7 days after a person's first click in broadcast 42:
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+WITH clicks AS (
+    SELECT contact_id, min(occurred_at) AS clicked_at
+    FROM message_clicked
+    WHERE broadcast_id = 42 AND contact_id IS NOT NULL
+    GROUP BY contact_id
+)
+SELECT events.action AS action, uniqExact(events.contact_id) AS people
+FROM events
+JOIN clicks ON clicks.contact_id = events.contact_id
+WHERE events.occurred_at > clicks.clicked_at
+  AND events.occurred_at <= clicks.clicked_at + INTERVAL 7 DAY
+  AND NOT events.machine
+GROUP BY action
+ORDER BY people DESC, action;
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+WITH clicks AS (
+    SELECT contact_id, min(occurred_at) AS clicked_at
+    FROM feed.message_clicked
+    WHERE broadcast_id = 42 AND contact_id IS NOT NULL
+    GROUP BY contact_id
+)
+SELECT events.action, count(DISTINCT events.contact_id) AS people
+FROM feed.events
+JOIN clicks ON clicks.contact_id = events.contact_id
+WHERE events.occurred_at > clicks.clicked_at
+  AND events.occurred_at <= clicks.clicked_at + INTERVAL '7 days'
+  AND NOT events.machine
+GROUP BY events.action
+ORDER BY people DESC, events.action;
+```
+
+</TabItem>
+</Tabs>
+
+**One person's history:**
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+SELECT occurred_at, action, channel, properties
+FROM events FINAL
+WHERE contact_id = (SELECT id FROM contacts WHERE email = 'ada@example.com')
+ORDER BY occurred_at;
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+SELECT occurred_at, action, channel, properties
+FROM feed.events
+WHERE contact_id = (SELECT id FROM feed.contacts WHERE email = 'ada@example.com')
+ORDER BY occurred_at;
+```
+
+</TabItem>
+</Tabs>
+
+**Your own users.** `subject_id` is the id you gave the person in Sphericon, so it joins a contact with your user.
+Here `app.users` is a table of yours with the columns `id` and `plan`, and the query counts the people of each plan who
+clicked:
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+SELECT users.plan AS plan, uniqExact(contacts.id) AS people
+FROM app.users AS users
+JOIN contacts ON contacts.subject_id = toString(users.id)
+JOIN message_clicked ON message_clicked.contact_id = contacts.id
+GROUP BY plan
+ORDER BY people DESC, plan;
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+SELECT users.plan, count(DISTINCT contacts.id) AS people
+FROM app.users
+JOIN feed.contacts ON contacts.subject_id = users.id::text
+JOIN feed.message_clicked ON message_clicked.contact_id = contacts.id
+GROUP BY users.plan
+ORDER BY people DESC, users.plan;
+```
+
+</TabItem>
+</Tabs>
+
+**A view for an event of your own.** Your events have no view, as only you know their properties. Make one, apart from the
+feed's own tables: in ClickHouse in another database, in PostgreSQL in
+[another schema](/docs/integrations/postgres#what-you-may-build-on-the-tables). For an event `Trial Started` with the
+properties `plan` and `seats`:
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+CREATE DATABASE IF NOT EXISTS reports;
+
+CREATE VIEW reports.trial_started AS
+SELECT id, occurred_at, contact_id,
+       properties.plan::Nullable(String) AS plan,
+       properties.seats::Nullable(Float64) AS seats
+FROM feed.events
+WHERE action = 'Trial Started';
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+CREATE VIEW reports.trial_started AS
+SELECT id, occurred_at, contact_id,
+       properties ->> 'plan' AS plan,
+       CASE WHEN jsonb_typeof(properties -> 'seats') = 'number'
+            THEN (properties -> 'seats')::numeric END AS seats
+FROM feed.events
+WHERE action = 'Trial Started';
+```
+
+</TabItem>
+</Tabs>
+
+In ClickHouse, whoever reads the view needs `SELECT` on `reports` and on `feed`; in PostgreSQL, on the view alone. Why a number
+is read this way is told in Numbers in JSON, for [ClickHouse](/docs/integrations/clickhouse#numbers-in-json) and for
+[PostgreSQL](/docs/integrations/postgres#numbers-in-json).
+
+## Opens and clicks made by software
+
+Mail scanners and privacy proxies open messages and follow links without a person. Sphericon records these too, and marks
+them. In the table `events` they have `machine` set to true; add `NOT machine` to a query that counts people. The views
+`email_opened` and `message_clicked` leave them out.
+
+To compare with the figures in Sphericon, count people and not rows, with `uniqExact(contact_id)` in ClickHouse and
+`count(DISTINCT contact_id)` in PostgreSQL. A person who clicked five times is five rows there, and one in Sphericon.
+The two part when a person [is erased](#when-a-person-is-erased).
+
+## When a person is erased
+
+After an [erasure](/docs/guide/gdpr) in Sphericon, the next load takes the person out of the copy: the row in `contacts`
+and every event and order that carried their id. What Sphericon [keeps without the person](/docs/guide/gdpr#what-erasure-removes-anonymizes-and-keeps)
+then arrives again with an empty `contact_id`: their orders, and the events of messages and opt-outs. Such an event has lost its
+broadcast and its automation too.
+
+So some figures of the copy stay right and others become too low:
+
+- **Revenue stays right**, also by broadcast and automation, which an order keeps.
+- **So does the number of messages sent, opened, clicked or bounced in all.** The events you sent about the person are gone, as
+  they are in Sphericon.
+- **What is counted by broadcast, by automation or by person loses the erased one.** If 7 people clicked in a broadcast and one of
+  them is erased, Sphericon still shows 7 and the copy finds 6. The copy cannot tell that one is missing. If you need such a
+  figure later, keep the result of the query in a table of your own.
+
+Beyond that:
+
+- **A feed that does not load does not erase.** While it is paused, failing or off, the person stays in the copy.
+  After an erasure, look at when the tables were last loaded, or choose **Load now**. If you turned the feed off for
+  good, delete its tables.
+- **While everything is loaded again**, a table that waits for its swap takes nobody out: the person leaves it with the swap.
+- **What you made from the copy is yours to clean:** backups, your own tables and materialized views, exported files.
+  The [`contact.erased` webhook](/docs/guide/gdpr#downstream-cleanup-the-contacterased-webhook) names the person to look for.
+- A database keeps the bytes of a deleted row on the disk for some time after no query finds it: see the page of
+  [ClickHouse](/docs/integrations/clickhouse#erased-people) or [PostgreSQL](/docs/integrations/postgres#erased-people).
+
+## The tables
+
+The names and columns are the same in every database. "Can be empty" is `NULL` in SQL. The types here are general ones, and
+become these:
+
+| Here             | In ClickHouse          | In PostgreSQL                          |
+| ---------------- | ---------------------- | -------------------------------------- |
+| integer          | `Int64`                | `bigint`                               |
+| text             | `String`               | `text`                                 |
+| boolean          | `Bool`                 | `boolean`                              |
+| time             | `DateTime64(6, 'UTC')` | `timestamptz`                          |
+| date             | `Date32`               | `date`                                 |
+| decimal          | `Decimal(38, 9)`       | `numeric`                              |
+| JSON             | `JSON`                 | `jsonb`                                |
+| list of integers | `Array(Int64)`         | `bigint[]`                             |
+| list of JSON     | `Array(JSON)`          | `jsonb`, an array                      |
+
+In ClickHouse a column that can be empty is `Nullable`, as in `Nullable(Int64)`. A list is never `NULL`: with nothing in it, it
+is an empty one.
+
+Every row has an `id`, which is its key, and a `version`, which grows with each change of the row. The number itself has
+no other meaning.
+
+### `events`
+
+| Column          | Type                  | What it holds                                                                                   |
+| --------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `id`            | integer               | The event                                                                                       |
+| `version`       | integer               | Grows with each change of the row                                                               |
+| `action`        | text                  | What happened: `message.clicked`, or the name you sent, such as `Order Completed` or `page_view` |
+| `occurred_at`   | time                  | When it happened                                                                                |
+| `contact_id`    | integer, can be empty | The person, `id` in `contacts`. Empty for a visitor nobody knows yet and for an erased person   |
+| `broadcast_id`  | integer, can be empty | The broadcast it belongs to, `id` in `broadcasts`. Empty for an erased person                   |
+| `automation_id` | integer, can be empty | The automation it belongs to, `id` in `automations`. Empty for an erased person                 |
+| `channel`       | text, can be empty    | The channel of the message, such as `email` or `sms`                                            |
+| `machine`       | boolean               | True for an open or a click made by software                                                    |
+| `properties`    | JSON                  | Everything else about the event, `{}` when there is nothing. Sphericon's own keys are in camel case: `outboundMessageId` here is `outbound_message_id` in a view |
+
+An event with no `contact_id` gets one when the visitor becomes known.
+
+### `contacts`
+
+| Column          | Type               | What it holds                                                                                                          |
+| --------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`            | integer            | The contact                                                                                                            |
+| `version`       | integer            | Grows with each change of the row                                                                                      |
+| `created_at`    | time               | When the contact was created                                                                                           |
+| `subject_id`    | text, can be empty | Your own id of the person                                                                                              |
+| `email`         | text, can be empty | The email address                                                                                                      |
+| `phone`         | text, can be empty | The phone number                                                                                                       |
+| `first_name`    | text, can be empty | The first name                                                                                                         |
+| `last_name`     | text, can be empty | The last name                                                                                                          |
+| `time_zone`     | text, can be empty | The time zone, such as `Europe/Berlin`                                                                                 |
+| `country`       | text, can be empty | The country as two capital letters (ISO 3166-1), such as `DE`                                                          |
+| `locale`        | text, can be empty | The language (BCP 47), such as `en` or `pt-BR`                                                                         |
+| `birthday`      | date, can be empty | The date of birth                                                                                                      |
+| `city`          | text, can be empty | The city                                                                                                               |
+| `avatar`        | text, can be empty | The address of the person's photo                                                                                      |
+| `source`        | text               | How the contact came to be: `manual`, `api`, `tracker`, `import`, `instance`, `event_source`, `onsite_form` or `data_source` |
+| `custom_fields` | JSON               | Custom fields by their keys, `{}` when there are none                                                                  |
+| `tag_ids`       | list of integers   | The tags the person has, `id` in `tags`                                                                                |
+
+### `orders`
+
+An order has no amount here: add up its rows in `order_movements`.
+
+| Column              | Type                  | What it holds                                                                                   |
+| ------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `id`                | integer               | The order                                                                                       |
+| `version`           | integer               | Grows with each change of the row                                                               |
+| `external_id`       | text                  | The id the order has in your shop                                                               |
+| `contact_id`        | integer, can be empty | The person, `id` in `contacts`. Empty when nobody is known and for an erased person             |
+| `currency`          | text                  | The currency (ISO 4217), such as `EUR`                                                          |
+| `lines`             | list of JSON          | The goods of the order                                                                          |
+| `broadcast_id`      | integer, can be empty | The broadcast the order is credited to                                                          |
+| `automation_id`     | integer, can be empty | The automation the order is credited to. An order is credited to one of the two at most         |
+| `credited_channel`  | text, can be empty    | The channel of the click that earned the order                                                  |
+| `credited_click_at` | time, can be empty    | When that click was made                                                                        |
+
+### `order_movements`
+
+| Column        | Type    | What it holds                                                                     |
+| ------------- | ------- | --------------------------------------------------------------------------------- |
+| `id`          | integer | The movement                                                                      |
+| `version`     | integer | Grows with each change of the row                                                 |
+| `order_id`    | integer | The order, `id` in `orders`, not the id of your shop                              |
+| `kind`        | text    | `completed`, `updated`, `refunded` or `cancelled`                                 |
+| `currency`    | text    | The currency (ISO 4217)                                                           |
+| `amount`      | decimal | By how much the revenue changed, in the main unit of the currency: `-12.50` for a refund of 12.50 |
+| `occurred_at` | time    | When it happened                                                                  |
+
+### `broadcasts`
+
+| Column    | Type    | What it holds                     |
+| --------- | ------- | --------------------------------- |
+| `id`      | integer | The broadcast                     |
+| `version` | integer | Grows with each change of the row |
+| `name`    | text    | Its name in Sphericon now         |
+
+### `automations`
+
+| Column    | Type    | What it holds                     |
+| --------- | ------- | --------------------------------- |
+| `id`      | integer | The automation                    |
+| `version` | integer | Grows with each change of the row |
+| `name`    | text    | Its name in Sphericon now         |
+
+### `tags`
+
+| Column    | Type    | What it holds                     |
+| --------- | ------- | --------------------------------- |
+| `id`      | integer | The tag                           |
+| `version` | integer | Grows with each change of the row |
+| `name`    | text    | Its name in Sphericon now         |
+
+## The views
+
+One for each event that Sphericon records. The name is that of the event with `_` for the dot: `message_clicked` shows the
+rows of `events` whose `action` is `message.clicked`. Besides the columns below, each has
+[the six that every view has](#columns-that-every-view-has).
+
+| View | When | Its own columns |
+| --- | --- | --- |
+| `contact_created` | A contact was created | `source` |
+| `contact_tagged` | A contact got a tag | `tag` |
+| `contact_untagged` | A contact lost a tag | `tag` |
+| `contact_field_changed` | A field of a contact changed | `core_field`, `custom_field_key`, `field_kind`, `new_value`, `operation` |
+| `contact_erased` | A contact was erased. It does not say who | `identifier_kind`, `requester_id`, `requester_kind` |
+| `contact_consent_superseded` | News of a consent arrived that was older than what is known. It changed nothing | `integration_id`, `observation`, `provenance`, `scope`, `via` |
+| `contact_opt_outs_carried` | A contact's email or phone changed, and the opt-outs of the old one were recorded for the new one | `sources`, `via` |
+| `message_clicked` | A person clicked a tracked link in a message | `automation_step_id`, `automation_version`, `enrollment_id`, `integration_id`, `outbound_message_id`, `provider_message_id`, `sending_domain`, `sending_source`, `surface`, `url` |
+| `message_sent` | The provider accepted a message | `automation_step_id`, `automation_version`, `enrollment_id`, `integration_id`, `outbound_message_id`, `provider_message_id`, `reason`, `sending_domain`, `sending_source`, `surface` |
+| `message_skipped` | A message was not sent, on purpose | `automation_step_id`, `automation_version`, `enrollment_id`, `integration_id`, `outbound_message_id`, `provider_message_id`, `reason`, `sending_domain`, `sending_source`, `surface` |
+| `message_failed` | A message failed for good | `automation_step_id`, `automation_version`, `enrollment_id`, `integration_id`, `outbound_message_id`, `provider_message_id`, `reason`, `sending_domain`, `sending_source`, `surface` |
+| `message_unconfirmed` | The provider may have accepted a message, but its answer is unknown | `automation_step_id`, `automation_version`, `enrollment_id`, `integration_id`, `outbound_message_id`, `provider_message_id`, `reason`, `sending_domain`, `sending_source`, `surface` |
+| `message_delivered` | The provider reported a message delivered | `automation_step_id`, `automation_version`, `bounce_kind`, `enrollment_id`, `error_code`, `integration_id`, `outbound_message_id`, `provider`, `provider_message_id`, `sending_domain`, `sending_source`, `status_code`, `surface` |
+| `message_undelivered` | The provider reported that a message did not reach the person | `automation_step_id`, `automation_version`, `bounce_kind`, `enrollment_id`, `error_code`, `integration_id`, `outbound_message_id`, `provider`, `provider_message_id`, `reason`, `sending_domain`, `sending_source`, `status_code`, `surface` |
+| `email_delayed` | The recipient's server deferred an email | `automation_step_id`, `automation_version`, `bounce_kind`, `enrollment_id`, `outbound_message_id`, `provider`, `provider_message_id`, `sending_domain`, `sending_source`, `status_code`, `surface` |
+| `email_dropped` | The provider dropped an email without sending it | `automation_step_id`, `automation_version`, `bounce_kind`, `enrollment_id`, `outbound_message_id`, `provider`, `provider_message_id`, `sending_domain`, `sending_source`, `status_code`, `surface` |
+| `email_opened` | A person opened an email | `automation_step_id`, `automation_version`, `outbound_message_id`, `provider_message_id`, `sending_domain`, `sending_source`, `surface`, `url`, `via` |
+| `email_unsubscribed` | A person unsubscribed from email | `outbound_message_id`, `scope`, `sending_source`, `topic_id`, `via` |
+| `email_bounced` | An email bounced | `automation_step_id`, `automation_version`, `bounce_kind`, `enrollment_id`, `outbound_message_id`, `provider`, `provider_message_id`, `sending_domain`, `sending_source`, `status_code`, `surface` |
+| `email_complained` | A person reported an email as spam | `automation_step_id`, `automation_version`, `bounce_kind`, `enrollment_id`, `outbound_message_id`, `provider`, `provider_message_id`, `sending_domain`, `sending_source`, `status_code`, `surface` |
+| `email_confirmed` | A person confirmed their address for marketing | `brand`, `ip`, `provenance`, `source`, `via`, `wording` |
+| `email_engagement_tracking_granted` | A person allowed tracking of opens and clicks in email | `provenance` |
+| `email_engagement_tracking_denied` | A person refused tracking of opens and clicks in email | `provenance` |
+| `email_resubscribed` | A person returned to email after an unsubscribe | `source`, `topic_id`, `via` |
+| `sms_received` | A person sent you a text | `integration_id`, `text` |
+| `sms_confirmed` | A person confirmed their number for marketing texts | `brand`, `lifted_refusal`, `provenance`, `source`, `wording` |
+| `sms_unsubscribed` | A person stopped marketing texts | `via` |
+| `sms_engagement_tracking_granted` | A person allowed tracking of opens and clicks in texts | `provenance` |
+| `sms_engagement_tracking_denied` | A person refused tracking of opens and clicks in texts | `provenance` |
+| `whatsapp_received` | A person wrote to you in WhatsApp | `integration_id`, `text` |
+| `whatsapp_read` | A person read a WhatsApp message | `automation_step_id`, `automation_version`, `enrollment_id`, `integration_id`, `outbound_message_id`, `provider_message_id`, `sending_source`, `surface` |
+| `whatsapp_confirmed` | A person confirmed their number for WhatsApp marketing | `brand`, `lifted_refusal`, `provenance`, `source`, `wording` |
+| `whatsapp_unsubscribed` | A person stopped WhatsApp marketing | `scope`, `via` |
+| `whatsapp_resubscribed` | A person returned to WhatsApp messages | `source`, `via` |
+| `whatsapp_number_changed` | A person changed their WhatsApp number. The numbers are not copied | None |
+| `whatsapp_engagement_tracking_granted` | A person allowed tracking of opens and clicks in WhatsApp | `provenance` |
+| `whatsapp_engagement_tracking_denied` | A person refused tracking of opens and clicks in WhatsApp | `provenance` |
+| `telegram_bound` | A Telegram chat was bound to a contact | `integration_id` |
+| `telegram_unbound` | A Telegram chat left a contact | `integration_id`, `machine`, `via` |
+| `telegram_received` | A person wrote to you in Telegram | `integration_id`, `text` |
+| `telegram_unsubscribed` | A person stopped Telegram marketing | `integration_id`, `scope`, `via` |
+| `telegram_resubscribed` | A person returned to Telegram messages | `integration_id`, `source`, `topic_id`, `via` |
+| `telegram_engagement_tracking_granted` | A person allowed tracking of opens and clicks in Telegram | `provenance` |
+| `telegram_engagement_tracking_denied` | A person refused tracking of opens and clicks in Telegram | `provenance` |
+| `automation_enrolled` | A contact entered an automation | `automation_version`, `enrollment_id` |
+| `automation_completed` | A contact went through it to the end | `automation_version`, `enrollment_id`, `step_id` |
+| `automation_goal_reached` | A contact reached its goal | `automation_version`, `deciding_action`, `enrollment_id`, `step_id` |
+| `automation_exited` | A contact left it early | `automation_version`, `deciding_action`, `enrollment_id`, `reason`, `step_id` |
+| `automation_failed` | A run of it failed for a contact | `automation_version`, `enrollment_id`, `failure_kind`, `step_id` |
+| `onsite_form_shown` | A visitor saw an on-site form | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
+| `onsite_form_closed` | A visitor closed it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
+| `onsite_form_clicked` | A visitor clicked in it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
+| `onsite_form_submitted` | A visitor submitted it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
+
+### Columns that every view has
+
+| Column          | Type                  | What it holds                         |
+| --------------- | --------------------- | ------------------------------------- |
+| `id`            | integer               | The event, `id` in `events`           |
+| `occurred_at`   | time                  | When it happened                      |
+| `contact_id`    | integer, can be empty | The person, `id` in `contacts`        |
+| `broadcast_id`  | integer, can be empty | The broadcast, `id` in `broadcasts`   |
+| `automation_id` | integer, can be empty | The automation, `id` in `automations` |
+| `channel`       | text, can be empty    | The channel                           |
+
+### Columns of the views
+
+Each of them can be empty: an event has only the properties that apply to it. Sphericon may record a new value in any of the
+columns with a list of words, so let a report show a word it does not know.
+
+| Column | Type | What it holds |
+| --- | --- | --- |
+| `automation_step_id` | text | The step of the automation that sent the message |
+| `automation_version` | integer | The version of the automation |
+| `bounce_kind` | text | `hard`, `soft`, or `sender` when the mail server refused the sender and not the address |
+| `brand` | text | The brand that the proof of consent names |
+| `core_field` | text | Which of the ordinary fields changed |
+| `custom_field_key` | text | Which custom field changed |
+| `deciding_action` | text | The event that brought the person to the goal or out of the automation |
+| `device` | text | `desktop` or `mobile` |
+| `enrollment_id` | integer or text | The person's run through the automation. A text in the views `automation_…` and an integer in the others: cast one of them to join |
+| `error_code` | text | The provider's own code of the failure |
+| `failure_kind` | text | Why the run failed: `timeout`, `http_status`, `dns`, `tls`, `network` and the like |
+| `field_kind` | text | `core` for an ordinary field, `custom` for a custom one |
+| `form_id` | text | The on-site form |
+| `form_name` | text | Its name |
+| `identifier_kind` | text | What named the person to erase: `email`, `phone`, `user_id`, `contact_id` or `visitor_id` |
+| `integration_id` | integer | The sender the message went through or came to |
+| `ip` | text | The IP address the person confirmed from, kept as proof |
+| `lifted_refusal` | boolean | True when the confirmation ended an earlier refusal |
+| `machine` | boolean | True when Telegram no longer reaches the chat and nobody left it |
+| `new_value` | text | The new value of the field |
+| `observation` | text | What the late news said: a stop, a start, or tracking denied or granted |
+| `operation` | text | `set` or `cleared` |
+| `outbound_message_id` | integer | The message. It is the same in every event of one message, so join its sending, opens and clicks by it |
+| `provenance` | text | How the consent was given: `double_opt_in`, `keyword`, `imported`, `grandfathered` or `carried` for a confirmation, `page`, `manual`, `imported` or `onsite_form` for tracking |
+| `provider` | text | The provider that reported it |
+| `provider_message_id` | text | The provider's own id of the message |
+| `reason` | text | Why, in a word: `suppressed`, `frequency_cap` or `no_confirmation` for a message not sent, `configured` or `reply` for an exit from an automation, `dead_number` or `opted_out` for a message not delivered |
+| `requester_id` | integer | The user or the API token that asked for the erasure |
+| `requester_kind` | text | `user` or `api_token` |
+| `scope` | text | What the person left: `everything`, `broadcasts`, `automation` or `topic` |
+| `sending_domain` | text | The domain the email was sent from |
+| `sending_source` | text | What the message belongs to and a person can leave by itself: `everything`, `broadcasts`, `automation` or `topic` |
+| `source` | text | In `contact_created`, how the contact came to be, as in `contacts`. In a view of a confirmation, where the consent was collected. In a view of a return, what the person returned to, as in `scope` |
+| `sources` | list of JSON | The kinds of sending whose opt-outs were carried over |
+| `status_code` | text | The mail server's status code, such as `5.1.1` |
+| `step` | text | The step of the form |
+| `step_id` | text | The last step of the automation the person reached |
+| `surface` | text | What sent the message: `broadcast`, `automation`, `transactional`, `confirmation`, `preference` or `test` |
+| `tag` | text | The name the tag had |
+| `text` | text | What the person wrote, cut at 1 KiB |
+| `topic_id` | integer | The topic the person left or returned to |
+| `url` | text | The link that was clicked. Empty in `email_opened` |
+| `version` | integer | The version of the form. It is not the `version` of a row |
+| `version_id` | text | The id of that version |
+| `via` | text | How it came about: `link`, `one_click`, `keyword`, `button`, `manual`, `api` and the like. Empty in `email_opened` |
+| `wording` | text | The words the person agreed to |
