@@ -23,10 +23,10 @@ organization. If an owner or admin loses that role, Calendly refuses the connect
 
 Open the connection. Under **Subscriptions**, choose **Subscribe** for **Meetings**. Sphericon creates one
 webhook in Calendly, and applies the subscription again every six hours, so a webhook removed or disabled in
-Calendly comes back. **Remove subscription** removes it. If Sphericon says that setup is required, your Calendly
-plan may lack a feature the webhook needs:
-[Calendly sends events](https://developer.calendly.com/docs/webhooks/overview) only of the features the plan of
-the organization's owner includes.
+Calendly comes back. **Remove subscription** removes it.
+[Calendly offers these events](https://developer.calendly.com/api-docs/calendly-api/webhooks/create-webhook-subscription)
+on every plan, the free one too. If the subscription fails with **Finish setting up signed delivery callbacks.**,
+Calendly asks for a paid plan, or a webhook already at the address cannot be replaced.
 
 | Event                 | When                                                         |
 | --------------------- | ------------------------------------------------------------ |

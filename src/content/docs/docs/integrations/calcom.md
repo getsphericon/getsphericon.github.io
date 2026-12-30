@@ -7,8 +7,8 @@ import past bookings. Only the hosted Cal.com at `cal.com` is supported, not an 
 
 ## Connect
 
-1. In Cal.com, open **Settings → Developer → API keys** and [create a key](https://cal.com/help/api-keys). It
-   starts with `cal_`. Cal.com shows it once.
+1. In Cal.com, open **Settings**, find **API keys** and [create a key](https://cal.com/help/api-keys). It starts
+   with `cal_`. Cal.com shows it once.
 2. In Sphericon, open **Settings → Data sources → Add source → Cal.com**. Choose **Add store connection**, give
    the account a name and paste the key.
 

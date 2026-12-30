@@ -21,9 +21,10 @@ it.
 | ------------- | ------------------------------------------------------------------------------------------ |
 | Client ID     | The Client ID of the owner's key                                                           |
 | Client Secret | The Client Secret of the same key                                                          |
-| Site ID       | Only if the account has several sites: the number in the address of the site's admin pages |
+| Site ID       | Only if the account has several sites: the number Kajabi's API gives the site              |
 
-One connection covers one site.
+One connection covers one site. With several sites, find the site's number in the answer to
+[`GET https://api.kajabi.com/v1/sites`](https://developers.kajabi.com/api-reference/sites/list-sites).
 
 ## What is imported
 

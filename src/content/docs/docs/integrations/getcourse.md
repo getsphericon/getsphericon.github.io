@@ -15,8 +15,9 @@ An account whose `getcourse.ru` address leads on to a domain of its own cannot b
 
 ## What is imported
 
-Under **Data sync**, import **Users** first, then **Paid orders**. For each, choose **Save import settings**, then
-**Start import**. A past order of someone who is not among your Contacts is not recorded.
+Open the connection. Under **Data sync**, import **Users** first, then **Paid orders**: a past order of someone
+who is not among your Contacts is not recorded. For users, choose the fields, then **Save import settings** and
+**Start import**. For paid orders, choose **Save import settings**, then **Start import**.
 
 - **Users** arrive with their email address, phone and name. A user without a valid email address is skipped,
   and a phone number without a country code is left out. Later changes are not read by themselves: import

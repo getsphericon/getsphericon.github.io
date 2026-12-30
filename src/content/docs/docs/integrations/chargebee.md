@@ -9,7 +9,7 @@ subscription starts, changes or is canceled, and a payment succeeds or fails.
 
 The site needs Product Catalog 2.0.
 
-1. In Chargebee, open **Settings → Configure Chargebee → API Keys and Webhooks**, then the **API Keys** tab, and
+1. In Chargebee, open **Settings → Configure Chargebee**, find the **API Keys** tab and
    [add an API key](https://www.chargebee.com/docs/billing/2.0/site-configuration/api_keys) of the type
    **Read-Only Key**. Choose the read-only key for **All**, or a **Restricted** one that may read both
    transactional data and your product catalog.
@@ -49,7 +49,7 @@ marketing email only to people whose consent is recorded.
 2. Choose the pencil beside **Receiving address**. Make up a **Webhook username** and a long random **Webhook
    password** of at least 16 characters, and save. Use a password of its own for each site: Chargebee does not
    say in an event which site it is from.
-3. In Chargebee, open **Settings → Configure Chargebee → API Keys and Webhooks**, then the **Webhooks** tab, and
+3. In Chargebee, open **Settings → Configure Chargebee**, find the **Webhooks** tab and
    [add a webhook](https://www.chargebee.com/docs/billing/2.0/site-configuration/webhook_settings) with the
    address you copied.
 4. Turn on **Protect webhook URL with basic authentication** and enter the same user name and password. If

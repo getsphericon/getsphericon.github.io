@@ -404,7 +404,8 @@ the list. See
 Postmark does not sign webhooks; the adapter checks HTTP basic auth.
 
 1. On the sender, copy the hook URL, choose the `postmark` adapter, set the **Webhook username** and the
-   **Webhook password** (you pick both) and save.
+   **Webhook password** (you pick both) and save. Use only letters and digits, since step 2 puts both into
+   a URL.
 2. In Postmark, for each message stream add a webhook with the URL
    `https://user:password@host/hooks/key` (the hook URL with the user and password in front of the
    host), enabling the **Delivery**, **Bounce** and **Spam complaint** triggers.

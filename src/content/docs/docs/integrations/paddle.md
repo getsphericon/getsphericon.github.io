@@ -7,7 +7,7 @@ changes or is canceled, and a payment succeeds or fails. Paddle Classic is not s
 
 ## Connect
 
-1. In Paddle, open **Authentication**, then the **API keys** tab, and
+1. In Paddle, open **My account → Settings → Authentication**, then the **API keys** tab, and
    [create an API key](https://developer.paddle.com/api-reference/about/authentication) with these
    [permissions](https://developer.paddle.com/api-reference/about/permissions):
 

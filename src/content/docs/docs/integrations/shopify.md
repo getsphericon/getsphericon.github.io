@@ -20,9 +20,11 @@ If Sphericon says the Shopify app is not configured, ask the Instance operator [
 
 ## Import history
 
-Grant customer read access for customers and order read access for purchases. Review the customer fields before starting. Use manual selection to keep a fixed list of fields. Importing a purchase does not grant marketing consent.
+Grant customer read access for customers and order read access for purchases. Importing a purchase does not grant marketing consent.
 
-Import customers first: a past order of someone who is not among your Contacts is not recorded. Historical purchases are backfilled without starting live Automations. The import shows how many records it skipped, such as a paid order Sphericon cannot record, and why the last one was.
+Open the store. Under **Data sync**, import **Customers** first, then **Orders**: a past order of someone who is not among your Contacts is not recorded. For customers, choose the fields, then **Save import settings** and **Start import**. **Include selected fields** keeps a fixed list of fields. For orders, choose **Save import settings**, then **Start import**.
+
+Historical purchases are backfilled without starting live Automations. The import shows how many records it skipped, such as a paid order Sphericon cannot record, and why the last one was.
 
 By default, [Shopify gives an app the orders of the last 60 days](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order), and Sphericon does not ask for access to older ones. A later refund or cancellation of an older order is not recorded.
 

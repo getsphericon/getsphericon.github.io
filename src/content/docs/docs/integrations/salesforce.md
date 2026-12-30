@@ -40,7 +40,9 @@ leads alone, Sphericon does not learn that a person opted out after the lead was
 A phone number that Sphericon cannot read is left out, and so are long text areas, texts
 longer than 512 bytes and fields whose API name is longer than 40 characters.
 
-Choose the fields before the first import. After it, Sphericon reads the changed records every hour.
+Open the connection. Under **Data sync**, open **Contacts**. To [carry consent over](#marketing-consent), first
+fill in **Consent checkbox**. Choose the fields, then **Save import settings** and **Start import**. Do the same
+for **Leads**. After an import, Sphericon reads its changed records every hour.
 
 ## Marketing consent
 
@@ -60,9 +62,10 @@ made in Sphericon are not written back to Salesforce.
 
 ## If an import stops
 
-- **Invalid credentials**: check the domain, the key and the secret, and that the app belongs to the
-  organization you connected first.
-- **Permission denied**: the user the app runs as cannot read contacts or leads.
-- **Setup required**: the client credentials flow is not enabled in the policies of the app or has no
-  user, the user cannot read **Email Opt Out**, or the consent field is not a checkbox that can
-  record consent.
+- **The service rejected the authorization.** Check the domain, the key and the secret, and that the app
+  belongs to the organization you connected first.
+- **The account lacks a permission this stream needs.** The user the app runs as cannot read contacts or
+  leads.
+- **The service needs more setup for this stream.** The client credentials flow is not enabled in the
+  policies of the app or has no user, the user cannot read **Email Opt Out**, or the consent field is not a
+  checkbox that can record consent.

@@ -27,7 +27,8 @@ both. Renaming a field in Pipedrive starts a new property in Sphericon.
 
 A phone number that Sphericon cannot read is left out, and so is a text longer than 512 bytes.
 
-Choose the fields before the first import. After it, Sphericon reads the changed people every hour.
+Open the connection. Under **Data sync**, open **People**, choose the fields, then **Save import settings** and
+**Start import**. After the import, Sphericon reads the changed people every hour.
 
 ## Marketing consent
 
@@ -40,8 +41,8 @@ changes nothing. Changes made in Sphericon are not written back to Pipedrive.
 
 ## Deal events
 
-Set a webhook password, a long random value of your own, and turn on **Deals**. Sphericon creates the
-webhook in Pipedrive for you. The token's user needs permission to manage webhooks.
+Open the connection. Set a webhook password, a long random value of your own. Then, under **Subscriptions**,
+choose **Subscribe** for **Deals**. Sphericon creates the webhook in Pipedrive for you. The token's user needs permission to manage webhooks.
 
 | Event                | When                                |
 | -------------------- | ----------------------------------- |

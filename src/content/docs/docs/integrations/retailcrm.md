@@ -15,8 +15,9 @@ Connect a RetailCRM (Simla.com) account to import its customers and paid orders 
 
 ## What is imported
 
-Under **Data sync**, import **Customers** first, then **Orders**. For each, choose **Save import settings**, then
-**Start import**. A past order of someone who is not among your Contacts is not recorded.
+Open the connection. Under **Data sync**, import **Customers** first, then **Orders**: a past order of someone
+who is not among your Contacts is not recorded. For customers, choose the fields, then **Save import settings**
+and **Start import**. For orders, choose **Save import settings**, then **Start import**.
 
 Orders are matched to people by email address. An order without one is recorded without a Contact.
 
