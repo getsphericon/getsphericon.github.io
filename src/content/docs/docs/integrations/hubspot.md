@@ -32,7 +32,8 @@ recognizes the account by its Hub ID, so its contacts and history stay.
 
 A phone number that Sphericon cannot read is left out, and so is a text longer than 1,024 bytes.
 
-Choose the fields before the first import. After it, Sphericon reads the changed contacts every hour.
+Open the connection. Under **Data sync**, open **Contacts**, choose the fields, then **Save import settings**
+and **Start import**. After the import, Sphericon reads the changed contacts every hour.
 
 ## Marketing consent
 

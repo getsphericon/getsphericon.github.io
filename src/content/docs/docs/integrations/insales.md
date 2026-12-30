@@ -18,9 +18,10 @@ Connect an InSales store to import its customers and paid orders and to receive 
 
 ## Import history
 
-Under **Data sync**, import **Customers** first, then **Orders**. For each, choose **Save import settings**, then
-**Start import**. A past order of someone who is not among your Contacts is not recorded, and past orders start
-no Automations.
+Open the connection. Under **Data sync**, import **Customers** first, then **Orders**: a past order of someone
+who is not among your Contacts is not recorded. For customers, choose the fields, then **Save import settings**
+and **Start import**. For orders, choose **Save import settings**, then **Start import**. Past orders start no
+Automations.
 
 Orders are matched to people by email address. An order without one is recorded without a Contact.
 

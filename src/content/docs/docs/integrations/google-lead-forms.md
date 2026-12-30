@@ -17,10 +17,9 @@ The lead form needs the **Email** or the **Work Email** question: a lead without
 2. Open the connection. Under **Direct callbacks**, choose the pencil beside **Receiving address**. Enter a
    **Webhook key** of your own, a long random value of at least 16 characters, and save.
 3. Copy the **Receiving address**.
-4. In Google Ads, edit the lead form asset and open **Export leads from Google Ads → Other data integration
-   options**; it may also be called **Lead delivery option**. Under
-   [**Webhook integration**](https://support.google.com/google-ads/answer/16729613), enter the address and the
-   same key.
+4. In Google Ads, edit the lead form asset, open **Export leads from Google Ads**, then **Other data integration
+   options**. Under [**Webhook integration**](https://support.google.com/google-ads/answer/16729613), enter the
+   address and the same key.
 5. Choose **Send test data** in the same place. Google Ads reports success. A test lead adds no Contact and no
    event in Sphericon.
 

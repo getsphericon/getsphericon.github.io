@@ -27,7 +27,8 @@ both. Renaming a field in Pipedrive starts a new property in Sphericon.
 
 A phone number that Sphericon cannot read is left out, and so is a text longer than 512 bytes.
 
-Choose the fields before the first import. After it, Sphericon reads the changed people every hour.
+Open the connection. Under **Data sync**, open **People**, choose the fields, then **Save import settings** and
+**Start import**. After the import, Sphericon reads the changed people every hour.
 
 ## Marketing consent
 

@@ -11,10 +11,10 @@ The site needs a plan with the Orders and Transactions APIs.
 Core, Plus, Advanced and Commerce Advanced plans in one place and only Commerce Advanced in another, so check
 which permissions your site offers before you count on it.
 
-1. In the site, open the **Developer tools** panel, then **Developer API Keys**, and choose **Generate Key**. In
-   some sites the page is under **Settings → Advanced**. Give the key the **Orders**, **Transactions** and
-   **Contacts** [permissions](https://developers.squarespace.com/commerce-apis/authentication-and-permissions),
-   each **Read Only**. Copy it at once: Squarespace shows it once.
+1. In the site, find **Developer API Keys** and choose **Generate Key**. Give the key the **Orders**,
+   **Transactions** and **Contacts**
+   [permissions](https://developers.squarespace.com/commerce-apis/authentication-and-permissions), each
+   **Read Only**. Copy it at once: Squarespace shows it once.
 2. In Sphericon, open **Settings → Data sources → Add source → Squarespace**. Choose **Add store connection**,
    give the site a name and paste the key.
 
