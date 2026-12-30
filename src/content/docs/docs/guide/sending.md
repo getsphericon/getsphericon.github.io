@@ -222,7 +222,9 @@ holds your accounts with it, and each account holds its senders, the From addres
 
 - **SMTP**: any server that accepts SMTP. [Mailgun](/docs/integrations/mailgun),
   [Postmark](/docs/integrations/postmark), [SendGrid](/docs/integrations/sendgrid),
-  [Resend](/docs/integrations/resend) and [Brevo](/docs/integrations/brevo) are providers of their own,
+  [Resend](/docs/integrations/resend), [Brevo](/docs/integrations/brevo),
+  [Mailjet](/docs/integrations/mailjet), [SMTP2GO](/docs/integrations/smtp2go),
+  [SocketLabs](/docs/integrations/socketlabs) and [Unisender Go](/docs/integrations/unisender-go) are providers of their own,
   which also report bounces and complaints.
 - **Amazon SES**: Amazon SES, or any service that implements the same API, as long as it does. For such a
   service, set **Compatible API endpoint** under **Advanced settings** to its URL; leave it blank for
@@ -235,7 +237,7 @@ provider first and add the domain after. The check comes when a send starts, as 
 
 Bounces and complaints become suppressions only through the sender's hook, set up under **Delivery
 notifications** on the account's page with an inbound adapter (Amazon SES, Postmark, Mailgun, SendGrid,
-Resend or Brevo). An SMTP
+Resend, Brevo, Mailjet, SMTP2GO, SocketLabs or Unisender Go). An SMTP
 sender takes any of them, for a relay that reports in that form. A sender may be saved with no adapter at
 all, in which case **Needs attention** says that no bounce or complaint of its mail comes back: see
 [Bounces and complaints](/docs/guide/deliverability#bounces-and-complaints).
