@@ -11,7 +11,7 @@ Connect an amoCRM or Kommo account to import its contacts and to start Automatio
    accept its terms on technical support first.
 2. On the integration's **Keys and scopes** tab, generate a **long-lived token** and copy it at once: it is
    shown once. It stops working on the date you choose, so replace it before then.
-3. In Sphericon, open **Settings → Data sources → Add source → amoCRM** and add a connection. Enter the
+3. In Sphericon, open **Settings → Integrations → Add integration → amoCRM** and add a connection. Enter the
    **Account address**, such as `example.amocrm.ru` or `example.kommo.com`, and the **Long-lived token**.
 
 ## What is imported

@@ -11,7 +11,7 @@ conversation or a ticket is opened or closed.
 2. Give it the permissions **Read and list users and companies**, **Read conversations** and **Read
    tickets**.
 3. Open **Configure → Authentication** and copy the access token.
-4. In Sphericon, open **Settings → Data sources → Add source → Intercom**. Choose **Add store
+4. In Sphericon, open **Settings → Integrations → Add integration → Intercom**. Choose **Add
    connection**, choose your workspace's region (United States, Europe or Australia) and paste the token.
 
 The token reaches only the conversations that the teammate who installed the app, or last regenerated the

@@ -6,8 +6,8 @@ Everything in the app happens inside a [workspace](/docs/guide/introduction#the-
 The sidebar reads from the top. The workspace's menu shows which workspace you are in: switch to another
 one, listed under the name of its [Organization](#organizations), create one, restore a deleted one or open
 **Team** from it. With a role in an Organization you open its pages from the same menu. Below it are the
-sections, some of them grouped (**People**, **Emails**, **Analytics**), and the navigation ends with **Needs attention** and
-**Settings**; **Settings** has a sidebar of its own. At the foot is your own menu, with **Profile**,
+sections, some of them grouped (**Automations**, **People**, **Content**, **Analytics**, **Activity**), and the
+navigation ends with **Needs attention** and **Settings**; **Settings** has a sidebar of its own. At the foot is your own menu, with **Profile**,
 **Security**, **Docs**, which opens this documentation, and **Sign out**. The header shows the path to the
 page you are on.
 
@@ -16,43 +16,15 @@ page you are on.
 **Overview.** The landing page of a workspace: the setup checklist until the workspace sends its first message,
 recent sends, the period's sending and audience, and revenue once the first order arrives.
 
-**Needs attention.** Open this page from the sidebar, above **Settings**, to see what needs action, such as a sending
-domain that lost its DKIM record, a workspace that sends email but has no postal address, a broadcast on
-hold or a disabled webhook. Without a postal address no marketing email goes out until you set one in
-**Settings → General**. A badge on the sidebar entry counts the items open on the page; with nothing open
-there is no badge. The most urgent item
-comes first and opens when you enter the page. Select another title to open its details and close
-the previous item. The details explain what happened, list the affected objects and link to where
-you can fix the problem when an action is available.
-
-**People.** A group of the pages that describe or select the people a workspace talks to: Contacts, Segments, Topics,
-Tags, Custom fields and the Suppression list.
-
-**Contacts.** Every person the workspace knows, identified or anonymous. Filter by status, tag or the day
-they were created or last changed, open a contact to see its fields, tags and event history, edit custom
-fields, export its data or erase it (owners and admins only, as is importing a file of contacts; see
-[Answering a GDPR request](/docs/guide/gdpr)). See [Tracking visitors and events](/docs/guide/tracking).
-
-**Segments.** Saved rules that select contacts by attributes, tags and behavior. **Preview
-audience** shows how many contacts match right now; membership is always evaluated live. See
-[Segments](/docs/guide/segments).
-
 **Broadcasts.** One-off emails to a segment (or to all active contacts), sent now or scheduled,
 with a test send and a report of recipients, opens and clicks. Unsubscribed and suppressed
 contacts are always excluded. See [Sending email](/docs/guide/sending).
 
-**Tags, Custom fields and Suppression list.** The tags you apply to contacts, the typed
-[custom fields](/docs/guide/tracking#custom-fields) they carry, and the addresses that are never mailed.
-
-**Emails.** A group with **Templates**, **Brand kit** and **Captured messages**.
-
-**Templates.** Reusable email bodies written in MJML with merge tags such as
-`{{ first_name }}`, shared by broadcasts and automations.
-
-**Automations.** Sequences started by an event and run once per contact: send an email, apply or
-remove a tag, wait, post JSON to a URL. An edit is a draft until you publish it; you can also
-deactivate an automation (its API resource reports this as `activityState`), end enrollments early with exit and goal events, read its results and
-revenue, and inspect failed enrollments. See [Sending email](/docs/guide/sending#automations).
+**Automations.** A group with **Automations** and **Rules**. An automation is a sequence started by an event
+and run once per contact: send an email, apply or remove a tag, wait, post JSON to a URL. An edit is a draft
+until you publish it; you can also deactivate an automation (its API resource reports this as
+`activityState`), end enrollments early with exit and goal events, read its results and revenue, and inspect
+failed enrollments. See [Sending email](/docs/guide/sending#automations).
 
 **Rules.** A single reaction to an event, without a sequence: tag the contact, enroll them in an
 automation, record an opt-out or call a URL. Rules are drafted and published like automations and list their firings. A rule on an
@@ -63,22 +35,67 @@ See [Sending email](/docs/guide/sending#rules).
 Each is drafted and published, and has a report of its views, closes and clicks. See
 [On-site forms and banners](/docs/guide/onsite-forms).
 
-**Messages.** Every message the workspace sent or decided not to send, on any channel: those of broadcasts
-and automations, and the single emails your app triggered over the [API](/docs/guide/api). Each shows its
-recipient, delivery status, send time and the error when delivery failed. Narrow the list by kind, channel,
-status, period or address.
+**People.** A group of the pages that describe or select the people a workspace talks to: Contacts, Segments,
+the Suppression list, Tags and Custom fields.
+
+**Contacts.** Every person the workspace knows, identified or anonymous. Filter by status, tag or the day
+they were created or last changed, open a contact to see its fields, tags and event history, edit custom
+fields, export its data or erase it (owners and admins only, as is importing a file of contacts; see
+[Answering a GDPR request](/docs/guide/gdpr)). See [Tracking visitors and events](/docs/guide/tracking).
+
+**Segments.** Saved rules that select contacts by attributes, tags and behavior. **Preview
+audience** shows how many contacts match right now; membership is always evaluated live. See
+[Segments](/docs/guide/segments).
+
+**Tags, Custom fields and Suppression list.** The tags you apply to contacts, the typed
+[custom fields](/docs/guide/tracking#custom-fields) they carry, and the addresses that are never mailed.
+
+**Content.** A group with what messages and forms are made of: **Templates** and **Brand kit**.
+
+**Templates.** Reusable email bodies written in MJML with merge tags such as
+`{{ first_name }}`, shared by broadcasts and automations.
 
 **Analytics.** A group of reports over the last 7, 30 or 90 days or any dates you pick, up to 366 days, each
 compared with as many days just before. Days are counted in the workspace time zone, and a chart of more than
-92 days has a point per week. The reports: email metrics, clicks by link, opens by hour, new people,
-subscribed people, events and recent activity.
+92 days has a point per week. The period you pick stays when you go from one report to another. The group holds:
+
+- **Summary**, the workspace's figures in one place.
+- **Channels**, with a tab for each channel: Email, Telegram, SMS and WhatsApp. The email report links to
+  opens by hour and deliverability.
+- **People**, with the tabs **New**, **Subscribed** and **Recently active**.
+- **Clicks by link**.
+- **Events**, with the tabs **Report** and **Feed**.
+- **Results**, the events you count as what your messages are for, such as a started trial.
+- **Control group**, a share of contacts that receives no marketing message, so that you can see what your
+  marketing adds.
+
+**Activity.** A group with **Messages** and **Live Events**.
+
+**Messages.** The **Sent** tab lists every message the workspace sent or decided not to send, on any channel:
+those of broadcasts and automations, and the single emails your app triggered over the
+[API](/docs/guide/api). Each shows its recipient, delivery status, send time and the error when delivery
+failed. Narrow the list by kind, channel, status, period or address. The **Test inbox** tab holds the messages
+that a [test inbox](/docs/guide/sending#test-inbox) kept instead of delivering them.
 
 **Live Events.** The live feed of events arriving in the workspace, from the tracker, the API and
 Sphericon's own delivery events. Filter by action and open an event to see its properties.
 
+**Needs attention.** Open this page from the sidebar, above **Settings**, to see what needs action, such as a sending
+domain that lost its DKIM record, a workspace that sends email but has no postal address, a broadcast on
+hold or a disabled webhook. Without a postal address no marketing email goes out until you set one in
+**Settings → General**. A badge on the sidebar entry counts the items open on the page; with nothing open
+there is no badge. The most urgent item
+comes first and opens when you enter the page. Select another title to open its details and close
+the previous item. The details explain what happened, list the affected objects and link to where
+you can fix the problem when an action is available.
+
 **Settings.** Configuration of the workspace, described below.
 
 ## Settings
+
+The sidebar of the settings has three headings: **Workspace** (General, Team, Security, Privacy and consent,
+Audit log), **Sending** (Sending providers, Domains, Sending rules, Topics) and **Connect** (Data sources,
+Integrations, AI agents, API access, Webhooks).
 
 **General.** Set the workspace name, its time zone and the postal address that recipients see in every marketing
 email footer. Choose the country first. The form shows the fields that country uses and marks the
@@ -89,15 +106,30 @@ can double-check it.
 You can update the address at any time. You can clear it once no email broadcast is scheduled
 or sending and no active automation has an email send step.
 
-The same page holds the reporting currency and attribution window, the control group, the consent
-statement, the engagement tracking default, the sending rules and the send cap, and lets you leave or
-delete the workspace.
+The same page holds the reporting currency and the attribution window, and lets you leave or delete the
+workspace.
 
 **Team.** Three tabs: **Members** and their [roles](#roles), **Pending invitations**, and **Access**, with
 the invite link and the join domains that admit people who prove an address on them. **Deactivate** takes a
 member's access to this workspace away at once and revokes their personal tokens, agent connections and the
 pending invitations they sent; **Reactivate** brings them back, but not what was revoked. To do it in every
 workspace at once, see [Organizations](#organizations).
+
+**Security.** The requirement that every member uses two-factor authentication (a sign-in with a Passkey meets it, a
+password sign-in needs an authenticator app).
+
+**Privacy and consent.** What the workspace states and requires about consent:
+
+- **Consent statement:** marketing email goes out only after an owner or an admin states that the people on
+  the workspace's list agreed to receive it. A workspace that requires confirmed opt-in is not asked.
+- **[Confirmed opt-in](/docs/guide/deliverability#confirmed-opt-in)** decides whether marketing email goes only
+  to confirmed addresses.
+- **Engagement tracking default** decides whether opens and clicks are tracked for a recipient who has neither
+  granted nor refused it.
+- **Privacy requests** looks up what the workspace holds for an email address or a phone number, and erases it,
+  to answer a GDPR request (see [Answering a GDPR request](/docs/guide/gdpr)).
+
+**Audit log.** The log of changes (an Enterprise feature, with a configurable retention).
 
 **Sending providers.** The services the workspace sends email, SMS and Telegram messages through. **Add
 provider** connects one; a provider's page lists your accounts with it, and an account's page holds its
@@ -111,11 +143,21 @@ broadcast and publishing an automation are refused while the sender's domain is 
 can be saved first. A verified domain without a [DMARC record](/docs/guide/deliverability#dmarc) still sends, and
 **Needs attention** lists it as a degraded item. See [Deliverability and consent](/docs/guide/deliverability).
 
+**Sending rules.** **Frequency caps** set how many marketing messages one recipient gets on a channel in a
+period, and **Sending windows** set the hours in which marketing texts and WhatsApp messages go out. Where
+the platform limits how many messages the workspace sends in 24 hours, its **Send cap** is shown here too.
+
+**Topics.** The subjects a person can leave as a whole, such as "Promotions". See
+[Unsubscribing](/docs/guide/deliverability#unsubscribing).
+
 **Data sources.** Where events and contacts come from. **Website** holds the snippet to paste into the
 `<head>` of your site, the installation status, a test event, identity verification, link identity tokens and
-tracker consent. **Mobile app** shows how to send events from an app. **Add source** connects the other
-sources, such as a shop, a CRM, or Segment and RudderStack. See
-[Tracking visitors and events](/docs/guide/tracking).
+tracker consent. **Mobile app** shows how to send events from an app. Your backend, the HTTP API, on-site
+forms and CSV import are here too. See [Tracking visitors and events](/docs/guide/tracking).
+
+**Integrations.** The outside services that do not send for you: shops, CRMs, ad platforms, and customer data
+platforms such as Segment and RudderStack. **Add integration** opens the catalog. A service's connection has one
+page for its account and for everything it does here.
 
 **AI agents (MCP).** The address to add as a connector in Claude or any MCP client so an agent can
 work in the workspace. Any member can approve the connection, with their password or another proof that it is them; it acts as that
@@ -128,15 +170,6 @@ SQL. It is turned on at the connection of that database, [ClickHouse](/docs/inte
 
 **API access and Webhooks.** API tokens and webhook endpoints. See [API](/docs/guide/api) and
 [Webhooks](/docs/guide/webhooks).
-
-**Security.** The requirement that every member uses two-factor authentication (a sign-in with a Passkey meets it, a
-password sign-in needs an authenticator app).
-
-**Audit log.** The log of changes (an Enterprise feature, with a configurable retention).
-
-**Privacy and consent.** **Privacy requests** looks up what the workspace holds for an email address or a phone
-number, and erases it, to answer a GDPR request (see [Answering a GDPR request](/docs/guide/gdpr)).
-**Confirmed opt-in** decides whether marketing email goes only to confirmed addresses.
 
 ## Roles
 

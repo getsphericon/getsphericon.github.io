@@ -10,7 +10,7 @@ Connect a Tally account to receive the responses to your forms as they are submi
    [**Create API key**](https://developers.tally.so/api-reference/api-keys). Tally shows the key once. It acts
    as the user who creates it and can reach all that user's forms. It stops working if that user leaves the
    organization.
-2. In Sphericon, open **Settings → Data sources → Add source → Tally**. Choose **Add store connection**, give
+2. In Sphericon, open **Settings → Integrations → Add integration → Tally**. Choose **Add connection**, give
    the account a name and paste the key.
 
 ## Prepare the form

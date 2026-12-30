@@ -14,7 +14,7 @@ it.
 1. In Kajabi, open **Settings → Public API**. Under **User API Keys**, copy the **Client ID** and the **Client
    Secret** of the key named after the account's owner. A key made with **Create User API Key** can import
    contacts, but cannot create the webhooks.
-2. In Sphericon, open **Settings → Data sources → Add source → Kajabi**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → Kajabi**. Choose **Add connection** and
    give the site a name.
 
 | Field         | What to enter                                                                              |

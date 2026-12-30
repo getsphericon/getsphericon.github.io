@@ -8,7 +8,7 @@ external API would.
 
 ## Connect
 
-1. Open **Settings → Data sources → Add source → Segment**. Choose **Add connection**,
+1. Open **Settings → Integrations → Add integration → Segment**. Choose **Add connection**,
    name the input (for example, Website) and copy its Key. Sphericon shows the Key only once.
 2. In Segment, add the **Webhooks (Actions)** destination and connect the sources it should receive. Set its URL
    to the one Sphericon shows beside **Segment** (`https://<your Sphericon>/sources/segment`), the
@@ -42,7 +42,7 @@ send the new `email` with the same `userId`.
 
 ## Manage separate inputs
 
-To send events from a second destination, open **Segment** in **Data sources** and choose
+To send events from a second destination, open **Segment** in **Settings → Integrations** and choose
 **Add connection** again. Give the new input its own name and use its Key in that destination.
 Both inputs share visitor identity. Sphericon checks for duplicate message IDs separately for each input.
 

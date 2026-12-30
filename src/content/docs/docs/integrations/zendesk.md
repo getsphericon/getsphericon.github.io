@@ -11,7 +11,7 @@ solved.
    **confidential** client. If you set its allowed scopes, include `users:read`, and `webhooks:read` and
    `webhooks:write` for the ticket events.
 2. Copy the **Identifier** and the **Secret**. Zendesk shows the secret once.
-3. In Sphericon, open **Settings → Data sources → Add source → Zendesk**. Choose **Add store connection** and
+3. In Sphericon, open **Settings → Integrations → Add integration → Zendesk**. Choose **Add connection** and
    enter your subdomain (`example` for `example.zendesk.com`), the identifier and the secret.
 
 The client acts as the person who created it. That person has to stay an administrator.

@@ -11,7 +11,7 @@ import past meetings.
    [create a token](https://developer.calendly.com/docs/authentication/how-to-authenticate-with-personal-access-tokens)
    with the scopes `users:read`, `organizations:read`, `scheduled_events:read`, `webhooks:read` and
    `webhooks:write`. Calendly shows it once.
-2. In Sphericon, open **Settings → Data sources → Add source → Calendly**. Choose **Add store connection**, give
+2. In Sphericon, open **Settings → Integrations → Add integration → Calendly**. Choose **Add connection**, give
    the account a name and paste the token.
 
 **Whose meetings are read depends on whose token it is.** The token of an organization's owner or admin reads

@@ -10,7 +10,7 @@ Connect a Wix site to import its contacts and paid orders and keep both up to da
    [owner or a co-owner](https://dev.wix.com/docs/overview/auth-permissions/authentication-methods), generate a
    key for this site only, with the **Read Contacts** and **Read Orders** permissions. Copy it at once.
 2. Open the site's dashboard and copy its address: the site's ID is the part after `/dashboard/`.
-3. In Sphericon, open **Settings → Data sources → Add source → Wix**. Choose **Add store connection** and give
+3. In Sphericon, open **Settings → Integrations → Add integration → Wix**. Choose **Add connection** and give
    the site a name.
 
 | Field   | What to enter                                 |

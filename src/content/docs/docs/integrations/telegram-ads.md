@@ -21,7 +21,7 @@ You need:
 
 1. Sign in to Telegram Ads as the owner of the advertiser account, open
    [ads.telegram.org/account/api](https://ads.telegram.org/account/api) and copy the access token.
-2. In Sphericon, open **Settings → Ad platforms → Add ad platform** and choose **Telegram Ads**.
+2. In Sphericon, open **Settings → Integrations → Add integration** and choose **Telegram Ads**, then **Add connection**.
 3. Paste the token.
 
 If Sphericon says that something has to be done at the platform first, audiences are not enabled for your account. Ask

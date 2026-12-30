@@ -12,7 +12,7 @@ The lead form needs the **Email** or the **Work Email** question: a lead without
 
 ## Connect
 
-1. In Sphericon, open **Settings → Data sources → Add source → Google Ads lead forms**. Choose **Add store
+1. In Sphericon, open **Settings → Integrations → Add integration → Google Ads lead forms**. Choose **Add
    connection** and give it a name.
 2. Open the connection. Under **Direct callbacks**, choose the pencil beside **Receiving address**. Enter a
    **Webhook key** of your own, a long random value of at least 16 characters, and save.

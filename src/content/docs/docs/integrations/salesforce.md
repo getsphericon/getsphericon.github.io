@@ -14,7 +14,7 @@ You need a Salesforce administrator and an edition with API access.
 2. In the policies of the app, enable the client credentials flow too and choose the user it runs as.
    Sphericon sees what that user sees. Give the user the **API Enabled** permission and read access to
    contacts, leads, the fields to import and **Email Opt Out**.
-3. In Sphericon, open **Settings → Data sources → Add source → Salesforce**. Choose **Add store connection**
+3. In Sphericon, open **Settings → Integrations → Add integration → Salesforce**. Choose **Add connection**
    and give the organization a name.
 
    | Field           | What to enter                                                                          |

@@ -9,7 +9,7 @@ Connect a Jotform account to receive the submissions of your forms as they are m
 1. In Jotform, open **My Account → API**, choose **Create New Key** and
    [give the key **Full Access**](https://www.jotform.com/help/253-how-to-create-a-jotform-api-key/). With
    **Read Access** Sphericon can import past submissions, but cannot create the webhooks that send new ones.
-2. In Sphericon, open **Settings → Data sources → Add source → Jotform**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → Jotform**. Choose **Add connection** and
    give the account a name.
 
 | Field   | What to enter                                                                                                   |

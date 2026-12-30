@@ -6,7 +6,7 @@ Connect a Shopify store to import its customers and paid orders and to receive n
 
 ## Connect
 
-Open **Settings → Data sources → Add source → Shopify**. Choose **Add store connection**, give the store a name and enter its domain.
+Open **Settings → Integrations → Add integration → Shopify**. Choose **Add connection**, give the store a name and enter its domain.
 
 | Field                | What to enter                                                                                                                                 |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ Open **Settings → Data sources → Add source → Shopify**. Choose **Add stor
 
 Every store has a `myshopify.com` address, even with a domain of its own. Find it in the Shopify admin under [**Settings → Domains**](https://admin.shopify.com/settings/domains).
 
-Continue to Shopify, check the store and the permissions, and approve them. Sphericon asks to read customers and orders. To connect another store, open **Shopify** in **Data sources** and choose **Add store connection** again. Each row opens the settings and history of one store.
+Continue to Shopify, check the store and the permissions, and approve them. Sphericon asks to read customers and orders. To connect another store, choose **Add integration → Shopify** and **Add connection** again. Each row opens the settings and history of one store.
 
 If Sphericon says the Shopify app is not configured, ask the Instance operator [to set it up](#for-the-instance-operator).
 

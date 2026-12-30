@@ -15,7 +15,7 @@ which permissions your site offers before you count on it.
    **Transactions** and **Contacts**
    [permissions](https://developers.squarespace.com/commerce-apis/authentication-and-permissions), each
    **Read Only**. Copy it at once: Squarespace shows it once.
-2. In Sphericon, open **Settings → Data sources → Add source → Squarespace**. Choose **Add store connection**,
+2. In Sphericon, open **Settings → Integrations → Add integration → Squarespace**. Choose **Add connection**,
    give the site a name and paste the key.
 
 ## What is imported

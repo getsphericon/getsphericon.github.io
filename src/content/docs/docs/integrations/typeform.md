@@ -9,7 +9,7 @@ consent from each person's own answer.
 
 1. In Typeform, open your account menu, then **Account → Personal tokens** and generate a token with the
    scopes `workspaces:read`, `forms:read`, `responses:read` and `webhooks:write`.
-2. In Sphericon, open **Settings → Data sources → Add source → Typeform**. Choose **Add store
+2. In Sphericon, open **Settings → Integrations → Add integration → Typeform**. Choose **Add
    connection**, paste the token and choose the data center your account keeps its
    responses in. If you belong to several organizations, also enter the **Organization ID**: in Typeform, open the Organization menu,
    **Admin settings**, and copy what follows `/accounts/` in the address bar.

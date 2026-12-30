@@ -14,7 +14,7 @@ domain of its own. The account needs a plan that includes the REST API.
    deal.
 2. Copy the webhook's address up to and including the code, such as `https://example.bitrix24.com/rest/1/code/`.
    Whoever has this address can read and change your CRM, so keep it secret.
-3. In Sphericon, open **Settings → Data sources → Add source → Bitrix24** and add a connection. Paste the
+3. In Sphericon, open **Settings → Integrations → Add integration → Bitrix24** and add a connection. Paste the
    address into **Inbound webhook address**.
 
 If you rename the account's address in Bitrix24, connect it again.

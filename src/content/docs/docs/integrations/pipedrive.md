@@ -9,7 +9,7 @@ Connect a Pipedrive company to import its people and to start Automations when a
 1. In Pipedrive, open your account menu, then **Company settings → Personal preferences → API**, and copy
    your personal API token. The token sees what its user sees, so take it from a user who can see every
    person and deal.
-2. In Sphericon, open **Settings → Data sources → Add source → Pipedrive**. Choose **Add store connection**,
+2. In Sphericon, open **Settings → Integrations → Add integration → Pipedrive**. Choose **Add connection**,
    give the company a name and paste the token.
 
 ## What is imported

@@ -13,7 +13,7 @@ The site needs Product Catalog 2.0.
    [add an API key](https://www.chargebee.com/docs/billing/2.0/site-configuration/api_keys) of the type
    **Read-Only Key**. Choose the read-only key for **All**, or a **Restricted** one that may read both
    transactional data and your product catalog.
-2. In Sphericon, open **Settings → Data sources → Add source → Chargebee**. Choose **Add store connection** and
+2. In Sphericon, open **Settings → Integrations → Add integration → Chargebee**. Choose **Add connection** and
    give the site a name.
 
 | Field             | What to enter                                                                 |

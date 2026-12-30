@@ -14,7 +14,7 @@ receive conversation events. The app you create acts as you.
    [**Create My App**](https://developer.helpscout.com/mailbox-api/overview/authentication/). The form asks for
    a redirection URL, which Sphericon does not use: enter any address of yours.
 2. Copy the **App ID** and the **App Secret**.
-3. In Sphericon, open **Settings → Data sources → Add source → Help Scout**. Choose **Add store connection**,
+3. In Sphericon, open **Settings → Integrations → Add integration → Help Scout**. Choose **Add connection**,
    give the account a name and enter both values.
 
 ## What is imported

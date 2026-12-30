@@ -19,7 +19,7 @@ Your store needs:
    an administrator or shop manager. Set the permissions to **Read/Write**: receiving orders creates webhooks,
    which needs write access.
 2. Copy the consumer key (`ck_…`) and the consumer secret (`cs_…`). WooCommerce shows them once.
-3. In Sphericon, open **Settings → Data sources → Add source → WooCommerce**. Choose **Add store
+3. In Sphericon, open **Settings → Integrations → Add integration → WooCommerce**. Choose **Add
    connection**, enter the store's address, such as `https://example.com` or `https://example.com/shop`, and
    paste both values.
 

@@ -33,7 +33,7 @@ without `act_`.
 
 ## Connect
 
-1. In Sphericon, open **Settings → Ad platforms → Add ad platform** and choose **Meta Ads**.
+1. In Sphericon, open **Settings → Integrations → Add integration** and choose **Meta Ads**, then **Add connection**.
 2. Enter the ad account ID, with or without `act_`, and the access token.
 
 If Sphericon says that something has to be done at Meta first, check that the terms are accepted and that the ad

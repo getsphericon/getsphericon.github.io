@@ -9,7 +9,7 @@ import past bookings. Only the hosted Cal.com at `cal.com` is supported, not an 
 
 1. In Cal.com, open **Settings**, find **API keys** and [create a key](https://cal.com/help/api-keys). It starts
    with `cal_`. Cal.com shows it once.
-2. In Sphericon, open **Settings → Data sources → Add source → Cal.com**. Choose **Add store connection**, give
+2. In Sphericon, open **Settings → Integrations → Add integration → Cal.com**. Choose **Add connection**, give
    the account a name and paste the key.
 
 **Choose when the key expires.** By default a Cal.com key works for 30 days, and for a year at most. Create a

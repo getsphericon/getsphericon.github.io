@@ -12,7 +12,7 @@ paid.
    with the token type **V2/V3 API token**. Set the **Customers** and **Orders** scopes to **read-only**. No
    other scope is needed.
 2. Copy the access token at once: BigCommerce shows it once. Copy the API path shown with it too.
-3. In Sphericon, open **Settings → Data sources → Add source → BigCommerce**. Choose **Add store connection**
+3. In Sphericon, open **Settings → Integrations → Add integration → BigCommerce**. Choose **Add connection**
    and give the store a name.
 
 | Field        | What to enter                                                                                                                              |

@@ -11,7 +11,7 @@ twice.
 ## Connect
 
 1. In CloudPayments, open the settings of your site and copy its **Public ID** and **API Secret**.
-2. In Sphericon, open **Settings → Data sources → Add source → CloudPayments** and add a connection with both.
+2. In Sphericon, open **Settings → Integrations → Add integration → CloudPayments** and add a connection with both.
 
 People are matched by email address. Pass the payer's address with each payment: a payment without one is not
 recorded.

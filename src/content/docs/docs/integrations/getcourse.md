@@ -8,7 +8,7 @@ Connect a GetCourse account to import its users and paid orders.
 
 1. In GetCourse, open the account settings, then **API**, and create a **secret key**. The API needs a paid
    plan.
-2. In Sphericon, open **Settings → Data sources → Add source → GetCourse** and add a connection. Enter the
+2. In Sphericon, open **Settings → Integrations → Add integration → GetCourse** and add a connection. Enter the
    **Account name**, which is `example-school` for `example-school.getcourse.ru`, and the **Secret key**.
 
 An account whose `getcourse.ru` address leads on to a domain of its own cannot be connected.

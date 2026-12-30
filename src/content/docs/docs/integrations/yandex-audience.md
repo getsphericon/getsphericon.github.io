@@ -16,7 +16,7 @@ to these people, or to keep ads away from them.
 
 ## Connect
 
-1. Open **Settings → Ad platforms → Add ad platform** and choose **Yandex Audience**.
+1. Open **Settings → Integrations → Add integration** and choose **Yandex Audience**, then **Add connection**.
 2. Enter your Yandex login and continue to Yandex.
 3. Sign in as that login and allow access. If Yandex signs you in as someone else, Sphericon refuses the account.
 

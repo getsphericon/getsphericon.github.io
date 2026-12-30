@@ -20,7 +20,7 @@ changes or is canceled, and a payment succeeds or fails. Paddle Classic is not s
    | Notification settings | Read and write | To create the destination that sends the events |
 
    Without the last two, customers can be imported but events cannot be turned on. Paddle shows the key once.
-2. In Sphericon, open **Settings → Data sources → Add source → Paddle**. Choose **Add store connection**, give
+2. In Sphericon, open **Settings → Integrations → Add integration → Paddle**. Choose **Add connection**, give
    the account a name and paste the key.
 
 The key starts with `pdl_live_apikey_`. A key of a [sandbox](https://developer.paddle.com/sdks/sandbox) starts

@@ -14,12 +14,14 @@ same page. The secret is shown for a short time only, so save it at once.
 A lead form asks for a name and a phone number by default. Add the email question to reach people by email
 too.
 
+## Connect
+
+In Sphericon, open **Settings → Integrations → Add integration → VK Ads** and choose **Add connection**. Give it a
+name, and enter the client ID and the client secret.
+
 ## Receive leads
 
-1. In Sphericon, open **Settings → Data sources → Add source → VK Ads** and add a connection. Give it a
-   name, and enter the client ID and the client secret.
-2. Open the connection. Under **Data sync**, open **Leads**, choose **Save import settings**, then **Start
-   import**.
+Open the connection. Under **Data sync**, open **Leads**, choose **Save import settings**, then **Start import**.
 
 VK Ads has no webhook for leads, so Sphericon reads the new ones every five minutes.
 
@@ -64,10 +66,8 @@ You need:
 
 An owner or an admin of the Workspace can turn it on:
 
-1. If the account is not connected yet, open **Settings → Ad platforms → Add ad platform → VK Ads**, and enter the
-   client ID and the client secret.
-2. Open the Segment and its **Ads** tab, and choose **Turn on ad audience**.
-3. Choose the connection, confirm that these people may be passed on to VK Ads for advertising, and turn it on.
+1. Open the Segment and its **Ads** tab, and choose **Turn on ad audience**.
+2. Choose the connection, confirm that these people may be passed on to VK Ads for advertising, and turn it on.
 
 The audience appears in VK Ads under the name of your Segment with a few characters added. Choose it there in your
 ad groups.
