@@ -51,7 +51,7 @@ scope. Changes made in Sphericon are not written back to HubSpot.
 
 ## If an import stops
 
-- **Invalid credentials**: the key was deleted or rotated. Paste the current one.
-- **Permission denied**: the key lacks a scope from the table above.
-- **Setup required**: no active subscription type has the name you entered, or several do. Check the
-  name in HubSpot.
+- **The service rejected the authorization.** The key was deleted or rotated. Paste the current one.
+- **The account lacks a permission this stream needs.** The key lacks a scope from the table above.
+- **The service needs more setup for this stream.** No active subscription type has the name you entered,
+  or several do. Check the name in HubSpot.

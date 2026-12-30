@@ -41,8 +41,8 @@ changes nothing. Changes made in Sphericon are not written back to Pipedrive.
 
 ## Deal events
 
-Set a webhook password, a long random value of your own, and turn on **Deals**. Sphericon creates the
-webhook in Pipedrive for you. The token's user needs permission to manage webhooks.
+Open the connection. Set a webhook password, a long random value of your own. Then, under **Subscriptions**,
+choose **Subscribe** for **Deals**. Sphericon creates the webhook in Pipedrive for you. The token's user needs permission to manage webhooks.
 
 | Event                | When                                |
 | -------------------- | ----------------------------------- |
