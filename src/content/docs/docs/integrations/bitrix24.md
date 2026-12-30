@@ -24,16 +24,16 @@ If you rename the account's address in Bitrix24, connect it again.
 Under **Data sync**, open **Contacts**, choose the fields, then **Save import settings** and **Start import**. After
 the import, Sphericon reads the changed contacts every hour.
 
-| In Bitrix24                    | In Sphericon                                                                  |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| First email address, names     | The same fields of the Contact                                                |
-| Phone                          | The phone                                                                     |
-| Owner, source, contact type    | Their IDs and codes, as properties of the Contact                             |
-| Your own contact fields        | `custom.<label>_<end of the field's code>`, such as `custom.lead_source_044129` |
+| In Bitrix24                 | In Sphericon                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
+| First email address, names  | The same fields of the Contact                                                                    |
+| Phone                       | The phone                                                                                         |
+| Owner, source, contact type | Their IDs and codes, as properties of the Contact                                                 |
+| Your own contact fields     | `bitrix24.custom.<label>_<end of the field's code>`, such as `bitrix24.custom.lead_source_044129` |
 
 Only Latin letters and digits of a label are kept: one in another alphabet becomes `field`, such as
-`custom.field_044129`. Renaming a field in Bitrix24 can start a new property in Sphericon. Files and texts longer
-than 512 bytes are left out.
+`bitrix24.custom.field_044129`. Renaming a field in Bitrix24 can start a new property in Sphericon. Files and
+texts longer than 512 bytes are left out.
 
 A phone number without a country code is left out. A person without an email address is imported too.
 

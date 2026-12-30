@@ -14,7 +14,7 @@ Connect a HubSpot account to import its contacts and keep them up to date.
    | `crm.schemas.contacts.read`      | Read the names of the contact properties                    |
    | `communication_preferences.read` | Optional: read who subscribed to your marketing email       |
 
-2. In Sphericon, open **Settings → Data sources → Add source → HubSpot**. Choose **Add connection**,
+2. In Sphericon, open **Settings → Data sources → Add source → HubSpot**. Choose **Add store connection**,
    give the account a name and paste the key.
 
 To replace the key, rotate it in HubSpot and paste the new one into the same connection. Sphericon
@@ -22,13 +22,13 @@ recognizes the account by its Hub ID, so its contacts and history stay.
 
 ## What is imported
 
-| In HubSpot                    | In Sphericon                                                  |
-| ----------------------------- | ------------------------------------------------------------- |
-| Email, first and last name    | The same fields of the Contact                                |
-| Phone, or mobile phone        | The phone, a number in international format first, such as `+14155550100` |
-| Lifecycle stage               | `custom.lifecyclestage`                                       |
-| Contact owner                 | `custom.hubspot_owner_id`, the owner's ID                     |
-| Your own contact properties   | `custom.<property name>`                                      |
+| In HubSpot                  | In Sphericon                                                              |
+| --------------------------- | ------------------------------------------------------------------------- |
+| Email, first and last name  | The same fields of the Contact                                            |
+| Phone, or mobile phone      | The phone, a number in international format first, such as `+14155550100` |
+| Lifecycle stage             | `hubspot.custom.lifecyclestage`                                           |
+| Contact owner               | `hubspot.custom.hubspot_owner_id`, the owner's ID                         |
+| Your own contact properties | `hubspot.custom.<property name>`                                          |
 
 A phone number that Sphericon cannot read is left out, and so is a text longer than 1,024 bytes.
 

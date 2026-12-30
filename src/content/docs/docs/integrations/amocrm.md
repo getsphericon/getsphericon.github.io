@@ -18,16 +18,16 @@ Connect an amoCRM or Kommo account to import its contacts and to start Automatio
 
 Under **Data sync**, open **Contacts**, choose the fields, then **Save import settings** and **Start import**.
 
-| In amoCRM                    | In Sphericon                                                           |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| First email address, names   | The same fields of the Contact                                         |
-| Phone                        | The phone                                                              |
-| Owner                        | The owner's ID, as a property of the Contact                           |
-| Tags                         | A property of the Contact                                              |
-| Your own contact fields      | `custom.<code or name>_<field ID>`, such as `custom.position_1003`     |
+| In amoCRM                  | In Sphericon                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| First email address, names | The same fields of the Contact                                                   |
+| Phone                      | The phone                                                                        |
+| Owner                      | The owner's ID, as a property of the Contact                                     |
+| Tags                       | A property of the Contact                                                        |
+| Your own contact fields    | `amocrm.custom.<code or name>_<field ID>`, such as `amocrm.custom.position_1003` |
 
-A name in another alphabet than Latin becomes `field`, such as `custom.field_1004`. Dates, files, fields made
-of several parts and texts longer than 512 bytes are left out.
+A name in another alphabet than Latin becomes `field`, such as `amocrm.custom.field_1004`. Dates, files, fields
+made of several parts and texts longer than 512 bytes are left out.
 
 A phone number without a country code is left out. A person without an email address is imported too.
 
