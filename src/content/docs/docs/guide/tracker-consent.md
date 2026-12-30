@@ -61,6 +61,11 @@ the time of each call did not allow them. Calls made while waiting for the visit
 After a grant, send the current page view as shown above and track new activity from that point
 forward.
 
+While the page is visible, the tracker reads the Workspace policy again about once a minute. Calls
+made under a grant while it waits for the answer, or in a hidden tab, are held in page memory, at
+most 100 of them. They are sent once the new answer still permits tracking, each event with the time
+of its call. A withdrawal or a full page load drops them.
+
 ## Cookiebot
 
 Map Cookiebot's statistics category to Tracker consent if that category covers your Sphericon
