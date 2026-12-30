@@ -435,6 +435,14 @@ Choose the adapter on the sender and set up the webhook as the guide describes:
 [Resend](/docs/integrations/resend#connect-delivery-reports) or
 [Brevo](/docs/integrations/brevo#connect-delivery-reports).
 
+### Mailjet, SMTP2GO, SocketLabs and Unisender Go (`mailjet`, `smtp2go`, `socketlabs`, `unisender-go`)
+
+These work the same way: see the guide of
+[Mailjet](/docs/integrations/mailjet#connect-delivery-reports),
+[SMTP2GO](/docs/integrations/smtp2go#connect-delivery-reports),
+[SocketLabs](/docs/integrations/socketlabs#connect-delivery-reports) or
+[Unisender Go](/docs/integrations/unisender-go#connect-delivery-reports). Mailjet and SMTP2GO report no delays.
+
 ### Any other sender
 
 There is no inbound adapter for a format of your own: callbacks are read only in the
