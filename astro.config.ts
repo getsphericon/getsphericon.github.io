@@ -155,6 +155,7 @@ export default defineConfig({
             { label: 'Zendesk', link: '/docs/integrations/zendesk' },
             { label: 'Intercom', link: '/docs/integrations/intercom' },
             { label: 'Help Scout', link: '/docs/integrations/help-scout' },
+            { label: 'Usedesk', link: '/docs/integrations/usedesk' },
             { label: 'Judge.me', link: '/docs/integrations/judge-me' },
             { label: 'Typeform', link: '/docs/integrations/typeform' },
             { label: 'Tilda', link: '/docs/integrations/tilda' },
