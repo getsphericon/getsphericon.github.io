@@ -4,9 +4,9 @@ title: "Ad spend"
 
 A workspace keeps what its ad campaigns spent beside its [orders](/docs/guide/tracking#orders-and-revenue),
 a row for each campaign and day, so that the cost of your Google Ads or Meta Ads campaigns is in the same place
-as what your shop sold. You add it by hand, from a CSV file or through the API. Find it under
-**Analytics → Ad spend**, where you can search by campaign and filter by origin: **Entered by hand**, **File**
-or **API**.
+as what your shop sold. A [connection of Google Ads](#read-spend-from-google-ads) reads it for you, and for any
+platform you add it by hand, from a CSV file or through the API. Find it under **Analytics → Ad spend**, where you
+can search by campaign and filter by origin: **Entered by hand**, **File**, **API** or **Connection**.
 
 The [campaign report](/docs/guide/campaign-report) shows it beside the orders each campaign brought.
 
@@ -15,6 +15,79 @@ Every member can read ad spend. Only owners and admins add, change and delete it
 Each row holds the day, the campaign's name, ID or both, the amount spent and its currency. An ad account,
 impressions and clicks are optional. An empty number of impressions or clicks means unknown, not zero.
 Currencies are not converted: each amount stays in the currency you gave.
+
+## Read spend from Google Ads
+
+A [connection of Google Ads](/docs/integrations/google-ads#read-what-campaigns-spent) can read what your campaigns
+spent each day. It is off until you turn it on: open the connection and, under **Ad spend**, press **Turn on**.
+It takes both the permission to manage integrations and the permission to change ad spend, which owners and
+admins have. Every member can see where the reading stands.
+
+The connected account needs at least the **Read only** right in Google Ads, and your Google Cloud project needs
+[a setup of its own](/docs/integrations/google-ads#read-what-campaigns-spent). When the right is missing, a read
+fails with **The connected account may not read reports** and names it. **Test connection** shows
+**Permission to read ad spend** as unavailable; it shows the same while the Google Cloud project is not set up.
+Ad audiences on the connection go on either way.
+
+### What is read
+
+- **The history comes first**: the last 1,095 days, which is three years.
+- **Then the last 30 days are read again each day**, since Google corrects its figures. A corrected figure
+  replaces the old one, and a campaign and day that Google no longer reports goes to zero.
+- **A day is the ad account's own**, by its time zone.
+
+The rows have the origin **Connection**. You can select and delete them, but a later read of the same days brings
+them back.
+
+### Spend you already have
+
+A read may meet spend that was entered by hand, imported from a file or sent through the API for the same
+campaigns and days. It then waits for your choice, so that nothing is counted twice, and the connection's page
+shows each place that holds such spend: its origin and ad account. Choose one:
+
+- **Replace older spend** deletes that spend, and spend given there later for days the connection still reads.
+  An entry by hand is deleted whole, with every day of its period.
+- **Keep both and add them up** keeps it, and both count.
+
+Your choice holds for the places listed. When a later read meets spend in another place, it waits and asks about
+that one too.
+
+### When a read fails
+
+The connection's page says why the last read failed and, where it can, what to do. **Recent reads** lists the
+reads of the last 30 days, and [**Needs attention**](/docs/guide/app) tells you about a reading that waits for
+your choice or needs your help. What was read before stays, and Sphericon tries again by itself. Press
+**Read now** after you fix the cause, or to get the latest figures.
+
+**Turn off** stops the reading. The spend it read stays and is no longer corrected. It also stays when the connection
+is paused or deleted. If you turn the reading on again, it reads the history again over the same rows and asks
+again about spend you have elsewhere.
+
+### Through the API
+
+The paths start with `/connections/{connectionId}/ad-spend-reading`.
+
+| Operation               | MCP tool                            | Scopes                                  |
+| ----------------------- | ----------------------------------- | --------------------------------------- |
+| `GET …`                 | `ad_spend_readings_get`             | `integrations:read`, `ad_spend:read`    |
+| `POST …/turn-on`        | `ad_spend_readings_turn_on`         | `integrations:write`, `ad_spend:write`  |
+| `POST …/settle-overlap` | `ad_spend_readings_settle_overlap`  | `integrations:write`, `ad_spend:write`  |
+| `POST …/read`           | `ad_spend_readings_read`            | `integrations:write`, `ad_spend:write`  |
+| `POST …/turn-off`       | `ad_spend_readings_turn_off`        | `integrations:write`, `ad_spend:write`  |
+| `GET …/sync-runs`       | `ad_spend_readings_list_sync_runs`  | `integrations:write`                    |
+
+While a reading waits, `GET` answers the state `overlap` and lists the places in `overlap`. Send every one of
+them as `places` to `…/settle-overlap`, with the `choice` `replace` or `add`:
+
+```sh
+curl https://sphericon.example.com/api/connections/$CONNECTION_ID/ad-spend-reading/settle-overlap \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"places":[{"origin":"file","accountId":null}],"choice":"replace"}'
+```
+
+If the read waits for other places by then, it answers `409`: read them again. `…/read` also answers `409`
+while the reading waits or the connection is paused.
 
 ## Add spend by hand
 
@@ -124,3 +197,6 @@ Rows of different origins and ad accounts stand side by side and add up. If you 
 import, it counts twice. The app warns you when another origin or ad account already holds spend of the
 campaign on those days: in the check of a file, and when you save an entry, where **Save anyway** keeps it.
 The API gives no such warning.
+
+A [connection that reads Google Ads](#spend-you-already-have) is the one origin that can replace what you gave.
+If you chose **Replace older spend** for a place, its next read of those days deletes what you add there.

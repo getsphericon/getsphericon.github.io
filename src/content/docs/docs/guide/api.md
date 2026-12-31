@@ -124,7 +124,7 @@ Its operations are under `/organizations/{organizationId}`, with the errors, pag
 | Privacy             | `/privacy-erasures`, `/privacy-data-exports`, `/contacts/{id}/data-exports`, `/visitors/{visitorId}`, `/destination-lookups` |
 | Custom fields, tags | `/custom-fields`, `/tags`                                                                            |
 | Events              | `/events`, `/events/{eventId}`, `/events/actions`, `/events/properties`                              |
-| Ad spend            | `/ad-spend`, `/ad-spend/batch`, `/ad-spend/{id}`                                                     |
+| Ad spend            | `/ad-spend`, `/ad-spend/batch`, `/ad-spend/{id}`, `/connections/{id}/ad-spend-reading`                |
 | Segments            | `/segments`, `/segments/preview`                                                                     |
 | Templates           | `/templates`                                                                                         |
 | Images              | `/images`, `/images/{id}`                                                                            |

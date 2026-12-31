@@ -3,7 +3,7 @@ title: "Google Ads"
 ---
 
 Keep a Customer Match list of Google Ads in step with a Segment in Sphericon, to reach these people with ads or to
-leave them out.
+leave them out. The same connection can also [read what your campaigns spent](#read-what-campaigns-spent).
 
 ## Before you start
 
@@ -48,6 +48,22 @@ not process those of the European Economic Area unless you state that they agree
 and to personalized ads. Sphericon states nothing by default, and these people are then left out by
 Google. The statement covers every list sent through this connection, so choose it only if every person in them gave
 both consents.
+
+## Read what campaigns spent
+
+A connection can read each campaign's spend into [Ad spend](/docs/guide/ad-spend#read-spend-from-google-ads).
+Beside the setup above, do this:
+
+1. In the same Google Cloud project, enable the **Google Ads API**.
+2. On the overview page of the Google Ads API, apply for **Explorer access**. A new project has Test access,
+   which reads test accounts only.
+3. Make sure the service account has at least **Read only** access in Google Ads. The **Standard** access that
+   audiences need is enough.
+4. Connect the customer ID of an account that runs ads. A manager account has no spend of its own, so connect
+   each account under it.
+
+Then open the connection and, under **Ad spend**, press **Turn on**. Removed and paused campaigns are read too,
+since they spent money.
 
 ## Turn on an Ad audience
 
