@@ -218,7 +218,7 @@ be replaced but not taken out.
 Sign in to the database as `analyst` and ask for the people the feed has brought:
 
 ```sql
-SELECT id, created_at, source FROM feed.contacts ORDER BY id LIMIT 10;
+SELECT id, created_at, created_via FROM feed.contacts ORDER BY id LIMIT 10;
 ```
 
 The tables appear with the first load and grow while it runs. If they do not, the connection's page says what stands in
