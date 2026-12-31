@@ -128,7 +128,8 @@ SHOW GRANTS FOR feed;
 | Name                                                                         | What it is                                                     |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `events`                                                                     | A table                                                        |
-| `contacts`, `orders`, `order_movements`, `broadcasts`, `automations`, `tags` | Views that show the newest version of each row                 |
+| `contacts`, `orders`, `order_movements`, `broadcasts`, `automations`, `tags`, `ad_spend` | Views that show the newest version of each row     |
+| `campaign_spend`                                                             | [Ad spend with its campaign](/docs/guide/warehouse-feed#spend-by-campaign) |
 | `message_clicked`, `email_opened` and [the others](/docs/guide/warehouse-feed#the-views) | Views of the events of one action                  |
 | Any name with two underscores, such as `orders__internal`                    | Not for reading: the feed's own tables, which come and go      |
 

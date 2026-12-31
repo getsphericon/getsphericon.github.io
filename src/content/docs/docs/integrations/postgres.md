@@ -276,8 +276,9 @@ REVOKE feed, feed2 FROM CURRENT_USER;
 
 | Name                                                                                     | What it is                                                     |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `events`, `contacts`, `orders`, `order_movements`, `broadcasts`, `automations`, `tags`   | The [tables of the feed](/docs/guide/warehouse-feed#the-tables), each row once and in its newest version |
+| `events`, `contacts`, `orders`, `order_movements`, `broadcasts`, `automations`, `tags`, `ad_spend` | The [tables of the feed](/docs/guide/warehouse-feed#the-tables), each row once and in its newest version |
 | `message_clicked`, `email_opened` and [the others](/docs/guide/warehouse-feed#the-views) | The events of one action                                       |
+| `campaign_spend`                                                                         | [Ad spend with its campaign](/docs/guide/warehouse-feed#spend-by-campaign) |
 | Any name with two underscores, such as `events__internal`                                | Not for reading: the feed's own tables, which come and go      |
 
 All the names you read are views. Write them with the schema, as in `feed.events`, or run `SET search_path TO feed;` first.

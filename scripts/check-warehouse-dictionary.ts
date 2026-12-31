@@ -69,12 +69,6 @@ for (const row of lines(found(message('WarehouseRow'), /oneof row \{\n([\s\S]*?)
   tables.set(found(option.exec(body)?.[0] ?? '', /name: "(\w+)"/, `the table of ${row}`), columns)
 }
 
-// Tables of the contract that no release of the app fills yet. The page gains one with the release that does, and
-// its name leaves this list then.
-for (const name of ['ad_spend']) {
-  if (!tables.delete(name)) throw new Error(`the contract has no table ${name}: take it off the list of tables not filled yet`)
-}
-
 // The views. What viewOf of views.go does is repeated here: when that line of it changes, read it again.
 
 const propertyTypes = {
