@@ -23,6 +23,7 @@ They are not the contact's **Created via**, which says how the record came to ex
   automation.
 - **The CSV export** of contacts has **First source** and **Last source** columns to choose. Each adds a column per
   field, such as `firstSource.kind` and `lastSource.campaignName`.
+- **Conditions** can test them. See [Find contacts by source](#find-contacts-by-source).
 - **The API and MCP** return them on every contact, and the
   [data export of one contact](/docs/guide/gdpr#access-request-export-one-contact) includes them. See
   [In the API](#in-the-api).
@@ -92,6 +93,42 @@ Add any other payment page or site of yours, such as a checkout on a second doma
 
 A change to this list or to the Link identity sites recounts the sources of all your contacts, earlier visits
 included.
+
+## Find contacts by source
+
+A condition can test the first or the last source. It works in four places: a
+[segment](/docs/guide/segments), a rule, an automation's branch and its wait for event.
+
+Choose the field by its position, such as **Last source: kind** or **First source: campaign name**:
+
+- **kind**: **is** or **is not** one of [the kinds](#kinds-of-source), or **is known** or **is unknown**;
+- **campaign ID**, **campaign name**, **UTM source**, **UTM medium**, **UTM term**, **UTM content** and
+  **referring page**: **is**, **is not**, **contains**, **begins with**, **is set** or **is not set**.
+
+**contains** ignores letter case. The other comparisons do not, so `Google` is not `google`. The referring page is
+compared as the whole address without its query, such as `https://news.example.com/post`, so test for a site with
+**contains** `news.example.com`.
+
+**Unknown is not direct here either.** A contact whose source is unknown matches **is unknown**, but neither
+**is Direct** nor **is not Direct**. The same holds for a detail the source does not have: it matches
+**is not set**, and fails **is not**. To include these contacts, put the test in a group and choose
+**Negate group**: the negation of **Last source: kind** is **Paid search** matches every other kind and unknown.
+
+For example, to find contacts an ad brought who have not bought, require all of:
+
+1. any of **Last source: kind** is **Paid search**, is **Paid social** or is **Other ads**;
+2. **Number of Orders** at most 0.
+
+A rule, a branch or a wait for event that runs on an ad platform's lead reads sources that already count that lead.
+The same goes for a form: the condition sees the visits the form has just tied to the contact.
+
+In the API, the tests are of the `kind` `source`, with a `position` (`first` or `last`) and a `test`, and
+`sourceDetail`, which also names a `detail`: `campaignId`, `campaignName`, `utmSource`, `utmMedium`, `utmTerm`,
+`utmContent` or `referrer`.
+
+```json
+{"kind":"source","position":"last","test":{"kind":"text","operator":"eq","value":"paid_search"}}
+```
 
 ## Tag your ad links
 

@@ -17,6 +17,8 @@ look at:
   the segment.
 - **Tags**: whether the contact has a tag or not. A tag name matches across Unicode forms and
   case: `VIP` and `vip`, or a composed and a decomposed accent, are one tag.
+- **Sources**: what brought the contact first or last, such as an ad or a search. See
+  [Find contacts by source](/docs/guide/contact-sources#find-contacts-by-source).
 - **Events**: whether the contact did, or did not do, something, or did it at least or at most
   N times, optionally within the last N days. Because delivery facts are events, you can target on `email.opened` or `message.clicked`
   the same way. An open is a weak signal, so build on clicks where you can: see
@@ -58,6 +60,8 @@ every contact, and a condition that names a property the API does not declare is
 | `customField`        | A custom field of the workspace          | `key` and a `test`, of the kinds its type takes                                         |
 | `channelState`       | The contact's state on a channel         | `channel`, `operator` (`is`, `isNot`), `states`                                         |
 | `engagementTracking` | The engagement tracking consent          | `channel` and a `test`                                                                  |
+| `source`             | The kind of the first or last source     | `position` (`first`, `last`) and a `test`                                               |
+| `sourceDetail`       | A detail of the first or last source     | `position`, `detail` and a `test`; see [contact sources](/docs/guide/contact-sources#find-contacts-by-source) |
 | `event`              | How many times the contact did something | `selection`, `operator` (`atLeast`, `atMost`), `times`, optional `withinDays` and `filter` |
 | `order`              | The contact's Orders                     | a `test` with a `measure`: `count`, `revenue` or `last`                                 |
 | `group`              | Nested entries                           | `combinator`, optional `not`, `entries`                                                 |
