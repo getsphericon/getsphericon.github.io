@@ -179,6 +179,8 @@ as one without a `utm_id`, and no contact gets a campaign of that name.
 
 `GET /analytics/ad-links` (MCP: `ad_links_get`) returns the suffixes and the same figures.
 
+The [campaign report](/docs/guide/campaign-report) shows what the tagged campaigns cost and brought.
+
 ## Changes over time
 
 - **Contacts from before the upgrade** have no sources at first. A contact gets them, from its earlier visits and

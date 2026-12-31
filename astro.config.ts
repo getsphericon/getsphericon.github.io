@@ -81,6 +81,7 @@ export default defineConfig({
             { label: 'Connect a consent banner', link: '/docs/guide/tracker-consent' },
             { label: 'Contact sources', link: '/docs/guide/contact-sources' },
             { label: 'Ad spend', link: '/docs/guide/ad-spend' },
+            { label: 'Campaign report', link: '/docs/guide/campaign-report' },
             { label: 'On-site forms and banners', link: '/docs/guide/onsite-forms' },
             { label: 'Segments', link: '/docs/guide/segments' },
             { label: 'Sending email', link: '/docs/guide/sending' },
