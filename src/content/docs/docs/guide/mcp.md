@@ -116,7 +116,7 @@ are those of a workspace connection.
 | Consent              | `contact_consents_get`, `destination_lookups_create`, `unsubscribes_*`, `suppressions_*`, `confirmations_*`, `engagement_tracking_*`, `topics_*` |
 | Privacy requests     | `contact_data_exports_create`, `privacy_data_exports_create`, `privacy_erasures_create`, `visitors_delete`                              |
 | Events               | `events_record`, `events_list`, `events_get`, `events_actions_list`, `events_properties_list`                                           |
-| Ad spend             | `ad_spend_list`, `ad_spend_upsert_batch`, `ad_spend_delete` (see [Ad spend](/docs/guide/ad-spend))       |
+| Ad spend             | `ad_spend_list`, `ad_spend_upsert_batch`, `ad_spend_delete`, `ad_spend_readings_*` (see [Ad spend](/docs/guide/ad-spend)) |
 | Segments             | `segments_*`, `segment_versions_*`, `segment_uses_list`                                                                                 |
 | Writing mail         | `templates_*`, `images_list`, `images_get`, `brand_get`, `email_schema`, `email_lint_reports_create`                                    |
 | Broadcasts           | `broadcasts_list` for every channel, then `email_broadcasts_*`, `sms_broadcasts_*` and `telegram_broadcasts_*`                          |
