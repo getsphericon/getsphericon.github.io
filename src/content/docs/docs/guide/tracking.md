@@ -536,3 +536,5 @@ not true.
   click it counts in revenue alone.
 
 See [API](/docs/guide/api) for tokens and the other endpoints.
+
+To keep what your campaigns spent beside these orders, see [Ad spend](/docs/guide/ad-spend).
