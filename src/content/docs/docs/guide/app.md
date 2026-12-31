@@ -66,6 +66,7 @@ compared with as many days just before. Days are counted in the workspace time z
 - **Clicks by link**.
 - **Events**, with the tabs **Report** and **Feed**.
 - **Results**, the events you count as what your messages are for, such as a started trial.
+- [**Ad spend**](/docs/guide/ad-spend), a list of what your ad campaigns spent, by campaign and day.
 - **Control group**, a share of contacts that receives no marketing message, so that you can see what your
   marketing adds.
 
@@ -180,9 +181,11 @@ the API and over MCP, and the app hides the controls a role cannot use.
 | ---------------------------------------------------------------------------------------- | :---: | :---: | :----: |
 | Contacts, segments, tags, templates, broadcasts, automations, rules and sending          |   ✓   |   ✓   |   ✓    |
 | Read the suppression list                                                                |   ✓   |   ✓   |   ✓    |
+| Read ad spend                                                                            |   ✓   |   ✓   |   ✓    |
 | Import, export or erase contacts, custom fields, add or lift suppressions                |   ✓   |   ✓   |        |
 | Invite and remove members, change roles, see anyone's connections                        |   ✓   |   ✓   |        |
 | API tokens, webhooks, integrations, event sources, sending domains, tracking domain      |   ✓   |   ✓   |        |
+| Add, change and delete [ad spend](/docs/guide/ad-spend)                                  |   ✓   |   ✓   |        |
 | Audit log, two-factor requirement                                                        |   ✓   |   ✓   |        |
 | Workspace name, address and time zone, brand kit, join domains                           |   ✓   |   ✓   |        |
 | Reporting currency and attribution window                                                |   ✓   |   ✓   |        |

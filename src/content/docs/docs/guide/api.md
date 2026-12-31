@@ -45,6 +45,7 @@ integration only what it needs, for example:
 - `contacts:export` to export one contact's data (`POST /contacts/{id}/data-exports`, or `POST /privacy-data-exports` by email)
 - `suppressions:write` to add a suppression (`POST /suppressions`)
 - `events:write`
+- `ad_spend:read`, `ad_spend:write` for [ad spend](/docs/guide/ad-spend#send-spend-through-the-api); `ad_spend:write` needs an Owner or an Admin
 - `segments:read`, `segments:write`; `POST /segments/preview` counts contacts, so it takes `contacts:read` too, and `GET /contacts?segmentId=…` takes `segments:read` beside `contacts:read`
 - `broadcasts:write`, and the separate `broadcasts:send` to actually send
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
@@ -123,6 +124,7 @@ Its operations are under `/organizations/{organizationId}`, with the errors, pag
 | Privacy             | `/privacy-erasures`, `/privacy-data-exports`, `/contacts/{id}/data-exports`, `/visitors/{visitorId}`, `/destination-lookups` |
 | Custom fields, tags | `/custom-fields`, `/tags`                                                                            |
 | Events              | `/events`, `/events/{eventId}`, `/events/actions`, `/events/properties`                              |
+| Ad spend            | `/ad-spend`, `/ad-spend/batch`, `/ad-spend/{id}`                                                     |
 | Segments            | `/segments`, `/segments/preview`                                                                     |
 | Templates           | `/templates`                                                                                         |
 | Images              | `/images`, `/images/{id}`                                                                            |
@@ -269,8 +271,9 @@ then shows up in the overlap. A deleted contact is in no list; the `contact.eras
 `POST /contacts/batch` takes up to 1000 contacts and `POST /events` up to 1000 events. A full batch
 may not finish within the time a request has, so start with 200 items and see
 [Loading history into a new setup](/docs/guide/tracking#loading-history-into-a-new-setup) before you
-raise that. Items are processed independently: one failure does not roll back the others. The response
-is `200` with one result per item, in request order, with its zero-based `index`:
+raise that. `POST /ad-spend/batch` takes up to 1000
+[ad spend rows](/docs/guide/ad-spend#send-spend-through-the-api). Items are processed independently: one
+failure does not roll back the others. The response is `200` with one result per item, in request order, with its zero-based `index`:
 
 ```json
 {
