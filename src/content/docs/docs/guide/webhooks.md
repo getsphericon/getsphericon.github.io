@@ -72,6 +72,7 @@ A `message.` event is recorded for every channel that reports it, and its `data.
 | `email.bounced` | An email bounced; `bounceKind` says how. |
 | `email.complained` | A recipient reported an email as spam. |
 | `email.confirmed`, `sms.confirmed` | A contact confirmed their address or number for marketing. |
+| `email.verified` | A contact's address became a [verified address](/docs/guide/verified-address); `via` says how. |
 | `email.unsubscribed` | A recipient unsubscribed; `topicId` names the Topic when they left one. |
 | `sms.unsubscribed` | A contact's number stopped receiving marketing texts. |
 | `telegram.unsubscribed` | A contact stopped Telegram marketing. |

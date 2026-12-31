@@ -124,15 +124,17 @@ signed-in person when it renders the page:
 ```js
 // On your server, for example with the jsonwebtoken package
 const identityToken = jwt.sign(
-  { sub: user.id, email: user.email },
+  { sub: user.id, email: user.email, ...(user.emailVerified === true && { emailVerified: true }) },
   process.env.SPHERICON_IDENTITY_SECRET,
   { algorithm: 'HS256', expiresIn: '1h' },
 )
 ```
 
 `sub` is the `subjectId`; `email` and `phone` are optional, and at least one of the three is
-required. `exp` is required and may be at most a day ahead. Pass the token to the page and send it
-with the identify:
+required. `emailVerified`, as `true` beside `email`, says that your site has
+[verified the address](/docs/guide/verified-address#from-the-browser). Leave it out otherwise: `false` takes back
+any verification the address has, and a value that is not `true` or `false` refuses the identify. `exp` is
+required and may be at most a day ahead. Pass the token to the page and send it with the identify:
 
 ```js
 _spq.push(['identify', { identityToken: '<the token your server signed>', traits: { firstName: 'Ada' } }])
@@ -261,8 +263,9 @@ lacks.
   is recorded as `contact.opt_outs_carried`.
 - **A confirmation and a suppression stay with the old address.** Texts always need the consent of the
   number they go to, so after a change of phone they stop until the new number has one. Marketing
-  email stops the same way only if your workspace requires confirmed opt-in. No confirmation email is
-  sent by itself: request one with `POST /contacts/{contactId}/confirmation-requests`. If the person
+  email stops the same way only while your workspace sends it only to
+  [verified addresses](/docs/guide/verified-address): send `emailVerified: true` beside the new address if your
+  site has verified it. No confirmation email is sent by itself: request one with `POST /contacts/{contactId}/confirmation-requests`. If the person
   gave you their consent for the new address or number, send its evidence in the same batch upsert
   item, as `emailConsent` or `smsConsent`.
 
@@ -440,7 +443,8 @@ Segment and RudderStack use the following mapping.
   its email is `context.traits.email` when contact intake accepts it.
 - An `identify` is a **claim**, as an [identify without a token](#send-events-and-identify-people),
   unless an owner or admin turns on **Only server-side sources are connected** for the Event
-  source; its identify is then proven. Turn it on only when the platform connects no browser
+  source; its identify is then proven, and its trait `emailVerified` beside `email` can
+  [verify the address](/docs/guide/verified-address#from-segment-or-rudderstack). Turn it on only when the platform connects no browser
   source, or a call made in a browser could overwrite contacts. The change is in the audit log.
 - An event older than the live window is recorded as history, as a backfill: segments see it and
   nothing triggers on it, instead of the refusal the external API gives.

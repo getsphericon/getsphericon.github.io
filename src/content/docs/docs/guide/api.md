@@ -51,7 +51,7 @@ integration only what it needs, for example:
 - `automations:read`, `automations:write`, and the separate `automations:publish` to make a draft live (these cover rules too)
 - `enrollments:read` **and** `contacts:read` to read where each Contact is in an automation, and why a failed one failed: an Enrollment holds the Contact's data, so its list, its get and its timeline take both
 - `emails:send` for transactional mail, and `messages:read` to list messages (`GET /messages`) and read one back (`GET /messages/{id}`)
-- `confirmations:send` to ask a Contact to confirm a double opt-in (`POST /contacts/{id}/confirmation-requests`)
+- `confirmations:send` to send a Contact the confirmation email (`POST /contacts/{id}/confirmation-requests`)
 - `templates:read`, `templates:write`, which also read and fill the image library (`/images`); `custom_fields:read`, `custom_fields:write`; `broadcasts:read`; `events:read`; `attention:read` for what needs attention in the workspace; `audit:read` for the audit log
 - `webhooks:read`, `webhooks:write`, and the separate `webhooks:rotate` (replace an endpoint's signing secret) and `webhooks:test` (send it a sample event); an endpoint that selects `audit.entry` also takes `audit:read`
 - `integrations:read`, `integrations:write` for sending providers (credentials are write-only: no response ever contains a password or secret key)

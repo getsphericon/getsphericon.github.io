@@ -161,8 +161,8 @@ in layers, for each channel and destination:
 2. An address that **unsubscribed from everything** is never mailed.
 3. An address that **unsubscribed from this sending source** is never mailed. For a broadcast that is
    `broadcasts` or its Topic; for an automation's message, the automation or its Topic.
-4. If your workspace requires **confirmed opt-in**, an address that has not confirmed is not
-   mailed.
+4. If your workspace sends marketing email only to **verified addresses**, an address that is not a
+   [verified address](/docs/guide/verified-address) is not mailed.
 5. Otherwise it is sent.
 
 Transactional mail skips layers 2 to 4 but still respects suppression.
@@ -199,18 +199,23 @@ takes effect from any link, however old. Coming back is the person's own act: on
 of the last 7 days the page does it at once, and from an older link it first sends a fresh link to the
 address. Only the person lifts a refusal, with one exception for the API below.
 
-## Confirmed opt-in
+## Verified addresses and consent
 
-Confirmed opt-in is a workspace policy, off by default. When it is on, an address has to confirm
-before marketing mail reaches it. The confirmation is recorded as an immutable
-`email.confirmed` event, which gives you proof of consent and can also trigger a welcome
-automation.
+Whose address it is and whether the person agreed to marketing are two facts, kept apart.
 
-Only a double opt-in confirmation (the person clicked the link you sent to their address) shows that the
-address belongs to them, which is what Spamhaus means by confirmed opt-in. An address brought in
-with an import, or one grandfathered when you turned the policy on, is recorded as your assertion
-that you had consent. Sphericon does not check it, and consent is never transferable: do not
-import a purchased, rented or harvested list.
+- A **[verified address](/docs/guide/verified-address)** is one the person showed to be theirs. While **Send
+  marketing email only to verified addresses** is on in **Settings → Privacy and consent**, marketing email
+  skips every other address. Your site can verify the address and tell Sphericon.
+- A **consent** says that the person agreed to receive marketing. It verifies no address, and a verified
+  address is no consent.
+
+The link in Sphericon's confirmation email gives both: the click verifies the address and records the
+consent, as the events `email.verified` and `email.confirmed`. Either can start an automation. This is what
+Spamhaus means by confirmed opt-in.
+
+A consent or a verified address that you bring with an import or through the API is recorded as your assertion.
+Sphericon does not check it, and consent is never transferable: do not import a purchased, rented or
+harvested list.
 
 ## List hygiene
 

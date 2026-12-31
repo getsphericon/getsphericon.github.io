@@ -122,9 +122,9 @@ password sign-in needs an authenticator app).
 **Privacy and consent.** What the workspace states and requires about consent:
 
 - **Consent statement:** marketing email goes out only after an owner or an admin states that the people on
-  the workspace's list agreed to receive it. A workspace that requires confirmed opt-in is not asked.
-- **[Confirmed opt-in](/docs/guide/deliverability#confirmed-opt-in)** decides whether marketing email goes only
-  to confirmed addresses.
+  the workspace's list agreed to receive it. A verified address does not stand for this statement.
+- **[Verified addresses](/docs/guide/verified-address)** decides whether marketing email goes only to addresses
+  that the person showed to be theirs.
 - **Engagement tracking default** decides whether opens and clicks are tracked for a recipient who has neither
   granted nor refused it.
 - **Privacy requests** looks up what the workspace holds for an email address or a phone number, and erases it,
