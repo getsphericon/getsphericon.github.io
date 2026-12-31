@@ -92,6 +92,7 @@ verifies nothing, and **Live Events** says so.
 | The person confirms with the link in your confirmation email | Yes, and records their consent |
 | The person returns from "unsubscribed from everything" on the Preference page, by a fresh link | Yes, and records their consent |
 | A CSV import with a column that says so, or the importer's answer for the whole file | Yes |
+| A connected service recorded that the person pressed a link in an email to that address, as in Shopify's confirmed opt-in | Yes |
 | An owner or admin vouches for the subscribers of a connected service | Yes, for people whose consent is recorded, until that word is taken back |
 | A connected service says only that the person agreed to marketing | No |
 | A form is submitted | No. The person confirms with the confirmation email |
