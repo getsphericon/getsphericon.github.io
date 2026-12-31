@@ -151,6 +151,34 @@ Send `utm_id` as well as the name: a campaign can be renamed, and its ID stays. 
 particular. Meta adds `fbclid` to unpaid links too, so without a paid medium an ad there counts as
 **Organic social**.
 
+### Copy a ready suffix
+
+**Analytics → Ad links** has a suffix to copy for Google Ads, Meta Ads, Microsoft Advertising and TikTok Ads. Each
+ad platform puts the campaign's ID and name into it when a person clicks:
+
+| Platform              | Where to put it                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| Google Ads            | **Final URL suffix**, and a custom parameter on each campaign (see below)           |
+| Meta Ads              | **URL parameters** of the ad                                                        |
+| Microsoft Advertising | **Final URL suffix**                                                                |
+| TikTok Ads            | The website address of each ad, before any `#`, with **Auto-attach** turned off     |
+
+Google Ads has no placeholder for a campaign's name. On each campaign, add a custom parameter `campaignname` with the
+campaign's name, without spaces or `&`. Without it the visits still carry the campaign's ID, and the name is empty.
+
+Keep `&` and `#` out of campaign names on every platform, or a name may arrive cut short.
+
+### Check that tagged visits arrive
+
+**Tagged visits**, on the same page, covers the last 30 days. It shows when the last visit with a `utm_id` came, and
+the paid visits that came without one, up to 20 groups by source, medium, campaign and click ID. Tag the ads those
+visits came from.
+
+If the platform does not fill a placeholder, such as `{campaignid}`, the value counts as missing: the visit is listed
+as one without a `utm_id`, and no contact gets a campaign of that name.
+
+`GET /analytics/ad-links` (MCP: `ad_links_get`) returns the suffixes and the same figures.
+
 ## Changes over time
 
 - **Contacts from before the upgrade** have no sources at first. A contact gets them, from its earlier visits and
