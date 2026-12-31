@@ -87,6 +87,8 @@ visits of their own, by the 30 minutes alone.
 
 Pages from an [event source](#event-sources-for-customer-data-platforms) start visits too.
 
+A contact's [first and last source](/docs/guide/contact-sources) are read from its visits.
+
 ## Send events and identify people
 
 Commands queue on `window._spq`, so you can call them before the script has loaded.

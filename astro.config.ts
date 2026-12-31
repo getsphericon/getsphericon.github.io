@@ -79,6 +79,7 @@ export default defineConfig({
             { label: 'The sphericon app', link: '/docs/guide/app' },
             { label: 'Tracking visitors and events', link: '/docs/guide/tracking' },
             { label: 'Connect a consent banner', link: '/docs/guide/tracker-consent' },
+            { label: 'Contact sources', link: '/docs/guide/contact-sources' },
             { label: 'Ad spend', link: '/docs/guide/ad-spend' },
             { label: 'On-site forms and banners', link: '/docs/guide/onsite-forms' },
             { label: 'Segments', link: '/docs/guide/segments' },
