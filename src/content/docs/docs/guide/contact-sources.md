@@ -32,15 +32,15 @@ They are not the contact's **Created via**, which says how the record came to ex
 | Kind               | API value        | How it is told                                                                                    |
 | ------------------ | ---------------- | ------------------------------------------------------------------------------------------------- |
 | **Your message**   | `message`        | The visit follows a click on a link in your broadcast or automation. See [below](#visits-from-your-messages). |
-| **Paid search**    | A paid `utm_medium` (such as `cpc`, `ppc` or one starting with `paid`) that names search or comes with a search engine as `utm_source`, or a `gclid`, `gbraid`, `wbraid` or `msclkid` click ID |
-| **Paid social**    | A paid `utm_medium` that names social or comes with a social network as `utm_source`, a `ttclid` click ID, or a lead from a social network's ad |
+| **Paid search**    | `paid_search`    | A paid `utm_medium` (such as `cpc`, `ppc` or one starting with `paid`) that names search or comes with a search engine as `utm_source`, or a `gclid`, `gbraid`, `wbraid` or `msclkid` click ID |
+| **Paid social**    | `paid_social`    | A paid `utm_medium` that names social or comes with a social network as `utm_source`, a `ttclid` click ID, or a lead from a social network's ad |
 | **Other ads**      | `paid_other`     | A display or banner `utm_medium`, another paid one, or a lead from an ad whose placement the integration does not report, such as a Google Ads lead form |
 | **Organic search** | `organic_search` | A search engine, by the referrer or the UTM values, with nothing that says it was paid            |
 | **Organic social** | `organic_social` | A social network in the same way, an `fbclid` click ID alone, or a lead Meta reports as not from an ad |
 | **AI assistant**   | `ai_assistant`   | The referrer or `utm_source` is an AI assistant                                                   |
 | **Email**          | `email`          | An email `utm_medium` or `utm_source` (`email`, `newsletter`), or a referrer that is a webmail    |
-| **Referral**       | `referral`       | Another site, or UTM values that fit nothing above                                                |
-| **Direct**         | `direct`         | A visit with no referrer, no UTM values and no click ID                                           |
+| **Referral**       | `referral`       | Another site, or a `utm_source` or `utm_medium` that fits nothing above                                                |
+| **Direct**         | `direct`         | A visit with no referrer, no `utm_source` or `utm_medium`, and no click ID                                           |
 
 UTM values are read first, then a click ID, then the referrer. A `utm_source` with no `utm_medium` beside an ad's
 click ID counts as that ad.
