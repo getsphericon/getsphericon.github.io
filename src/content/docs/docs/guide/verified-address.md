@@ -7,7 +7,9 @@ beside the contact's address. While **Settings → Privacy and consent → Send 
 addresses** is on, broadcasts and automations send email only to verified addresses.
 
 :::note
-This page describes the releases after 0.32.0. In earlier ones the workspace policy was called confirmed opt-in.
+This page describes the releases from 0.33.0 on. In earlier ones the workspace policy was called confirmed opt-in.
+Two things on it come with the release after 0.33.0: the warning `email_not_verified`, and an address verified by a
+click that a connected service recorded.
 :::
 
 If your site already verifies the addresses of the people who register, you need no second email from
