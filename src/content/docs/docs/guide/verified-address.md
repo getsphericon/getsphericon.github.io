@@ -24,7 +24,9 @@ Sphericon: tell it what your site knows.
    curl https://sphericon.example.com/api/contacts/batch \
      -H "Authorization: Bearer $SPHERICON_TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"contacts":[{"subjectId":"user_42","email":"ada@example.com"}]}'
+     -d @- <<'JSON'
+   {"contacts":[{"subjectId":"user_42","email":"ada@example.com"}]}
+   JSON
    ```
 
    The item is written, and its result carries the warning `email_not_verified`. The warning refuses
@@ -42,7 +44,9 @@ Sphericon: tell it what your site knows.
    curl https://sphericon.example.com/api/contacts/batch \
      -H "Authorization: Bearer $SPHERICON_TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"contacts":[{"subjectId":"user_42","email":"ada@example.com","emailVerified":true}]}'
+     -d @- <<'JSON'
+   {"contacts":[{"subjectId":"user_42","email":"ada@example.com","emailVerified":true}]}
+   JSON
    ```
 
 The token needs the scope `contacts:write`. If the address is verified before you first send the contact, one
