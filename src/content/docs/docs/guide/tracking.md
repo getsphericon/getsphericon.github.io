@@ -488,6 +488,8 @@ of the [RudderStack E-Commerce Events spec](https://www.rudderstack.com/docs/eve
 server: through the API or an event source. Sphericon reads `order_id`, `total`,
 `currency` and a refund's optional `refund_id`; every other property is kept as sent.
 
+If you sell through a CRM, its [won deals](#won-deals-in-a-crm) can be Orders too.
+
 The collect key is public, so an order event sent from the tracker or `/collect` is an ordinary
 event. It can start an automation or match a segment, but it creates no order and adds no revenue.
 If you send the same purchase from both places, give the browser's event another name, such as
@@ -538,3 +540,75 @@ not true.
 See [API](/docs/guide/api) for tokens and the other endpoints.
 
 To keep what your campaigns spent beside these orders, see [Ad spend](/docs/guide/ad-spend).
+
+### Won deals in a CRM
+
+A connection to HubSpot, Salesforce, Pipedrive or another supported CRM can count its won deals as
+Orders. Each one then counts in revenue at the time it was won, works in order conditions of
+segments, and can be credited to a message the contact clicked, like any other Order. It is off until
+you turn it on. An owner or an admin can change it.
+
+1. Make sure deals reach Sphericon:
+
+   | CRM                                                       | What to turn on                                  | What the account needs                                                                       |
+   | --------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+   | [HubSpot](/docs/integrations/hubspot#deals)               | Start the **Deals** import                       | A service key with `crm.objects.deals.read`                                                  |
+   | [Salesforce](/docs/integrations/salesforce#opportunities) | Start the **Opportunities** import               | Read access to opportunities, their Amount and Stage                                         |
+   | [Pipedrive](/docs/integrations/pipedrive#deal-events)     | Subscribe to **Deals**                           | A token whose user sees the deals and people and may manage webhooks                         |
+   | [amoCRM](/docs/integrations/amocrm#deal-events)           | Subscribe to **Deals**                           | Access to contacts, deals and webhooks, and a plan with webhooks                             |
+   | [Bitrix24](/docs/integrations/bitrix24#deal-events)       | Set up the outbound webhook for direct callbacks | The CRM permission, a user who can read every contact and deal, and a plan with the REST API |
+
+2. Open **Settings → Integrations**, open the CRM's connection and, under **Won deals**, turn on
+   **Count won deals as Orders**.
+
+The section warns you while deals are not coming in. It also warns you if the workspace already gets
+Orders from another source, such as a shop or the API: **a purchase reported there and as a won deal
+counts twice in revenue**. Sphericon does not match the two.
+
+#### What is counted
+
+Only deals won from the moment you turn the setting on are counted. The time the deal was won decides,
+not the time Sphericon reads it, so importing years of history adds no old revenue.
+
+- **A deal leaves Won.** Its Order is cancelled. Win it again and it makes a new Order.
+- **A deal is deleted.** Its Order stays. To cancel it, move the deal out of Won before you delete it,
+  and let Sphericon receive that change.
+- **The amount changes after the win.** HubSpot's Order follows at the next hourly read. With the
+  other CRMs the Order keeps its amount; moving the deal out of Won and winning it again replaces it.
+- **The currency changes after the win.** An Order never changes currency. A report in another one
+  changes nothing and is shown as a skipped record of the import.
+
+These won deals make no Order:
+
+- **No contact, or a contact with no email address.** The **Won deals** section does not count them.
+  A HubSpot or Salesforce import counts them among its skipped records. A delivery from Bitrix24,
+  amoCRM or Pipedrive shows as **Ignored** in the connection's deliveries, except a Pipedrive deal
+  with no person, which is not listed.
+- **No amount or currency that can be used.** A zero amount counts as none, and so does an amount with
+  too many decimal places for its currency. The **Won deals** section says how many there were. Fill
+  these in before you mark a deal won. HubSpot also picks up a value added later.
+
+Orders from won deals start the Automations that wait for `Order Completed`. The exception is a deal
+won before the first HubSpot or Salesforce deal import began: it starts none, even if it was won after
+you turned the setting on.
+
+#### Turning it off
+
+No more Orders are made, the ones already made stay, and a deal that leaves Won no longer cancels its
+Order. Turn it on again and counting starts from that moment: what was won or left Won in between
+changes nothing. One case does: if a deal left Won while the setting was off and is won again after it
+is back on, the new Order replaces the old one.
+
+#### API
+
+A connection has `wonDealsCountedSince`: the time counting started, or `null` while it is off. Set it
+with `countWonDeals` in [`PATCH /api/connections/{id}`](/docs/api), with the `integrations:write`
+scope, the connection's `name` and the `ETag` you last read in `If-Match`:
+
+```bash
+curl -X PATCH https://sphericon.example.com/api/connections/12 \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/merge-patch+json" \
+  -H 'If-Match: "3"' \
+  -d '{"name":"HubSpot","countWonDeals":true}'
+```

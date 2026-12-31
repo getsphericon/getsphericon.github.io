@@ -54,6 +54,8 @@ which needs a plan that includes webhooks. Leave the **Webhook token** empty: Sp
 Each event carries `dealId`, `value`, `currency`, `stage` and `pipeline`, and belongs to the deal's main
 contact. A deal whose main contact has no email address records nothing.
 
+To count the revenue of won deals, see [Won deals in a CRM](/docs/guide/tracking#won-deals-in-a-crm).
+
 If a deal moves twice in a moment, only the later move may be recorded. amoCRM turns a webhook off after many
 failed deliveries. Sphericon turns it on again within about six hours. To do it at once, choose **Remove
 subscription**, then **Subscribe**. Events lost meanwhile are not recovered.

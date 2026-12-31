@@ -60,6 +60,16 @@ withdraws their consent, check **Email Opt Out**.
 A person with **Email Opt Out** is unsubscribed in Sphericon too, whatever that checkbox says. Changes
 made in Sphericon are not written back to Salesforce.
 
+## Opportunities
+
+The user the app runs as also needs read access to opportunities and their **Amount** and **Stage**
+fields, and sees only the opportunities that sharing shows it. After you import contacts, open
+**Opportunities** under **Data sync** and choose **Start import**. Sphericon then reads changes from the
+stage history every hour, as the events `Deal Created`, `Deal Stage Changed`, `Deal Won` and `Deal Lost`.
+An event belongs to the contact of the primary contact role, who needs an email address.
+
+To count this revenue, see [Won deals in a CRM](/docs/guide/tracking#won-deals-in-a-crm).
+
 ## If an import stops
 
 - **The service rejected the authorization.** Check the domain, the key and the secret, and that the app

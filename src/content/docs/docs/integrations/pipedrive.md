@@ -57,5 +57,7 @@ changes stage is `Deal Won`.
 Each event carries `dealId`, `value`, `currency`, `stage` and `pipeline`, and belongs to the deal's
 contact person. A deal without a person, or whose person has no email address, records nothing.
 
+To count the revenue of won deals, see [Won deals in a CRM](/docs/guide/tracking#won-deals-in-a-crm).
+
 If Sphericon cannot be reached, Pipedrive repeats a delivery three times within a few minutes. Deal
 events lost after that are not recovered; people are, by the hourly read.
