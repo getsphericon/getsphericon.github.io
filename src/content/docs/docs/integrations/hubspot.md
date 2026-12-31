@@ -8,11 +8,12 @@ Connect a HubSpot account to import its contacts and keep them up to date.
 
 1. In HubSpot, open **Development → Keys → Service keys** and create a key with these scopes:
 
-   | Scope                            | What it is for                                              |
-   | -------------------------------- | ----------------------------------------------------------- |
-   | `crm.objects.contacts.read`      | Read the contacts                                           |
-   | `crm.schemas.contacts.read`      | Read the names of the contact properties                    |
-   | `communication_preferences.read` | Optional: read who subscribed to your marketing email       |
+   | Scope                            | What it is for                                        |
+   | -------------------------------- | ----------------------------------------------------- |
+   | `crm.objects.contacts.read`      | Read the contacts                                     |
+   | `crm.schemas.contacts.read`      | Read the names of the contact properties              |
+   | `communication_preferences.read` | Optional: read who subscribed to your marketing email |
+   | `crm.objects.deals.read`         | Optional: read [deals](#deals)                        |
 
 2. In Sphericon, open **Settings → Integrations → Add integration → HubSpot**. Choose **Add connection**,
    give the account a name and paste the key.
@@ -48,6 +49,15 @@ or a contract is not consent and is not carried over.
 
 A contact who opted out of all email in HubSpot is unsubscribed in Sphericon too, with or without that
 scope. Changes made in Sphericon are not written back to HubSpot.
+
+## Deals
+
+After you import contacts, open **Deals** under **Data sync** and choose **Start import**. Sphericon then
+reads changes from each deal's stage history about once an hour, as the events `Deal Created`,
+`Deal Stage Changed`, `Deal Won` and `Deal Lost`. An event belongs to a contact of the deal, who needs
+an email address.
+
+To count this revenue, see [Won deals in a CRM](/docs/guide/tracking#won-deals-in-a-crm).
 
 ## If an import stops
 

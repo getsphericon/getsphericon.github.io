@@ -62,6 +62,8 @@ Bitrix24 does not let Sphericon create this webhook, so add it by hand:
 Each event carries `dealId`, `value`, `currency`, `stage` and `pipeline`, and belongs to the deal's primary
 contact. A deal whose primary contact has no email address records nothing.
 
+To count the revenue of won deals, see [Won deals in a CRM](/docs/guide/tracking#won-deals-in-a-crm).
+
 Bitrix24 does not say what was edited in a deal, which has these effects:
 
 - A deal edited again within ten seconds of a move can record the same move twice.
