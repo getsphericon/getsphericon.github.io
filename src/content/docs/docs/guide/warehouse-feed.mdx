@@ -582,10 +582,10 @@ columns with a list of words, so let a report show a word it does not know.
 | `observation` | text | What the late news said: a stop, a start, or tracking denied or granted |
 | `operation` | text | `set` or `cleared` |
 | `outbound_message_id` | integer | The message. It is the same in every event of one message, so join its sending, opens and clicks by it |
-| `provenance` | text | How the consent was given: `double_opt_in`, `keyword`, `imported`, `grandfathered` or `carried` for a confirmation, `page`, `manual`, `imported` or `onsite_form` for tracking |
+| `provenance` | text | How the consent was given: `double_opt_in`, `keyword`, `imported` or `carried` for a confirmation, `page`, `manual`, `imported` or `onsite_form` for tracking |
 | `provider` | text | The provider that reported it |
 | `provider_message_id` | text | The provider's own id of the message |
-| `reason` | text | Why, in a word: `suppressed`, `frequency_cap` or `no_confirmation` for a message not sent, `configured` or `reply` for an exit from an automation, `dead_number` or `opted_out` for a message not delivered |
+| `reason` | text | Why, in a word: `suppressed`, `frequency_cap`, `no_confirmation` or `address_not_verified` for a message not sent, `configured` or `reply` for an exit from an automation, `dead_number` or `opted_out` for a message not delivered |
 | `referrer` | text | The page before the entry page, without its query and fragment |
 | `requester_id` | integer | The user or the API token that asked for the erasure |
 | `requester_kind` | text | `user` or `api_token` |

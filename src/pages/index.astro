@@ -9,7 +9,7 @@ const model = [
   { name: 'Contact', icon: icons.user, tone: tone.indigo, text: 'One record per person, identified or still anonymous, with typed custom fields and tags.' },
   { name: 'Event', icon: icons.zap, tone: tone.amber, text: 'An immutable fact: signed_up, viewed_pricing, email.opened. Behavior you can segment on.' },
   { name: 'Segment', icon: icons.filter, tone: tone.emerald, text: 'A saved rule evaluated live. Membership is never copied, so there are no stale lists.' },
-  { name: 'Send-eligibility', icon: icons.shield, tone: tone.rose, text: 'Consent is derived, not a flag. Suppressions and opt-in are checked on every send path.' },
+  { name: 'Send-eligibility', icon: icons.shield, tone: tone.rose, text: 'Consent is derived, not a flag. Suppressions and opt-outs are checked on every send path.' },
 ]
 
 const flow = [
@@ -53,7 +53,7 @@ const safety = [
 const faq = [
   { q: 'What is Sphericon?', a: 'A source-available, multi-tenant, API-first marketing automation platform: contacts, events, segments, broadcasts and automations.' },
   { q: 'Can I self-host it?', a: 'Yes. The same product runs on your own infrastructure or on Sphericon Cloud. See the self-hosting guide.' },
-  { q: 'How is consent handled?', a: 'Whether you may write to someone is derived on every send: suppressions, unsubscribes and, if you require it, confirmed opt-in.' },
+  { q: 'How is consent handled?', a: 'Whether you may write to someone is derived on every send: suppressions, unsubscribes and, if you require it, a verified address.' },
   { q: 'Is it AI-first?', a: 'Yes. Every API operation is exposed as an MCP tool at /mcp, so an agent can read contacts, build segments, draft broadcasts and author automations. Sending stays behind its own scope and a human.' },
   { q: 'Which agents can connect?', a: 'Claude Code and any MCP client with a Bearer token, or claude.ai custom connectors over OAuth 2.1.' },
 ]
