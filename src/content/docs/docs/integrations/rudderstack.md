@@ -25,7 +25,7 @@ RudderStack's own guide to the destination: [RudderStack webhook destination](ht
 | Call       | In Sphericon                                                     |
 | ---------- | ---------------------------------------------------------------- |
 | `track`    | An Event whose action is the event name as sent                  |
-| `page`     | A `page.view` Event                                              |
+| `page`     | A `page.view` Event, and a [visit](/docs/guide/tracking/#visits) when one starts |
 | `screen`   | A `screen.view` Event                                            |
 | `identify` | An Identify; a `userId` that matches no Contact creates one      |
 | `group`, `alias` | Accepted and ignored                                     |

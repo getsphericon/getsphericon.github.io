@@ -82,6 +82,7 @@ A `message.` event is recorded for every channel that reports it, and its `data.
 | `email.`, `sms.` and `telegram.engagement_tracking_granted` / `_denied` | A contact granted or denied engagement tracking on a channel. |
 | `automation.enrolled`, `automation.completed`, `automation.goal_reached`, `automation.exited`, `automation.failed` | A contact's enrollment in an automation moved or ended. |
 | `onsite_form.shown`, `onsite_form.closed`, `onsite_form.clicked`, `onsite_form.submitted` | A visitor saw an on-site form or acted on it. |
+| `visit.started` | A [visit](/docs/guide/tracking#visits) to your site started. |
 | `suppression.added`, `suppression.lifted` | An address or a number was suppressed, or its suppression was lifted (only when named). |
 | `audit.entry` | An entry of the Audit log (only when named). |
 | `needs_attention.opened`, `needs_attention.resolved` | A **Needs attention** item that blocks sending was opened or resolved (only when named). `data.kind` says what is wrong and `data.object` where: a broadcast or a sending domain, for example, or the workspace itself (`type` is `workspace`), as when its postal address is missing. |
@@ -116,7 +117,7 @@ The `data` of `email.bounced` has a `bounceKind`: `hard`, `soft`, or `sender` fo
 [Sender rejection](/docs/guide/deliverability#sender-rejections). With `sender` the address is fine, so do
 not delete it on your side. `statusCode` is the enhanced status code, when the provider gave one.
 
-The `data` of a custom event and of an `onsite_form.` one has `contactId`, `visitorId`, `visitorNamespace` (`tracker`, `segment` or
+The `data` of a custom event, of `visit.started` and of an `onsite_form.` one has `contactId`, `visitorId`, `visitorNamespace` (`tracker`, `segment` or
 `rudderstack`; `null` without a visitor), `subjectId`, `email`, `phone` and `properties`.
 The `data` of a `suppression.` event has `suppressionId`, `channel`, `reason` and `origin`.
 `contact.erased` carries the erased person's keys so you can erase your own copies: `subjectId`,
