@@ -74,10 +74,16 @@ is gone. Its events and orders arrive again with the contact that stays.
 ### What a new release adds
 
 A feed that is already turned on gets a new table or new columns by itself; there is nothing to start over. A new
-table, such as `ad_spend`, loads at once with its whole history. A paused feed loads it after **Resume**.
+table, such as `ad_spend`, loads at once with its whole history.
 
-New columns, such as the sources in `contacts`, are empty at first. Each contact is sent once more to fill them,
-after what is new, which can take several loads.
+For new columns, such as the sources in `contacts`, the whole table is loaded anew once after the upgrade, as
+[when everything is loaded again](#everything-is-loaded-again), but that table alone: beside the present one, which is
+then swapped for it. Until then the database needs room for a second copy, and new and changed contacts arrive with the
+swap. The connection's page gives the reason **A new version of the app adds columns to this table**.
+
+This load also takes out the contacts that an earlier release merged into others and left in your database.
+
+A paused feed does both after **Resume**.
 
 If your database already has a table or a view of your own named `ad_spend` or `campaign_spend`, the feed leaves it
 alone. Only its `ad_spend` table stops, with the reason **The database has tables or views with this feed's names
@@ -95,11 +101,11 @@ You start one yourself with **Start over**, in the menu of the feed. The feed st
 - after it stood still for about a month, whether paused, failing or off: Sphericon remembers what was deleted for 30 days,
   and after that cannot say what to take out of your tables;
 - after the database of the Sphericon Instance was restored or moved;
+- after an upgrade [adds columns to a table](#what-a-new-release-adds), that table alone;
 - for a table that you dropped from your database, that table alone. It begins at once. A table dropped again before it
   caught up waits for the interval.
 
-It does not start one when a release of Sphericon renames a column. In a feed that is older than the column `created_via` of
-`contacts`, once named `source`, start over to fill it: until then it is empty for every contact that has not changed since.
+It does not start one when a release of Sphericon only renames a column.
 
 What you built on the tables goes on, except that a materialized view needs you: see the page of
 [ClickHouse](/docs/integrations/clickhouse#materialized-views) or
