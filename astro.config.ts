@@ -86,6 +86,7 @@ export default defineConfig({
             { label: 'Segments', link: '/docs/guide/segments' },
             { label: 'Sending email', link: '/docs/guide/sending' },
             { label: 'Deliverability and consent', link: '/docs/guide/deliverability' },
+            { label: 'Verified addresses', link: '/docs/guide/verified-address' },
             { label: 'API', link: '/docs/guide/api' },
             { label: 'Webhooks', link: '/docs/guide/webhooks' },
             { label: 'Warehouse feed', link: '/docs/guide/warehouse-feed' },
