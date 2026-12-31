@@ -8,6 +8,8 @@ as what your shop sold. You add it by hand, from a CSV file or through the API. 
 **Analytics → Ad spend**, where you can search by campaign and filter by origin: **Entered by hand**, **File**
 or **API**.
 
+The [campaign report](/docs/guide/campaign-report) shows it beside the orders each campaign brought.
+
 Every member can read ad spend. Only owners and admins add, change and delete it.
 
 Each row holds the day, the campaign's name, ID or both, the amount spent and its currency. An ad account,
