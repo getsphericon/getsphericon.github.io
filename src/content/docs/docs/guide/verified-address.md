@@ -3,13 +3,14 @@ title: "Verified addresses"
 ---
 
 A **verified address** is an email address that the person showed to be theirs. Sphericon keeps this fact
-beside the contact's address. While **Settings → Privacy and consent → Send marketing email only to verified
-addresses** is on, broadcasts and automations send email only to verified addresses.
+beside the contact's address. Broadcasts and automations send email only to verified addresses, unless an owner or
+admin turns **Settings → Privacy and consent → Send marketing email only to verified addresses** off.
 
 :::note
-This page describes the releases from 0.33.0 on. In earlier ones the workspace policy was called confirmed opt-in.
-Two things on it come with the release after 0.33.0: the warning `email_not_verified`, and an address verified by a
-click that a connected service recorded.
+This page describes the releases from 0.34.0 on, where the setting is on by default. The upgrade to 0.34.0 turns it
+on in existing workspaces too, also where it was turned off in 0.33.0. It stays off only in a workspace with a
+published form that asks for an email and no confirmation email set up on a verified sending domain: **Needs
+attention** says what to set up there.
 :::
 
 If your site already verifies the addresses of the people who register, you need no second email from
@@ -133,8 +134,8 @@ sign-ups**.
 
 ## Bring a list that is already verified
 
-Turning the setting on verifies nobody. Neither does the upgrade: people who pressed **Confirm** in a
-confirmation email before it are not verified by that click. If another system verified your list, say so when you bring it:
+Turning the setting on verifies nobody. Neither does an upgrade: people who pressed **Confirm** in a
+confirmation email before 0.33.0 are not verified by that click. If another system verified your list, say so when you bring it:
 
 - **By CSV.** Map the column that holds the answer for each person, or answer once for the whole file.
 - **By API.** Send `emailVerified: true` beside each `email` in `POST /contacts/batch`. Add `"backfill": true` so

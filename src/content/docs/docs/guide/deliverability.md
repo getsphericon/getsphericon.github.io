@@ -161,8 +161,8 @@ in layers, for each channel and destination:
 2. An address that **unsubscribed from everything** is never mailed.
 3. An address that **unsubscribed from this sending source** is never mailed. For a broadcast that is
    `broadcasts` or its Topic; for an automation's message, the automation or its Topic.
-4. If your workspace sends marketing email only to **verified addresses**, an address that is not a
-   [verified address](/docs/guide/verified-address) is not mailed.
+4. An address that is not a **[verified address](/docs/guide/verified-address)** is not mailed, unless your
+   workspace turned this rule off.
 5. Otherwise it is sent.
 
 Transactional mail skips layers 2 to 4 but still respects suppression.
@@ -203,9 +203,9 @@ address. Only the person lifts a refusal, with one exception for the API below.
 
 Whose address it is and whether the person agreed to marketing are two facts, kept apart.
 
-- A **[verified address](/docs/guide/verified-address)** is one the person showed to be theirs. While **Send
-  marketing email only to verified addresses** is on in **Settings → Privacy and consent**, marketing email
-  skips every other address. Your site can verify the address and tell Sphericon.
+- A **[verified address](/docs/guide/verified-address)** is one the person showed to be theirs. Marketing
+  email skips every other address, unless **Send marketing email only to verified addresses** is turned off in
+  **Settings → Privacy and consent**. Your site can verify the address and tell Sphericon.
 - A **consent** says that the person agreed to receive marketing. It verifies no address, and a verified
   address is no consent.
 

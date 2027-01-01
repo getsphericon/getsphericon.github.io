@@ -70,13 +70,19 @@ shows as waiting for DNS, and you can go on with the next steps and prepare your
 Either [track your site or product](/docs/guide/tracking) so contacts appear as people identify
 themselves, or create and import them through the [API](/docs/guide/api).
 
+Marketing email goes only to [verified addresses](/docs/guide/verified-address), and a new contact's address is not
+verified. Say so when you bring it, with `emailVerified: true` from your server or the answer about the whole file in
+a CSV import, or send the person a confirmation request from the contact's page. Say it only of addresses that the
+person showed to be theirs.
+
 ### 4. Send your first email
 
 1. Create a template, or write the body directly in the broadcast.
 2. Create a broadcast, set the sender and subject, and choose an audience. Optionally define a
    [segment](/docs/guide/segments) first and use it as the audience.
 3. Send a test to yourself, then send it or schedule it. Sending to contacts needs a verified
-   sending domain and a postal address, which you set in **Settings → General**.
+   sending domain and a postal address, which you set in **Settings → General**. The broadcast's review says how
+   many people are left out because their address is not verified.
 
 The broadcast report shows sent, opened, clicked and unsubscribed counts. Details are in
 [Sending email](/docs/guide/sending).
