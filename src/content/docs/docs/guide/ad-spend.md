@@ -143,6 +143,34 @@ and the reason; the first 100 are listed and the rest counted. Then press the bu
 Rows of one file with the same ad account, campaign and day are **all** left out, since one alone would lose
 what the others spent. Add them up first, for example when a report has a line for each ad group.
 
+## Undo an imported file
+
+Press **Imported files** above the ad spend list. It lists the CSV files that members imported, the latest first:
+
+| Column          | What it shows                                                           |
+| --------------- | ----------------------------------------------------------------------- |
+| **Imported**    | When the file was imported                                              |
+| **Imported by** | The member who imported it, or **Former member** once they have left    |
+| **Rows**        | How many rows the file gave                                             |
+| **Rows left**   | How many are still from this file: what an undo deletes                 |
+
+Every member can see the list. Owners and admins can undo a file: choose **Undo import** in the menu of its row.
+Before you confirm, Sphericon says how many rows go: **1,180 rows of ad spend are deleted. To have them back,
+import the file again.** When some of them replaced a row that was there before, it adds: **300 of the rows had
+replaced earlier ones, which do not come back.** To get such earlier figures again, import or send them again.
+
+An undo deletes only the rows that are still from that file:
+
+- A row that a later file gave again belongs to the later file, also when its figures are the same. Undoing the
+  earlier file leaves it.
+- A row you deleted, or a connection replaced, is gone already.
+- Entries by hand, rows sent through the API and rows that a connection of an ad platform read stay.
+
+When none of its rows are left, a file stays in the list with nothing to undo. If the rows left change before you
+confirm, nothing is deleted: **The rows of this file have changed. Look at how many are left, and undo it again.**
+
+A file imported before this list was kept is not in it. To delete its rows, select them in the ad spend list.
+
 ## Send spend through the API
 
 | Operation                   | MCP tool                | Scope            |
@@ -150,6 +178,8 @@ what the others spent. Add them up first, for example when a report has a line f
 | `GET /ad-spend`             | `ad_spend_list`         | `ad_spend:read`  |
 | `POST /ad-spend/batch`      | `ad_spend_upsert_batch` | `ad_spend:write` |
 | `DELETE /ad-spend/{id}`     | `ad_spend_delete`       | `ad_spend:write` |
+| `GET /ad-spend-loads`       | `ad_spend_loads_list`   | `ad_spend:read`  |
+| `POST /ad-spend-loads/{adSpendLoadId}/undo` | `ad_spend_loads_undo` | `ad_spend:write` |
 
 Only a person who may change ad spend, an owner or an admin, can give a token or an agent `ad_spend:write`.
 
@@ -173,13 +203,27 @@ The list comes latest day first, [by page](/docs/guide/api#pagination), and `fro
 period. A row of an entry made by hand cannot be deleted over the API: it answers `409`, and a member changes
 the entry in the app.
 
+`GET /ad-spend-loads` lists the [imported files](#undo-an-imported-file), with `rowCount`, `rowsLeft` and
+`replacedRows`, the number of rows left that had replaced an earlier one. Rows sent through the API are not
+listed there. To undo a file, send the `rowsLeft` you read as `confirmedRows`:
+
+```sh
+curl https://sphericon.example.com/api/ad-spend-loads/$LOAD_ID/undo \
+  -H "Authorization: Bearer $SPHERICON_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"confirmedRows":1180}'
+```
+
+It answers `409` when another number of rows is left, or none: read the list again.
+
 ## Send a row again
 
 A row from a file or the API replaces the one the same origin gave before for that ad account, campaign and
 day. It replaces every value, so impressions or clicks you leave out become unknown; only a campaign name you
 leave out is kept. Ad platforms correct their figures, so send the last days again whenever they change. Send
 a day the platform no longer reports as a row that spent `0`. To delete rows of a file or the API in the app,
-select them in the list.
+select them in the list, or
+[undo a whole imported file](#undo-an-imported-file).
 
 A campaign goes by its ID, else by its exact name, letter for letter. Send the ID whenever you know it, since
 a campaign can be renamed. Within one origin, ad account and day:
