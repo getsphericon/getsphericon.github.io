@@ -23,7 +23,9 @@ The legal basis is named for people to whom the GDPR applies.
 | Answers to the short survey after sign-up | To understand who uses the Service | Legitimate interest |
 | The documents you accepted, with the time, IP address and browser | To prove what was agreed | Legitimate interest |
 | A log of actions in your workspace, with your name, IP address and browser | Security and accountability | Legitimate interest |
-| Technical logs and traces, which can include IP address, browser and the page requested | To keep the Service secure and working | Legitimate interest |
+| Technical logs and traces, which can include IP address, browser and the page requested, and reports of page errors and loading times | To keep the Service secure and working | Legitimate interest |
+| Steps you take in the Service, such as signing up, creating a workspace or starting a broadcast | To understand how the Service is used | Legitimate interest |
+| If you agree to analytics: your visits to getsphericon.com and the Service, the page you came from, the ad or campaign that brought you, and identifiers kept in your browser. When you sign up, they are linked to your account | To understand what brings people to the Service and how they use it, and to find errors | Consent |
 | Email address and number of attempts at sign-in and similar forms | To stop password guessing and abuse | Legitimate interest |
 | Your messages to support | To answer you | Contract or legitimate interest |
 
@@ -57,6 +59,7 @@ Commission's standard contractual clauses. Write to us for a copy.
   details in it are removed after about 90 days. Your name stays in the log and on items you created after you
   delete your account, so that the team can see who did what.
 - **Technical logs and traces**: about 30 days.
+- **Steps in the Service and analytics linked to your account**: until you delete your account.
 - **Sign-in attempts**: up to about a day.
 - **Support messages**: as long as needed to handle them and keep a history.
 - **Backups**: deleted data disappears from them shortly afterwards, as they expire.
@@ -65,9 +68,27 @@ We may keep data longer where the law requires it or a dispute makes it necessar
 
 ## Cookies
 
-The Service sets only cookies it needs: to keep you signed in and to complete sign-up and sign-in. They last
-up to 24 hours. It also keeps interface settings and the state of your sign-up, which can include your email
-address, in your browser's storage. We use no advertising or analytics cookies.
+**Necessary.** The Service sets cookies to keep you signed in and to complete sign-up and sign-in. They last up
+to 24 hours. It also keeps interface settings and the state of your sign-up, which can include your email
+address, in your browser's storage. We remember your answer about analytics in the same way. These need no
+consent.
+
+**Analytics, only if you agree.** We set these on getsphericon.com and in the Service after you accept them:
+
+| Name | What it does | How long it lasts |
+| --- | --- | --- |
+| `sph_vid_…` | Recognises your browser from one visit to the next | 1 year |
+| `sph_visit_…`, `sph_q_…` (browser storage) | The current visit, and events waiting to be sent | Until you withdraw consent or clear your browser's storage |
+| `cwr_s` (the Service only) | Groups page errors and loading times of one visit | 30 minutes from your last activity |
+| `cwr_u` (the Service only) | Tells how many browsers an error affects | 30 days from your last visit |
+
+We run the first two ourselves. The `cwr_` cookies belong to Amazon CloudWatch, which works for us. We use no
+advertising cookies.
+
+We ask everyone first, whatever country you are in. getsphericon.com and the Service ask separately, since they are
+different sites. Everything works the same if
+you refuse. You can change your answer at any time under "Cookie settings": we then remove these cookies. What
+was collected before stays lawful, and you may ask us to delete it.
 
 ## Your rights
 
