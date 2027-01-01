@@ -96,7 +96,7 @@ for 15 minutes. `/collect` is excluded because it should always be fast.
    ([`SphericonDBPoolSaturated`](#sphericondbpoolsaturated)) and PostgreSQL itself (CPU, IO, long
    queries in `pg_stat_activity`).
 3. Large `events` tables make segment and analytics queries slow. Events are never deleted by age
-   ([ADR 0215](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0215-facts-are-never-deleted-by-age.md)),
+   ([ADR 0215](https://github.com/getsphericon/sphericon/blob/main/docs/adr/0215-facts-are-kept-and-a-visitor-nobody-identified-is-forgotten.md)),
    so a growing table is expected: check the query plan and the database's size, not a retention job.
 
 **Fix.** Kill or fix the slow query, add a missing index, or scale the database. Adding
