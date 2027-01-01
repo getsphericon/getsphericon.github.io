@@ -4,8 +4,8 @@ title: "Warehouse feed"
 
 import { TabItem, Tabs } from '@astrojs/starlight/components'
 
-A Warehouse feed keeps a copy of a workspace's data in a database of your own: its events, contacts and orders,
-as ordinary tables. Use it to write your own reports in SQL or a BI tool, and to join what Sphericon knows with the
+A Warehouse feed keeps a copy of a workspace's data in a database of your own: its events, contacts, orders
+and ad spend, as ordinary tables. Use it to write your own reports in SQL or a BI tool, and to join what Sphericon knows with the
 data of your product.
 
 A feed writes to [ClickHouse](/docs/integrations/clickhouse) or to
@@ -23,10 +23,12 @@ A feed is not a backup, and its data is as old as the last load. To react to an 
 | [`contacts`](#contacts)                 | The people of the workspace as they are now, with custom fields and tags   |
 | [`orders`](#orders)                     | Orders, and the broadcast or automation each is credited to                |
 | [`order_movements`](#order_movements)   | The amounts of those orders: revenue is their sum                          |
+| [`ad_spend`](#ad_spend)                 | What your ad campaigns cost, by day                                        |
 | [`broadcasts`](#broadcasts), [`automations`](#automations), [`tags`](#tags) | The names of what the other tables refer to by id |
 
 Beside the tables there is a [view for each event that Sphericon records](#the-views), such as `message_clicked`,
-with the properties of the event as ordinary columns.
+with the properties of the event as ordinary columns, and the view [`campaign_spend`](#spend-by-campaign) over the
+ad spend.
 
 These are not copied:
 
@@ -66,6 +68,28 @@ whole history into the same tables. In PostgreSQL each row still stands there on
 stands there [twice](/docs/integrations/clickhouse#an-event-seen-twice) until it merges them, and a materialized view of your own
 [gets each once more](/docs/integrations/clickhouse#materialized-views).
 
+After [two contacts are merged](/docs/guide/contact-sources#changes-over-time), the next load takes out the one that
+is gone. Its events and orders arrive again with the contact that stays.
+
+### What a new release adds
+
+A feed that is already turned on gets a new table or new columns by itself; there is nothing to start over. A new
+table, such as `ad_spend`, loads at once with its whole history.
+
+For new columns, such as the sources in `contacts`, the whole table is loaded anew once after the upgrade, as
+[when everything is loaded again](#everything-is-loaded-again), but that table alone: beside the present one, which is
+then swapped for it. Until then the database needs room for a second copy, and new and changed contacts arrive with the
+swap. The connection's page gives the reason **A new version of the app adds columns to this table**.
+
+This load also takes out the contacts that an earlier release merged into others and left in your database.
+
+A paused feed does both after **Resume**.
+
+If your database already has a table or a view of your own named `ad_spend` or `campaign_spend`, the feed leaves it
+alone. Only its `ad_spend` table stops, with the reason **The database has tables or views with this feed's names
+that this feed did not create**, and the other tables go on. Rename or move yours, or give the feed a database of its
+own, in PostgreSQL a schema, as [If a load fails](#if-a-load-fails) says.
+
 ### Everything is loaded again
 
 A load of everything again puts the whole history into new tables beside the present ones and then
@@ -77,11 +101,11 @@ You start one yourself with **Start over**, in the menu of the feed. The feed st
 - after it stood still for about a month, whether paused, failing or off: Sphericon remembers what was deleted for 30 days,
   and after that cannot say what to take out of your tables;
 - after the database of the Sphericon Instance was restored or moved;
+- after an upgrade [adds columns to a table](#what-a-new-release-adds), that table alone;
 - for a table that you dropped from your database, that table alone. It begins at once. A table dropped again before it
   caught up waits for the interval.
 
-It does not start one when a release of Sphericon renames a column. In a feed that is older than the column `created_via` of
-`contacts`, once named `source`, start over to fill it: until then it is empty for every contact that has not changed since.
+It does not start one when a release of Sphericon only renames a column.
 
 What you built on the tables goes on, except that a materialized view needs you: see the page of
 [ClickHouse](/docs/integrations/clickhouse#materialized-views) or
@@ -419,6 +443,21 @@ An event with no `contact_id` gets one when the visitor becomes known.
 | `created_via`   | text               | How the contact came to be, `createdVia` in the API: `manual`, `api`, `tracker`, `import`, `instance`, `event_source`, `onsite_form` or `data_source` |
 | `custom_fields` | JSON               | Custom fields by their keys, `{}` when there are none                                                                  |
 | `tag_ids`       | list of integers   | The tags the person has, `id` in `tags`                                                                                |
+| `first_source_kind`, `last_source_kind` | text, can be empty | The [kind of the source](/docs/guide/contact-sources#kinds-of-source), such as `paid_search` or `direct` |
+| `first_source_occurred_at`, `last_source_occurred_at` | time, can be empty | When the visit started or the lead was left |
+| `first_source_campaign_id`, `last_source_campaign_id` | text, can be empty | The campaign's ID: `utm_id` or the lead's |
+| `first_source_campaign_name`, `last_source_campaign_name` | text, can be empty | The campaign's name: `utm_campaign` or the lead's |
+| `first_source_utm_source`, `last_source_utm_source` | text, can be empty | `utm_source` |
+| `first_source_utm_medium`, `last_source_utm_medium` | text, can be empty | `utm_medium` |
+| `first_source_utm_term`, `last_source_utm_term` | text, can be empty | `utm_term` |
+| `first_source_utm_content`, `last_source_utm_content` | text, can be empty | `utm_content` |
+| `first_source_referrer`, `last_source_referrer` | text, can be empty | The page before the visit, without its query |
+| `first_source_broadcast_id`, `last_source_broadcast_id` | integer, can be empty | The broadcast whose message brought the person, `id` in `broadcasts` |
+| `first_source_automation_id`, `last_source_automation_id` | integer, can be empty | The automation whose message brought the person, `id` in `automations` |
+
+The `first_source_…` and `last_source_…` columns are the contact's
+[first and last source](/docs/guide/contact-sources). An empty kind means the source is unknown, and then all its
+columns are empty. That is not `direct`, which is a kind of its own.
 
 ### `orders`
 
@@ -449,6 +488,26 @@ An order has no amount here: add up its rows in `order_movements`.
 | `amount`      | decimal | By how much the revenue changed, in the main unit of the currency: `-12.50` for a refund of 12.50 |
 | `occurred_at` | time    | When it happened                                                                  |
 
+### `ad_spend`
+
+What one campaign spent on one day, for each origin and ad account. See [Ad spend](/docs/guide/ad-spend).
+
+| Column          | Type                  | What it holds                                                                  |
+| --------------- | --------------------- | ------------------------------------------------------------------------------ |
+| `id`            | integer               | The row. It stays with its origin, ad account, campaign and day                |
+| `version`       | integer               | Grows with each change of the row                                              |
+| `origin`        | text                  | Where the figures came from: `connection`, `file`, `api` or `manual`           |
+| `account_id`    | text, can be empty    | The ad account. Empty for spend that is in none                                |
+| `campaign_id`   | text, can be empty    | The campaign's ID on the ad platform. Empty for a campaign with only a name    |
+| `campaign_name` | text                  | The campaign's name                                                            |
+| `day`           | date                  | The day, by the ad account's time zone                                         |
+| `currency`      | text                  | The currency (ISO 4217)                                                        |
+| `spend`         | decimal               | The amount, in the main unit of the currency                                   |
+| `impressions`   | integer, can be empty | Empty means not known, which is not zero                                       |
+| `clicks`        | integer, can be empty | Empty means not known, which is not zero                                       |
+
+A corrected figure replaces its row, and a row deleted in Sphericon leaves the table at the next load.
+
 ### `broadcasts`
 
 | Column    | Type    | What it holds                     |
@@ -472,6 +531,45 @@ An order has no amount here: add up its rows in `order_movements`.
 | `id`      | integer | The tag                           |
 | `version` | integer | Grows with each change of the row |
 | `name`    | text    | Its name in Sphericon now         |
+
+## Spend by campaign
+
+The view `campaign_spend` has the rows of `ad_spend`, with its columns except `version`, and two more that say which
+campaign each row is counted for, by the rule of the [campaign report](/docs/guide/campaign-report):
+
+| Column             | What it holds |
+| ------------------ | ------------- |
+| `campaign`         | The row's campaign ID. Without one, the only ID that your spend gives with exactly the same name, and otherwise the name |
+| `campaign_has_id`  | True when `campaign` is an ID. It tells an ID apart from a campaign name that reads the same |
+
+The names are those of all your spend, whatever period your query reads.
+
+**Spend by campaign and month.** Group by both campaign columns, and keep currencies apart:
+
+<Tabs syncKey="database">
+<TabItem label="ClickHouse">
+
+```sql
+SELECT toStartOfMonth(day) AS month, campaign, campaign_has_id, currency, sum(spend) AS spend
+FROM campaign_spend
+GROUP BY month, campaign, campaign_has_id, currency
+ORDER BY month, campaign, campaign_has_id, currency;
+```
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```sql
+SELECT date_trunc('month', day)::date AS month, campaign, campaign_has_id, currency, sum(spend) AS spend
+FROM feed.campaign_spend
+GROUP BY month, campaign, campaign_has_id, currency
+ORDER BY month, campaign, campaign_has_id, currency;
+```
+
+</TabItem>
+</Tabs>
+
+Spend that two origins give for the same campaign and day [adds up](/docs/guide/ad-spend#spend-from-several-places).
 
 ## The views
 
@@ -535,6 +633,9 @@ rows of `events` whose `action` is `message.clicked`. Besides the columns below,
 | `onsite_form_clicked` | A visitor clicked in it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
 | `onsite_form_submitted` | A visitor submitted it | `device`, `form_id`, `form_name`, `step`, `version`, `version_id` |
 | `visit_started` | A visit to your site started | `fbclid`, `gbraid`, `gclid`, `msclkid`, `referrer`, `ttclid`, `url`, `utm_campaign`, `utm_content`, `utm_id`, `utm_medium`, `utm_source`, `utm_term`, `wbraid` |
+
+In `visit_started`, a UTM parameter or click ID that is only a placeholder the ad platform did not fill, such as
+`{campaignid}`, `{{campaign.name}}` or `__CAMPAIGN_ID__`, reads as empty. The `properties` in `events` keep what came.
 
 ### Columns that every view has
 
