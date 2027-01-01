@@ -43,6 +43,12 @@ Choose **Form** under **What to show**. The editor opens with two steps. The **c
 email field and one submit button, and can also hold a first name field and a checkbox that allows
 engagement tracking. The **thank-you step** shows after the visitor submits, and needs some content.
 
+Filling in a form does not show whose address it is. So each submit sends your **confirmation email**, and the
+person gets marketing email after pressing its link. Ask for that on the thank-you step: the **Check your inbox**
+block is made for it. Until the confirmation email is set up on a verified sending domain, in the workspace settings,
+a form is not published. Both hold while marketing email goes only to
+[verified addresses](/docs/guide/verified-address), which is the default.
+
 ## Choose when and where it shows
 
 Open **Display rules** in the editor.

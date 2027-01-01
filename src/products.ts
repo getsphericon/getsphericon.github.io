@@ -202,7 +202,7 @@ export const products: Product[] = [
     },
     benefits: [
       { icon: 'shield', title: 'Verified domains only', text: 'You can only send from a domain you control. Sphericon signs every message with DKIM, and flags a domain whose published DMARC record is not ready for bulk mail.' },
-      { icon: 'lock', title: 'Consent on every send', text: 'Suppressions, unsubscribes and, if you require it, a verified address are checked on every send path.' },
+      { icon: 'lock', title: 'Consent on every send', text: 'Suppressions, unsubscribes and a verified address are checked on every send path.' },
       { icon: 'webhook', title: 'Bounces become suppressions', text: 'Callbacks from SES, Postmark and Mailgun turn hard bounces and complaints into suppressions automatically.' },
       { icon: 'eye', title: 'Links on your hostname', text: 'Serve open and click tracking, and the tracker, on a host of your own such as t.your-domain.' },
     ],

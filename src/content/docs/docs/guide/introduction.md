@@ -30,8 +30,8 @@ what they did or did not do. Segments are evaluated live. Membership is never co
 as your data does. There are no static lists.
 
 **Send-eligibility.** Whether you may write to someone is derived, never a flag on the contact.
-Suppressions, unsubscribes and, if you require it, a verified address are checked on every send
-path. See [Deliverability and consent](/docs/guide/deliverability).
+Suppressions, unsubscribes and, unless you turn that rule off, a verified address are checked on
+every send path. See [Deliverability and consent](/docs/guide/deliverability).
 
 ## What you can send
 
