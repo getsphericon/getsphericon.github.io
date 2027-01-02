@@ -73,6 +73,69 @@ The report gives the first and the last moment a recipient is due and, while the
 many recipients are not due yet. Over the API, see
 [Scheduling a broadcast](/docs/guide/api#scheduling-a-broadcast).
 
+### A digest of a feed
+
+A **broadcast series** sends what is new in a feed on a schedule, such as a weekly digest of your blog. Each time, it makes
+an ordinary broadcast, an **issue**, with a report of its own. A series is written for one channel: email, SMS,
+Telegram or WhatsApp.
+
+1. Open **Broadcast series** and choose **Add series**.
+2. Set the **Feed address**: an RSS, Atom or JSON Feed that starts with `https://`. A feed that redirects to another
+   address cannot be read, so enter its final one.
+3. Set **Items in an issue**, from 1 to 50.
+4. Pick the days of the week or a day of the month, and the time. The time is in the workspace time zone. All seven days
+   make a daily digest, and a month without the chosen day uses its last day.
+5. Choose the segment, and write the message with the [tags of the feed](#tags-of-the-feed).
+6. **Publish.** You see how many recipients an issue would reach now. From then on the series sends by itself.
+
+**What an issue holds.** What the feed has when you first publish is not sent: the first issue starts with what
+appears after that. An issue takes the newest of the new items, up to your number. The rest is not sent later, so choose a
+number that fits how often you publish.
+
+**Changes.** An edit is a draft until you publish it, as in an automation. That goes for the segment too: an issue goes to
+the version of the segment that was published with the series, and the series says when there is a newer one. **Revert**
+drops the draft, and **Deactivate** stops the series, while an issue that is already sending goes on.
+
+**Unsubscribing.** An issue counts as a broadcast: whoever left your broadcasts does not get it. Give the series a
+Topic to let readers leave the digest alone (see [Unsubscribing](/docs/guide/deliverability#unsubscribing)).
+
+:::caution
+Nobody reviews an issue before it is sent, and its links and images are those of the feed. Whoever controls the feed controls them, so use
+only a feed you trust.
+:::
+
+#### Tags of the feed
+
+| Tag | What it prints |
+| --- | --- |
+| `{{ feed.list }}` | Every item of the issue, newest first. An email shows the title with a link, the picture and the summary; Telegram the title with a link; SMS and WhatsApp the title and the address. |
+| `{{ feed.count }}` | How many items the issue has. |
+| `{{ feed.items.first.title }}` | The title of the newest item, for a subject for example. |
+
+For a layout of your own, loop over `feed.items`. Each item has `title`, `url`, `summary`, `image_url` and `published_at`.
+One that the feed leaves out is empty:
+
+```liquid
+{% for item in feed.items %}
+  <p><a href="{{ item.url }}">{{ item.title }}</a></p>
+{% endfor %}
+```
+
+What the feed holds is printed as text: a merge tag or a script inside it does nothing.
+
+#### When an issue is skipped
+
+The page of the series lists its issues, and the times it sent none with the reason:
+
+- there is nothing new in the feed, or the feed could not be read;
+- the previous issue was still sending, or sending was on hold;
+- Sphericon came to it more than an hour late, after an outage for example;
+- the message was too long for the channel;
+- the sender, the topic, the template or the address it is sent from could not be used.
+
+A skipped issue is not sent later. Its items wait for the next one. A feed that cannot be read is also listed under **Needs
+attention**, and is tried again about every hour until it reads.
+
 ## Automations
 
 An automation starts when a contact does something and then runs an ordered list of steps.

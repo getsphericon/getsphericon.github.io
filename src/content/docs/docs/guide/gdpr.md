@@ -177,6 +177,28 @@ If you keep a copy in a warehouse, delete the rows that match any of these keys.
 A [Warehouse feed](/docs/guide/warehouse-feed#when-a-person-is-erased) takes the person out of its own tables by itself,
 at its next load.
 
+## Visitors who never became contacts
+
+A visitor who never became a contact is deleted some time after their last visit, with their events. No one has to ask
+for it. Under **Settings → Privacy and consent**, in **Unidentified visitors**, an owner or an admin sets how long they are
+kept: 1, 3, 6, 13 or 25 months. The default is 13 months.
+
+- **The deletion runs once a day and cannot be undone.** A longer period set later brings nobody back. Before a shorter
+  one is saved, the page says how many visitors are past it now.
+- **What stays:** contacts and all their events, and every order, also one of a guest. The system events that an erasure
+  [keeps without the person](#what-erasure-removes-anonymizes-and-keeps) are kept here the same way.
+- **A person who becomes a contact after the deletion starts anew:** what they did before it, and the
+  [source](/docs/guide/contact-sources) that first brought them, are gone.
+- **A visitor with more than 100,000 events is not deleted.** A script makes that many, not a person.
+- **Reports say so.** The reports of events, results, campaigns and ad links show a note when their period reaches back
+  to where visitors were deleted, since some events may be missing there.
+- **A [Warehouse feed](/docs/guide/warehouse-feed) follows:** its next load takes the same events out of your database.
+- **It is not an erasure:** it records no `contact.erased` event and calls no webhook.
+
+If you run Sphericon yourself, the first run after the upgrade to the release that adds this deletes the visitors past 13
+months in every workspace, at 02:00 UTC. To keep them longer, set the period after the upgrade and before that hour. Back up
+the database before the upgrade if you need that history.
+
 ## Backups
 
 Erasure does not rewrite backups. A backup taken before a request still contains the person until
