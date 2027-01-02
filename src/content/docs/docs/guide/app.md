@@ -20,6 +20,9 @@ recent sends, the period's sending and audience, and revenue once the first orde
 with a test send and a report of recipients, opens and clicks. Unsubscribed and suppressed
 contacts are always excluded. See [Sending email](/docs/guide/sending).
 
+**Broadcast series.** A series sends what is new in a feed on a schedule, such as a weekly digest of your blog. See
+[A digest of a feed](/docs/guide/sending#a-digest-of-a-feed).
+
 **Automations.** A group with **Automations** and **Rules**. An automation is a sequence started by an event
 and run once per contact: send an email, apply or remove a tag, wait, post JSON to a URL. An edit is a draft
 until you publish it; you can also deactivate an automation (its API resource reports this as
@@ -127,6 +130,8 @@ password sign-in needs an authenticator app).
   that the person showed to be theirs. It does by default.
 - **Engagement tracking default** decides whether opens and clicks are tracked for a recipient who has neither
   granted nor refused it.
+- **[Unidentified visitors](/docs/guide/gdpr#visitors-who-never-became-contacts)** sets how long a visitor who never became
+  a contact is kept after their last visit, 13 months by default.
 - **Privacy requests** looks up what the workspace holds for an email address or a phone number, and erases it,
   to answer a GDPR request (see [Answering a GDPR request](/docs/guide/gdpr)).
 
@@ -152,7 +157,8 @@ the platform limits how many messages the workspace sends in 24 hours, its **Sen
 [Unsubscribing](/docs/guide/deliverability#unsubscribing).
 
 **Data sources.** Where events and contacts come from. **Website** holds the snippet to paste into the
-`<head>` of your site, the installation status, a test event, identity verification, link identity tokens and
+`<head>` of your site, the installation status, a test event, the list of
+[your sites](/docs/guide/tracking#two-domains-of-one-company), identity verification, link identity tokens and
 tracker consent. **Mobile app** shows how to send events from an app. Your backend, the HTTP API, on-site
 forms and CSV import are here too. See [Tracking visitors and events](/docs/guide/tracking).
 

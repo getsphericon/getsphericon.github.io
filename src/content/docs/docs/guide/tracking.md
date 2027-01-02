@@ -39,7 +39,8 @@ A site built with a bundler can import the tracker as a module instead, `@spheri
 [browser SDK reference](/docs/sdk/analytics/).
 
 With Tracker consent, the tracker stores a first-party `sph_vid_<collect key>` cookie as the visitor id. The cookie is
-set on your site's main domain, so `www.example.com` and `shop.example.com` share one visitor. The current
+set on your site's main domain, so `www.example.com` and `shop.example.com` share one visitor. Sites on different
+domains can [hand the visitor over](#two-domains-of-one-company). The current
 [visit](#visits) is kept in `localStorage` as `sph_visit_<collect key>`: the time of the latest activity, and the
 campaign parameters and referrer of the entry. The
 tracker batches events and flushes them shortly after they are queued and when the page is hidden.
@@ -75,7 +76,8 @@ The event carries:
 | `gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`, `ttclid`     | The click IDs of the entry page                |
 
 The rest of the query, the fragment and any credentials in the address are dropped before the event is sent, since
-they may hold a token or an email address.
+they may hold a token or an email address. The path stays: if yours can hold such a thing,
+[hide that part of it](#hide-a-part-of-a-path).
 
 You can count `visit.started` in [conditions](/docs/guide/segments), for example to find contacts whose visit came
 with a given `utm_campaign`, and send it to a [webhook](/docs/guide/webhooks). It does not start a rule or an
@@ -88,6 +90,71 @@ visits of their own, by the 30 minutes alone.
 Pages from an [event source](#event-sources-for-customer-data-platforms) start visits too.
 
 A contact's [first and last source](/docs/guide/contact-sources) are read from its visits.
+
+A visitor who never becomes a contact is
+[deleted with their events](/docs/guide/gdpr#visitors-who-never-became-contacts) some time after their last visit, 13
+months by default.
+
+### Hide a part of a path
+
+The path of a page may hold a secret or a name, as an invitation link, a password reset link or a customer's page
+does. Give the tracker a `maskPath` function, and it writes the path before an address is stored or sent:
+
+```js
+window._spq = window._spq || []
+_spq.push(['init', {
+  maskPath: (url) => url.pathname.replace(/^\/invitations\/[^/]+/, '/invitations/:token'),
+}])
+```
+
+It has to be queued before `t.js` runs. With a plain tag, put this above the tag. In the installation snippet, add
+`maskPath` to the `init` command that is there, and with the module, to `initTracking`.
+
+- **What it covers:** the addresses of your own site, subdomains included, in the page and the referrer of a visit, in
+  what on-site forms record, and in `trackPageView`. It gets the address to write as a `URL`, which is not always the
+  current page's.
+- **It changes the path only.** Campaign parameters, click IDs and another site's referrer stay, so a contact's
+  [source](/docs/guide/contact-sources) is still found.
+- **If it fails**, or returns something that is not a path starting with `/`, the path is `/`. The visit is still
+  recorded, and the error is reported to the page.
+- **What it does not cover:** the properties you give to `track`, the page title, other scripts on the page, and events
+  recorded before you added it. A visit already under way keeps the referrer it has.
+
+An on-site form's rule about the entry referrer sees the masked path when the referrer is a page of your own site. The rules about
+the page itself read its real address.
+
+### Two domains of one company
+
+A browser shares no cookie between `acme.example` and `acme-app.example`, so a person who goes from your site to your
+app would be a new visitor there. To keep the visitor the same:
+
+1. Load the tracker on both, with the same collect key.
+2. Open **Settings → Data sources → Website** and, under **Your sites**, choose **Edit your sites** (owners and admins).
+3. Add the host names of both. A host is matched exactly, so list `www.acme-app.example` on its own.
+
+Someone who follows a link from one to the other then stays the same visitor, and the campaign that brought them to the
+first is their [source](/docs/guide/contact-sources) when they sign up on the second. Anyone can read the list, since the
+tracker loads it in the page.
+
+Your links need no change. As one is followed, the tracker adds the visitor id to its fragment, and the tracker of the
+other site takes it out of the address again. When your code opens the page, write the address as the person leaves:
+
+```js
+location.assign(window.sphericon.withVisitor('https://acme-app.example/signup'))
+```
+
+The second site starts a new visitor of its own when:
+
+- the link is not `https`, or leads to a host that is not listed;
+- the page opens more than 2 minutes after the click;
+- either site has no [Tracker consent](/docs/guide/tracker-consent). Each site asks for its own. On the second, the
+  visitor waits in the page until consent is given there;
+- the link is opened with **Open in new tab** from the browser's menu, or its click handler calls `preventDefault()` or
+  `stopPropagation()`. For such a handler, use `withVisitor`;
+- a form on the first site submits to the second.
+
+A browser that already has a visitor on the second site keeps that one. Whoever opens the address within the 2 minutes, before
+the page has cleaned it, is taken for the same visitor.
 
 ## Send events and identify people
 
@@ -160,10 +227,10 @@ visitor they were made for.
 ### Recognize recipients who follow a tracked link
 
 A person who follows a link of your message to your site lands as an anonymous visitor. Open
-**Settings → Data sources → Website**, edit **Link identity tokens** (owners and admins), turn on
-**Add link identity tokens to tracked links** and list under **Your sites** the host names of your
+**Settings → Data sources → Website** (owners and admins). Under **Your sites**, list the host names of your
 own sites, such as `shop.example.com`. A host is matched exactly,
-so list a subdomain on its own. From then on, the click of a tracked link to an `https` address on
+so list a subdomain on its own. Then edit **Link identity tokens** and turn on
+**Add link identity tokens to tracked links**. From then on, the click of a tracked link to an `https` address on
 a listed host adds a signed token naming the recipient, in the `sph_lit` query parameter. The
 token is added only when the click is recorded, so a message whose recipient refused tracking never
 carries it, and it is ignored 7 days after its message was sent.

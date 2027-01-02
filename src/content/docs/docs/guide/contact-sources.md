@@ -81,17 +81,17 @@ automatically:
 
 - common payment and sign-in pages, such as PayPal, Stripe Checkout and Google sign-in;
 - the domain of the page the person enters, with its subdomains;
-- the sites listed under
-  [Link identity tokens](/docs/guide/tracking#recognize-recipients-who-follow-a-tracked-link), with their
-  subdomains.
+- the sites listed under [Your sites](/docs/guide/tracking#two-domains-of-one-company), with their subdomains.
 
-Add any other payment page or site of yours, such as a checkout on a second domain, under **Excluded referrers**:
+List a site of yours on another domain under **Your sites** when it loads the tracker: the visitor then stays the same there
+too, and with it the source. Add any other payment page or site, such as a checkout that does not load the tracker, under
+**Excluded referrers**:
 
 1. Open **Settings → Data sources → Website**.
 2. Under **Excluded referrers**, choose **Edit excluded referrers** (owners and admins).
 3. Add host names such as `pay.example.com`, up to 100, and save. Each stands for its subdomains too.
 
-A change to this list or to the Link identity sites recounts the sources of all your contacts, earlier visits
+A change to this list or to **Your sites** recounts the sources of all your contacts, earlier visits
 included.
 
 ## Find contacts by source

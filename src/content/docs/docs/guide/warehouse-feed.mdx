@@ -68,6 +68,9 @@ whole history into the same tables. In PostgreSQL each row still stands there on
 stands there [twice](/docs/integrations/clickhouse#an-event-seen-twice) until it merges them, and a materialized view of your own
 [gets each once more](/docs/integrations/clickhouse#materialized-views).
 
+It takes out the events of [visitors who never became contacts](/docs/guide/gdpr#visitors-who-never-became-contacts)
+too, once Sphericon deletes them, 13 months after their last visit by default.
+
 After [two contacts are merged](/docs/guide/contact-sources#changes-over-time), the next load takes out the one that
 is gone. Its events and orders arrive again with the contact that stays.
 
